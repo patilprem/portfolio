@@ -111,10 +111,17 @@ export const copy = {
     lead: confirmed(
       'A collection of experiments, side projects and things I made simply because I wanted to explore an idea.',
     ),
-    picture: check(
-      'A desk with a monitor, a phone showing a chat, a wedding invitation and a T-shirt on the wall. Each one stands for a side project.',
-    ),
-    hint: check('Press an object to look closer.'),
+    hint: check('Go on, play with them. Each one is a small sketch of the idea, not the real product.'),
+    invitation: { headline: check('You’re invited'), line: check('to something worth dressing up for.') },
+    // Written for this page. Not a real conversation.
+    chat: [
+      { from: 'them', text: check('Wait, is this a real chat?') },
+      { from: 'me', text: check('Nope. I made it.') },
+      { from: 'them', text: check('With what?') },
+      { from: 'me', text: check('Easy Chat Maker. It exports as a video too.') },
+    ],
+    options: check('Sample numbers'),
+    print: check('curious.'),
     projects: [
       { name: 'Inviyo', link: 'https://inviyo.in', line: confirmed('Bringing the emotion of a wedding invitation online.') },
       { name: 'Free Tee Mockup', link: 'https://freeteemockup.com', line: check('A free tool that shows a T-shirt design properly.') },

@@ -68,19 +68,36 @@ test('the envelope opens and the email can be copied', async ({ page, context })
 });
 
 for (const width of [390, 1440]) {
-  test(`objects on the desk open and close at ${width}px`, async ({ page }) => {
+  test(`the playground can be played with at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
-    const desk = page.locator('.desk');
-    await desk.scrollIntoViewIfNeeded();
-    const spot = desk.getByRole('button', { name: 'Easy Chat Maker' });
-    await spot.click();
-    await expect(desk.getByText('Make a chat screenshot')).toBeVisible();
-    await expect(desk.getByRole('link', { name: 'Visit Easy Chat Maker' })).toHaveAttribute('href', 'https://easychatmaker.com');
-    await page.waitForTimeout(800);
-    expect((await new AxeBuilder({ page }).include('.desk').analyze()).violations).toEqual([]);
-    await page.keyboard.press('Escape');
-    await expect(desk.locator('.panel')).toBeHidden();
-    await expect(spot).toBeFocused();
+    const playground = page.locator('.playground.live');
+    await playground.scrollIntoViewIfNeeded();
+
+    await playground.getByRole('button', { name: 'Black', exact: true }).click();
+    await expect(playground.getByRole('button', { name: 'Black', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(playground.getByRole('button', { name: 'White', exact: true })).toHaveAttribute('aria-pressed', 'false');
+
+    const card = playground.getByRole('button', { name: /the invitation/ });
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toHaveAttribute('aria-expanded', 'true'); // It opens by itself once
+    await card.click();
+    await expect(card).toHaveAttribute('aria-expanded', 'false');
+
+    // A spread bought at 95 and sold at 110 for 6: at 120 it makes 9, at 80 it loses 6
+    const price = playground.getByRole('slider');
+    await price.fill('120');
+    await expect(playground.locator('output')).toHaveText('Profit of 9');
+    await price.fill('80');
+    await expect(playground.locator('output')).toHaveText('Loss of 6');
+    await playground.getByRole('button', { name: 'Straddle' }).click();
+    await expect(playground.locator('output')).toHaveText('Profit of 11');
+
+    await playground.getByRole('button', { name: 'Play the chat' }).click();
+const unsaid = playground.locator('.waiting, .typing');
+    await expect(unsaid).not.toHaveCount(0);
+    await expect(unsaid).toHaveCount(0, { timeout: 8000 });
+    await page.waitForTimeout(500); // The last line fades in
+    expect((await new AxeBuilder({ page }).include('.playground').analyze()).violations).toEqual([]);
   });
 }

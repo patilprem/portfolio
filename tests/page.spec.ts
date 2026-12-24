@@ -16,7 +16,6 @@ const unseen = new Set([
   copy.started.hint,
   ...copy.started.prints.flatMap(({ title, alt }) => [title, alt]),
   ...Object.values(copy.work.beyond.images),
-  copy.playground.picture,
   copy.playground.hint,
 ]);
 const items = [...walk(copy)];

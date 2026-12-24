@@ -1,314 +1,615 @@
 ---
-/**
- * Side projects, as objects on a desk. The desk is rendered in Blender (art/desk.py).
- * Pressing an object moves the picture closer. The list below always says the same.
- */
+/** Side projects, each as a small sketch you can play with. The words under each one say what it is. */
 import { getImage } from 'astro:assets';
 import Copy from '../components/Copy.astro';
 import { copy } from '../content/copy';
-import places from './desk/desk.json';
-import tall from './desk/desk-tall.webp';
-import wide from './desk/desk-wide.webp';
+import Card from './playground/Card.astro';
+import { path, payoffs, x, y } from './playground/payoff';
+import shirt from './playground/tee.webp';
 
 const { playground } = copy;
-const sources = {
-  tall: await getImage({ src: tall, widths: [720, 1200], sizes: '100vw' }),
-  wide: await getImage({ src: wide, widths: [1200, 1800, 2400], sizes: '100vw' }),
-};
-const spots = playground.projects.map(({ name }, i) => {
-  const key = name as keyof typeof places.wide;
-  const [w, t] = [places.wide[key], places.tall[key]];
-  return { name, number: i + 1, style: `--wx: ${w.x}; --wy: ${w.y}; --ww: ${w.width}; --tx: ${t.x}; --ty: ${t.y}; --tw: ${t.width}` };
-});
+const [inviyo, tee, chat, options] = playground.projects;
+const cloth = await getImage({ src: shirt, width: 1000, quality: 86 });
+const colours = [
+  { name: 'White', cloth: '#ffffff', print: '#304ffe' },
+  { name: 'Blue', cloth: '#304ffe', print: '#f5e69b' },
+  { name: 'Black', cloth: '#2e3037', print: '#ffffff' },
+  { name: 'Butter', cloth: '#f5e69b', print: '#171717' },
+];
+const start = 104;
+const spread = payoffs.Spread!;
 ---
 
 <section class="playground" id="playground" aria-labelledby="playground-title">
   <div class="intro">
     <h2 id="playground-title"><Copy item={playground.headline} /></h2>
-    <p><Copy item={playground.lead} /></p>
-  </div>
-  <div class="desk">
-    <div class="view">
-      <picture>
-        <source media="(min-width: 768px)" srcset={sources.wide.srcSet.attribute} sizes="100vw" />
-        <img
-          src={sources.tall.src}
-          srcset={sources.tall.srcSet.attribute}
-          sizes="100vw"
-          alt={playground.picture.text}
-          width={tall.width}
-          height={tall.height}
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
-      {
-        spots.map(({ name, number, style }) => (
-          <button type="button" class="spot" style={style} data-index={number - 1}>
-            <span class="label">
-              <b>{number}</b> <span>{name}</span>
-            </span>
-          </button>
-        ))
-      }
-    </div>
-    <div class="panel" tabindex="-1" hidden>
-      <div class="about-it"></div>
-      <button type="button" class="back">← Back to the desk</button>
+    <div>
+      <p><Copy item={playground.lead} /></p>
+      <p class="hint"><Copy item={playground.hint} /></p>
     </div>
   </div>
-  <p class="hint"><Copy item={playground.hint} /></p>
-  <ol>
-    {
-      playground.projects.map(({ name, link, line }) => (
-        <li>
-          <strong>{name}</strong>
-          <p>
-            <Copy item={line} />
-          </p>
-          {link ? (
-            <a class="quiet-link" href={link}>
-              Visit <span class="unseen">{name}</span> <span aria-hidden="true">↗</span>
-            </a>
-          ) : (
-            <span class="off">Not live</span>
-          )}
-        </li>
-      ))
-    }
-  </ol>
+  <div class="tiles">
+    <article class="inviyo">
+      <div class="tile">
+        <div class="invite">
+          <span class="inside">
+            <em><Copy item={playground.invitation.headline} /></em>
+            <Copy item={playground.invitation.line} />
+          </span>
+          <span class="door left"><Card half="left" /></span>
+          <span class="door right"><Card half="right" /></span>
+        </div>
+        <button class="flip" type="button" aria-expanded="false" aria-label="Open the invitation"></button>
+      </div>
+      <h3>{inviyo!.name}</h3>
+      <p><Copy item={inviyo!.line} /></p>
+      <a class="quiet-link" href={inviyo!.link}>Visit <span class="unseen">{inviyo!.name}</span> <span aria-hidden="true">↗</span></a>
+    </article>
+
+    <article class="tee">
+      <div class="tile">
+        <div class="shirt" style={`--cloth: ${colours[1]!.cloth}; --print: ${colours[1]!.print}`}>
+          <div class="colour" style={`mask-image: url(${cloth.src})`}></div>
+          <div class="design" data-design="0">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 8H66V66H8Z M66 38A27 27 0 1 1 65.9 38Z" fill-rule="evenodd"></path></svg>
+            <em><Copy item={playground.print} /></em>
+            <svg viewBox="-50 -50 100 100" aria-hidden="true">
+              {[0, 60, 120].map((turn) => <rect x="-46" y="-10" width="92" height="20" rx="10" transform={`rotate(${turn + 90})`} />)}
+            </svg>
+          </div>
+          <img src={cloth.src} width={shirt.width} height={shirt.height} alt="" loading="lazy" decoding="async" />
+        </div>
+        <div class="controls">
+          {
+            colours.map((colour, i) => (
+              <button type="button" class="swatch" aria-label={colour.name} aria-pressed={i === 1 ? 'true' : 'false'} data-cloth={colour.cloth} data-print={colour.print}>
+                <span style={`background: ${colour.cloth}`} />
+              </button>
+            ))
+          }
+          <button type="button" class="next">Change the print</button>
+        </div>
+      </div>
+      <h3>{tee!.name}</h3>
+      <p><Copy item={tee!.line} /></p>
+      <a class="quiet-link" href={tee!.link}>Visit <span class="unseen">{tee!.name}</span> <span aria-hidden="true">↗</span></a>
+    </article>
+
+    <article class="chat">
+      <div class="tile">
+        <ol>
+          {
+            playground.chat.map(({ from, text }) => (
+              <li class={from}>
+                <span>
+                  <Copy item={text} />
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="controls">
+          <button type="button" class="play">Play the chat</button>
+        </div>
+      </div>
+      <h3>{chat!.name}</h3>
+      <p><Copy item={chat!.line} /></p>
+      <a class="quiet-link" href={chat!.link}>Visit <span class="unseen">{chat!.name}</span> <span aria-hidden="true">↗</span></a>
+    </article>
+
+    <article class="options">
+      <div class="tile">
+        <div class="controls">
+          {Object.keys(payoffs).map((kind) => <button type="button" class="kind" aria-pressed={kind === 'Spread' ? 'true' : 'false'}>{kind}</button>)}
+        </div>
+        <div class="graph">
+          <svg viewBox="0 0 400 220" aria-hidden="true">
+            <clipPath id="above"><rect width="400" height={y(0)}></rect></clipPath>
+            <clipPath id="below"><rect y={y(0)} width="400" height="220"></rect></clipPath>
+            <path class="gain" clip-path="url(#above)" d={`${path(spread)}V${y(0)}H0Z`}></path>
+            <path class="loss" clip-path="url(#below)" d={`${path(spread)}V${y(0)}H0Z`}></path>
+            <line class="zero" x2="400" y1={y(0)} y2={y(0)}></line>
+            <path class="line" d={path(spread)}></path>
+            <g class="mark" transform={`translate(${x(start)} 0)`}>
+              <line y2="220"></line>
+              <circle r="7" cy={y(spread(start))}></circle>
+            </g>
+          </svg>
+        </div>
+        <label>
+          <span>Drag the price: <b>{start}</b></span>
+          <input type="range" min="80" max="120" value={start} />
+        </label>
+        <p class="result"><output>{`Profit of ${spread(start)}`}</output> <small><Copy item={playground.options} /></small></p>
+      </div>
+      <h3>{options!.name}</h3>
+      <p><Copy item={options!.line} /></p>
+      <span class="off">Not live</span>
+    </article>
+  </div>
 </section>
 
 <script>
+  import { path, payoffs, prices, x, y } from './playground/payoff';
+
   const section = document.querySelector<HTMLElement>('.playground')!;
-  const desk = section.querySelector<HTMLElement>('.desk')!;
-  const view = desk.querySelector<HTMLElement>('.view')!;
-  const panel = desk.querySelector<HTMLElement>('.panel')!;
-  const spots = [...desk.querySelectorAll<HTMLButtonElement>('.spot')];
-  const projects = [...section.querySelectorAll('ol > li')];
-  let open: HTMLButtonElement | null = null;
+  const find = <T extends Element>(selector: string) => section.querySelector<T>(selector)!;
+  const all = <T extends Element>(selector: string) => [...section.querySelectorAll<T>(selector)];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const press = (buttons: Element[], pressed: Element) =>
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === pressed)));
+  /** Runs once, when enough of a tile shows. */
+  const seen = (element: Element, run: () => void) => {
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        watch.disconnect();
+        run();
+      },
+      { threshold: 0.6 },
+    );
+    watch.observe(element);
+  };
   section.classList.add('live');
 
-  /** Brings one object to the middle of the free space, without showing the picture's edge. */
-  function aim() {
-    if (!open) return (view.style.transform = '');
-    const { offsetWidth: width, offsetHeight: height } = view;
-    const isWide = innerWidth >= 768;
-    // Each spot is placed by its middle.
-    const [x, y] = [open.offsetLeft, open.offsetTop];
-    const zoom = Math.min(isWide ? 2.3 : 1.9, (height * 0.62) / open.offsetHeight);
-    const [toX, toY] = isWide ? [width * 0.32, height * 0.5] : [width * 0.5, height * 0.25];
-    const keep = (value: number, size: number) => Math.min(0, Math.max(size - size * zoom, value));
-    view.style.transform = `translate(${keep(toX - x * zoom, width)}px, ${keep(toY - y * zoom, height)}px) scale(${zoom})`;
-  }
-  function close() {
-    const last = open;
-    open = null;
-    panel.hidden = true;
-    desk.classList.remove('close-up');
-    spots.forEach((spot) => (spot.disabled = false));
-    aim();
-    last?.focus({ preventScroll: true });
-  }
-  spots.forEach((spot, i) =>
-    spot.addEventListener('click', () => {
-      open = spot;
-      panel.querySelector('.about-it')!.replaceChildren(...[...projects[i]!.children].map((child) => child.cloneNode(true)));
-      panel.hidden = false;
-      desk.classList.add('close-up');
-      spots.forEach((one) => (one.disabled = true));
-      aim();
-      panel.focus({ preventScroll: true });
+  // Inviyo: the card opens once by itself, then whenever it is pressed
+  const card = find<HTMLButtonElement>('.flip');
+  let touched = false;
+  const turn = (open: boolean) => {
+    card.setAttribute('aria-expanded', String(open));
+    card.setAttribute('aria-label', open ? 'Close the invitation' : 'Open the invitation');
+  };
+  card.addEventListener('click', () => {
+    touched = true;
+    turn(card.getAttribute('aria-expanded') !== 'true');
+  });
+  seen(card, () => setTimeout(() => !touched && turn(true), 500));
+
+  // Free Tee Mockup
+  const shirt = find<HTMLElement>('.shirt');
+  const print = find<HTMLElement>('.design');
+  const swatches = all<HTMLElement>('.swatch');
+  swatches.forEach((swatch) =>
+    swatch.addEventListener('click', () => {
+      shirt.style.setProperty('--cloth', swatch.dataset.cloth!);
+      shirt.style.setProperty('--print', swatch.dataset.print!);
+      press(swatches, swatch);
     }),
   );
-  panel.querySelector('.back')!.addEventListener('click', close);
-  desk.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && open) close();
-  });
-  new ResizeObserver(aim).observe(desk);
+  find('.next').addEventListener('click', () => (print.dataset.design = String((Number(print.dataset.design) + 1) % 3)));
+
+  // Easy Chat Maker
+  const talk = find<HTMLElement>('.chat ol');
+  const lines = [...talk.children];
+  let timer = 0;
+  const play = () => {
+    clearTimeout(timer);
+    if (calm.matches) return;
+    lines.forEach((line) => (line.className = `${line.classList[0]} waiting`));
+    const say = (i: number) => {
+      const line = lines[i];
+      if (!line) return;
+      line.classList.replace('waiting', 'typing');
+      timer = window.setTimeout(() => {
+        line.classList.remove('typing');
+        timer = window.setTimeout(say, 450, i + 1);
+      }, 750);
+    };
+    timer = window.setTimeout(say, 250, 0);
+  };
+  find('.play').addEventListener('click', play);
+  seen(talk, play);
+
+  // OptionsLab
+  const price = find<HTMLInputElement>('input');
+  const kinds = all<HTMLElement>('.kind');
+  const mark = find<SVGGElement>('.mark');
+  let now = prices.map(payoffs.Spread!);
+  let kind = 'Spread';
+  let frame = 0;
+  const draw = () => {
+    const at = Number(price.value);
+    const profit = payoffs[kind]!(at);
+    const line = path((value) => now[value - prices[0]!]!);
+    find('.line').setAttribute('d', line);
+    all('.gain, .loss').forEach((area) => area.setAttribute('d', `${line}V${y(0)}H0Z`));
+    mark.setAttribute('transform', `translate(${x(at)} 0)`);
+    mark.querySelector('circle')!.setAttribute('cy', String(y(now[at - prices[0]!]!)));
+    find('.options b').textContent = price.value;
+    find('output').textContent = profit ? `${profit > 0 ? 'Profit' : 'Loss'} of ${Math.abs(profit)}` : 'No profit, no loss';
+  };
+  price.addEventListener('input', draw);
+  kinds.forEach((button) =>
+    button.addEventListener('click', () => {
+      kind = button.textContent!;
+      press(kinds, button);
+      cancelAnimationFrame(frame);
+      const [from, to, began] = [now, prices.map(payoffs[kind]!), performance.now()];
+      const step = (time: number) => {
+        const t = calm.matches ? 1 : Math.min(1, Math.max(0, (time - began) / 420));
+        const eased = 1 - (1 - t) ** 3;
+        now = to.map((value, i) => from[i]! + (value - from[i]!) * eased);
+        draw();
+        if (t < 1) frame = requestAnimationFrame(step);
+      };
+      step(began);
+    }),
+  );
 </script>
 
 <style is:global>
   .playground {
-    padding-block: var(--space);
+    padding: var(--space) var(--side);
   }
   .playground .intro {
     display: grid;
     gap: 28px;
-    padding: 0 var(--side) clamp(40px, 5vw, 72px);
+    padding-bottom: clamp(40px, 5vw, 72px);
   }
   .playground .intro p {
     font-size: var(--lead);
   }
-  .playground .desk {
-    position: relative;
-    overflow: clip;
-    background: #d3caff;
+  .playground .intro .hint {
+    margin-top: 16px;
+    color: var(--grey);
+    font-size: 1rem;
   }
-  .playground .view {
-    position: relative;
-    transform-origin: 0 0;
-    transition: transform 760ms cubic-bezier(0.5, 0, 0.15, 1);
-  }
-  .playground img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .playground .spot {
-    position: absolute;
-    top: calc(var(--ty) * 1%);
-    left: calc(var(--tx) * 1%);
+  .playground:not(.live) :is(.hint, .controls, .flip, input) {
     display: none;
-    place-items: center;
-    width: max(48px, calc(var(--tw) * 1%));
-    height: 88px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ink);
-    font: 500 1rem Geist, sans-serif;
-    cursor: pointer;
-    translate: -50% -50%;
   }
-  .playground.live .spot {
+  .playground .tiles {
     display: grid;
+    gap: 56px 24px;
   }
-  .playground .label {
-    display: flex;
-    gap: 8px;
+  .playground article {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 24px;
+    align-content: start;
     align-items: center;
-    background: var(--white);
-    white-space: nowrap;
-    box-shadow: 0 6px 16px -4px rgb(16 17 20 / 0.35);
-    transition: background-color 180ms;
+    min-width: 0;
   }
-  .playground .label b {
+  .playground .tile {
+    position: relative;
     display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    background: var(--cobalt);
-    color: var(--white);
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-  /* Phones show only the number. The name is still there for screen readers. */
-  .playground .label > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
+    grid-column: 1 / -1;
+    height: clamp(420px, 42vw, 580px);
+    margin-bottom: 16px;
     overflow: hidden;
-    clip-path: inset(50%);
   }
-  .playground .close-up .spot {
-    visibility: hidden;
-  }
-  .playground .panel {
-    position: absolute;
-    inset: auto 16px 16px;
-    padding: 20px;
-    outline: none;
-    background: var(--white);
-    box-shadow: 0 24px 48px -16px rgb(16 17 20 / 0.4);
-    animation: panel-in 420ms 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
-  @keyframes panel-in {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-  }
-  .playground .about-it {
+  .playground h3 {
     display: grid;
-    gap: 6px;
-    justify-items: start;
-  }
-  .playground strong {
-    font-size: var(--lead);
+    align-items: center;
+    min-height: 48px;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem);
     font-weight: 600;
   }
-  .playground .panel strong {
-    font-size: var(--project);
-    line-height: 1;
-    letter-spacing: -0.045em;
+  .playground article > p {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    color: var(--grey);
   }
   .playground .off {
     color: var(--grey);
   }
-  .playground .back {
-    min-height: 48px;
-    margin-top: 4px;
+  .playground .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+    justify-content: center;
+  }
+  .playground .controls button:not(.swatch) {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid currentColor;
+    background: none;
+    color: inherit;
+    font: 500 0.9375rem Geist, sans-serif;
+    cursor: pointer;
+  }
+
+  /* Inviyo */
+  .playground .inviyo .tile {
+    place-items: center;
+    background: var(--lavender);
+    perspective: 1300px;
+  }
+  .playground :is(.invite, .flip) {
+    grid-area: 1 / 1;
+    width: min(46%, 270px);
+    aspect-ratio: 5 / 7;
+  }
+  .playground .flip {
+    z-index: 1;
     padding: 0;
     border: 0;
     background: none;
-    color: var(--cobalt);
-    font: 500 1rem Geist, sans-serif;
     cursor: pointer;
   }
-  .playground .hint {
-    display: none;
-    padding: 16px var(--side) 0;
-    color: var(--grey);
-    font-size: 0.9375rem;
+  .playground .invite {
+    position: relative;
+    background: var(--ivory);
+    color: var(--ink);
+    box-shadow: 0 30px 50px -18px rgb(38 28 92 / 0.5);
+    transform-style: preserve-3d;
   }
-  .playground.live .hint {
+  .playground .inside {
+    position: absolute;
+    inset: 12px;
+    display: grid;
+    gap: 12px;
+    align-content: center;
+    padding: 12px;
+    border: 1px solid var(--cobalt);
+    border-radius: 999px 999px 0 0;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .playground .inside em {
+    color: var(--cobalt);
+    font: italic 400 clamp(1.75rem, 1.2rem + 1.7vw, 2.75rem) / 0.95 'Instrument Serif', serif;
+  }
+  .playground .door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    backface-visibility: visible;
+    transition: transform 1100ms cubic-bezier(0.45, 0, 0.15, 1);
+  }
+  .playground .door svg {
     display: block;
+    width: 100%;
+    height: 100%;
   }
-  .playground ol {
-    margin: clamp(40px, 5vw, 72px) var(--side) 0;
+  .playground .door.left {
+    left: 0;
+    transform-origin: left;
+  }
+  .playground .door.right {
+    right: 0;
+    transform-origin: right;
+  }
+  .playground .invite:has(+ [aria-expanded='true']) .left {
+    transform: rotateY(-138deg);
+  }
+  .playground .invite:has(+ [aria-expanded='true']) .right {
+    transform: rotateY(138deg);
+  }
+  .playground:not(.live) .door {
+    display: none;
+  }
+
+  /* Free Tee Mockup */
+  .playground .tee .tile {
+    grid-template-rows: 1fr auto;
+    padding: 24px 16px;
+    background: var(--powder);
+  }
+  .playground .shirt {
+    position: relative;
+    justify-self: center;
+    align-self: center;
+    height: calc(clamp(420px, 42vw, 580px) - var(--below, 116px));
+    max-width: 100%;
+    aspect-ratio: 1000 / 933;
+    filter: drop-shadow(0 18px 18px rgb(28 42 110 / 0.28));
+  }
+  .playground .shirt > * {
+    position: absolute;
+    inset: 0;
+  }
+  .playground .colour {
+    background: var(--cloth);
+    mask-size: 100% 100%;
+    transition: background-color 300ms;
+  }
+  .playground .shirt img {
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .playground .design {
+    inset: 27% 31% auto;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    color: var(--print);
+  }
+  .playground .design > * {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: scale(0.86);
+    transition:
+      opacity 220ms,
+      transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .playground .design svg {
+    width: 76%;
+    fill: currentColor;
+  }
+  .playground .design em {
+    color: inherit;
+    font: italic 400 clamp(2.5rem, 5.2vw, 4.75rem) / 1 'Instrument Serif', serif;
+  }
+  .playground .design[data-design='0'] > :nth-child(1),
+  .playground .design[data-design='1'] > :nth-child(2),
+  .playground .design[data-design='2'] > :nth-child(3) {
+    opacity: 1;
+    transform: none;
+  }
+  .playground .swatch {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .playground .swatch span {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgb(23 23 23 / 0.3);
+  }
+  .playground .swatch[aria-pressed='true'] span {
+    box-shadow:
+      0 0 0 3px var(--powder),
+      0 0 0 5px var(--ink);
+  }
+
+  /* Easy Chat Maker */
+  .playground .chat .tile {
+    grid-template-rows: 1fr auto;
+    padding: 24px clamp(20px, 5vw, 72px);
+    background: var(--butter);
+  }
+  .playground .chat ol {
+    display: grid;
+    gap: 12px;
+    align-content: center;
+    margin: 0;
     padding: 0;
     list-style: none;
-    counter-reset: project;
   }
-  .playground li {
-    display: grid;
-    gap: 8px 24px;
-    padding-block: 20px;
-    border-top: 1px solid var(--ink);
-    counter-increment: project;
+  .playground .chat li {
+    position: relative;
+    max-width: 84%;
+    padding: 12px 20px;
+    border-radius: 26px 26px 26px 6px;
+    background: var(--white);
+    font-size: clamp(1.0625rem, 0.85rem + 0.9vw, 1.5rem);
+    line-height: 1.3;
+    justify-self: start;
+    transform-origin: left bottom;
+    transition:
+      opacity 200ms,
+      transform 360ms cubic-bezier(0.2, 1.3, 0.4, 1);
   }
-  .playground li strong::before {
-    display: inline-grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    margin-right: 14px;
+  .playground .chat .me {
+    justify-self: end;
+    border-radius: 26px 26px 6px;
     background: var(--cobalt);
     color: var(--white);
-    font-size: 0.875rem;
-    content: counter(project);
-    vertical-align: 0.15em;
+    transform-origin: right bottom;
   }
-  @media (min-width: 768px) {
-    .playground .spot {
-      top: calc(var(--wy) * 1%);
-      left: calc(var(--wx) * 1%);
-      align-items: end;
-      width: calc(var(--ww) * 1%);
-      height: 26%;
+  .playground .chat .waiting {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  .playground .chat .typing > span {
+    opacity: 0;
+  }
+  .playground .chat .typing::after {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.75rem;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    content: '•••';
+    animation: typing 500ms infinite alternate;
+  }
+  @keyframes typing {
+    from {
+      opacity: 0.35;
     }
-    .playground .label {
-      padding-right: 12px;
-      translate: 0 40%;
+  }
+
+  /* OptionsLab */
+  .playground .options .tile {
+    grid-template-rows: auto 1fr auto auto;
+    gap: 14px;
+    padding: 24px;
+    background: var(--charcoal);
+    color: var(--white);
+  }
+  .playground .options .controls {
+    justify-content: start;
+  }
+  .playground .options .controls button {
+    border-color: rgb(255 255 255 / 0.4);
+  }
+  .playground .options .controls [aria-pressed='true'] {
+    border-color: var(--white);
+    background: var(--white);
+    color: var(--ink);
+  }
+  .playground .graph {
+    position: relative;
+    min-height: 0;
+  }
+  .playground .graph svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .playground .gain {
+    fill: var(--cobalt);
+  }
+  .playground .loss {
+    fill: rgb(255 255 255 / 0.13);
+  }
+  .playground .zero {
+    stroke: rgb(255 255 255 / 0.4);
+  }
+  .playground .line {
+    fill: none;
+    stroke: var(--white);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+  .playground .mark {
+    fill: var(--butter);
+    stroke: var(--butter);
+  }
+  .playground .mark line {
+    stroke-dasharray: 3 5;
+  }
+  .playground .options label {
+    display: grid;
+  }
+  .playground input {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--butter);
+    cursor: grab;
+  }
+  .playground .options .result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    max-width: none;
+    margin: 0;
+  }
+  .playground output {
+    color: var(--butter);
+    font-size: var(--lead);
+    font-weight: 600;
+  }
+  .playground small {
+    color: rgb(255 255 255 / 0.72);
+    font-size: 0.875rem;
+  }
+  .playground .options :focus-visible {
+    outline-color: var(--butter);
+  }
+
+  @media (max-width: 480px) {
+    .playground .shirt {
+      --below: 160px;
     }
-    .playground .label > span {
-      position: static;
-      width: auto;
-      height: auto;
-      clip-path: none;
-    }
-    .playground .spot:is(:hover, :focus-visible) .label {
-      background: var(--butter);
-    }
-    .playground .panel {
-      inset: 50% var(--side) auto auto;
-      width: min(38%, 440px);
-      padding: clamp(24px, 3vw, 44px);
-      translate: 0 -50%;
-    }
-    .playground .about-it {
-      gap: 14px;
+    .playground .inside {
+      padding: 6px;
+      font-size: 0.875rem;
     }
   }
   @media (min-width: 900px) {
@@ -316,17 +617,20 @@ const spots = playground.projects.map(({ name }, i) => {
       grid-template-columns: 7fr 5fr;
       align-items: end;
     }
-    .playground li {
-      grid-template-columns: 1.2fr 1.5fr 0.4fr;
-      align-items: center;
+    .playground .tiles {
+      grid-template-columns: repeat(12, 1fr);
+      row-gap: 72px;
+    }
+    .playground :is(.inviyo, .options) {
+      grid-column: span 5;
+    }
+    .playground :is(.tee, .chat) {
+      grid-column: span 7;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .playground .view {
+    .playground :is(.door, .colour, .design > *, .chat li) {
       transition: none;
-    }
-    .playground .panel {
-      animation: none;
     }
   }
 </style>
