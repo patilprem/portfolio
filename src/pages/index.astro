@@ -1,0 +1,359 @@
+---
+import ChapterRail from '../components/ChapterRail.astro';
+import ProjectLink from '../components/ProjectLink.astro';
+import Say from '../components/Say.astro';
+import { copy, links, millionsStoryReady } from '../content/copy';
+import Base from '../layouts/Base.astro';
+
+const { opening, lookGood, work, matter, myself, away, next } = copy;
+---
+
+<Base>
+  <ChapterRail />
+  <main class="story" id="content" tabindex="-1">
+    <section class="opening" id="opening">
+      <Say item={opening.headline} as="h1" />
+      <Say item={opening.subhead} />
+      <div class="buttons">
+        <a href="#look-good">{opening.readStory.text}</a>
+        <a href="#matter">{opening.skipToWork.text}</a>
+      </div>
+    </section>
+
+    <section class="look-good" id="look-good">
+      <Say item={lookGood.title} as="h2" />
+      <div class="text">
+        <Say item={lookGood.jobs} />
+        <Say item={lookGood.moment} />
+      </div>
+      <Say item={lookGood.attention} class="large" />
+    </section>
+
+    <section class="work" id="work">
+      <Say item={work.title} as="h2" />
+      <Say item={work.poster} class="large" />
+      <div class="text">
+        <Say item={work.intern} />
+        <Say item={work.leap} />
+      </div>
+    </section>
+
+    <section class="matter" id="matter">
+      <Say item={matter.title} as="h2" />
+      <div class="text">
+        <Say item={matter.joined} />
+        <Say item={matter.today} />
+        <Say item={matter.problem} />
+        <Say item={matter.decision} />
+        <Say item={matter.result} />
+        {millionsStoryReady && <a href="/work/millions">{matter.link.text}</a>}
+      </div>
+      <figure>
+        <dl>
+          <div>
+            <dt>Jargon</dt>
+            <Say item={matter.jargon} as="dd" />
+          </div>
+          <div class="plain">
+            <dt>Plain</dt>
+            <Say item={matter.plain} as="dd" />
+          </div>
+        </dl>
+        <Say item={matter.note} as="figcaption" />
+      </figure>
+    </section>
+
+    <section class="myself" id="myself">
+      <Say item={myself.title} as="h2" />
+      <Say item={myself.intro} />
+      <article class="inviyo">
+        <h3>Inviyo</h3>
+        <div>
+          <Say item={myself.inviyo.text} />
+          <Say item={myself.inviyo.number} />
+          <ProjectLink href={links.inviyo} />
+        </div>
+      </article>
+      <article class="tee">
+        <h3>Free Tee Mockup</h3>
+        <Say item={myself.tee.text} />
+        <Say item={myself.tee.number} />
+        <ProjectLink href={links.tee} />
+      </article>
+      <article class="chat">
+        <h3>Easy Chat Maker</h3>
+        <Say item={myself.chat.text} />
+        <Say item={myself.chat.number} />
+        <ProjectLink href={links.chat} />
+      </article>
+      <article class="options">
+        <h3>OptionsLab</h3>
+        <p>Retired</p>
+        <div>
+          <Say item={myself.options.text} />
+          <Say item={myself.options.lesson} />
+        </div>
+      </article>
+    </section>
+
+    <section class="away" id="away">
+      <Say item={away.title} as="h2" />
+      <Say item={away.life} />
+      <Say item={away.notice} class="large" />
+    </section>
+
+    <section class="next" id="next">
+      <Say item={next.title} as="h2" />
+      <Say item={next.now} />
+      <Say item={next.closing} class="closing" />
+      <ul>
+        <li><a href={`mailto:${links.email}`}>{links.email}</a></li>
+        <li><a href={links.linkedin}>LinkedIn</a></li>
+        <li><a href={links.x}>X</a></li>
+        <li><a href={links.resume}>Résumé</a></li>
+      </ul>
+    </section>
+  </main>
+</Base>
+
+<style is:global>
+  /* Global, because the copy is rendered by the Say component. */
+  .story {
+    outline: none;
+    padding-bottom: 45px;
+
+    &:focus-visible {
+      background: none;
+    }
+    section {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 28px var(--gap);
+      padding: var(--chapter) var(--margin);
+    }
+    section > * {
+      grid-column: 1 / -1;
+    }
+    h2 {
+      font-size: var(--size-64);
+      line-height: 1;
+    }
+    h3 {
+      font-size: var(--size-40);
+      line-height: 1.05;
+    }
+    .text {
+      display: grid;
+      gap: 1em;
+      align-content: start;
+    }
+    .large {
+      max-width: 26ch;
+      font-size: var(--size-40);
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .opening {
+      min-height: calc(100svh - 94px);
+      align-content: center;
+      padding-block: 40px;
+    }
+    h1 {
+      max-width: 15ch;
+      font-size: var(--size-poster);
+      font-stretch: 78%;
+      line-height: 0.95;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .buttons a {
+      display: flex;
+      align-items: center;
+      min-height: 52px;
+      padding-inline: 22px;
+      border: 2px solid var(--ink);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .buttons a:first-child {
+      background: var(--ink);
+      color: var(--sheet);
+    }
+    .buttons a:hover {
+      text-decoration: underline;
+    }
+    .buttons a:focus-visible {
+      background: var(--yellow);
+      color: var(--ink);
+    }
+
+    .look-good {
+      border-top: 1px solid var(--ink);
+    }
+    .work,
+    .away {
+      background: var(--sheet);
+    }
+
+    figure {
+      margin: 20px 0 0;
+    }
+    dl {
+      display: grid;
+      margin: 0 0 16px;
+      border: 2px solid var(--ink);
+    }
+    dl > div {
+      padding: clamp(20px, 3vw, 40px);
+    }
+    dt {
+      font-size: 1rem;
+    }
+    dd {
+      margin: 8px 0 0;
+      font-size: var(--size-28);
+      line-height: 1.25;
+    }
+    .plain {
+      background: var(--sheet);
+      border-top: 2px solid var(--ink);
+    }
+    .plain dd {
+      font-size: var(--size-40);
+      font-weight: 700;
+    }
+    figcaption {
+      max-width: 60ch;
+      font-size: 1rem;
+    }
+
+    article {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 2px solid var(--ink);
+    }
+    .inviyo h3 {
+      font-size: var(--size-poster);
+      font-stretch: 78%;
+      line-height: 0.95;
+    }
+    .options {
+      border-top-width: 1px;
+    }
+    .options h3 {
+      font-size: var(--size-28);
+      font-weight: 600;
+    }
+
+    .next {
+      background: var(--yellow);
+    }
+    .closing {
+      max-width: 18ch;
+      margin-top: 20px;
+      font-size: var(--size-64);
+      font-weight: 800;
+      line-height: 1.02;
+      text-wrap: balance;
+    }
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    li a {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 56px;
+      font-size: clamp(1.25rem, 0.9rem + 1.6vw, 1.75rem);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+    .next a:focus-visible {
+      background: var(--sheet);
+    }
+
+    @media (min-width: 768px) {
+      section {
+        grid-template-columns: repeat(12, 1fr);
+      }
+      .opening > p,
+      .myself > p {
+        grid-column: 1 / span 8;
+      }
+      .look-good .text {
+        grid-column: 1 / span 5;
+      }
+      .look-good .large {
+        grid-column: 6 / -1;
+      }
+      .work .large {
+        grid-column: 1 / span 9;
+      }
+      .work .text {
+        grid-column: 7 / -1;
+      }
+      .matter .text {
+        grid-column: 1 / span 5;
+      }
+      .matter figure {
+        grid-column: 6 / -1;
+        margin: 0;
+      }
+      .inviyo {
+        grid-template-columns: 5fr 7fr;
+        gap: var(--gap);
+      }
+      .inviyo div {
+        display: grid;
+        gap: 14px;
+      }
+      .tee {
+        grid-column: 1 / span 5;
+      }
+      .chat {
+        grid-column: 6 / -1;
+      }
+      .options {
+        grid-template-columns: 3fr 2fr 7fr;
+        align-items: baseline;
+      }
+      .away > p:not(.large) {
+        grid-column: 7 / -1;
+        grid-row: 2;
+      }
+      .away .large {
+        grid-column: 1 / span 6;
+        grid-row: 2;
+      }
+      .next > p:not(.closing) {
+        grid-column: 1 / span 7;
+      }
+      .closing {
+        grid-column: 1 / span 7;
+      }
+      .next ul {
+        grid-column: 8 / -1;
+        align-self: end;
+      }
+    }
+    @media (min-width: 1100px) {
+      padding-bottom: 0;
+      section {
+        padding-left: 240px;
+        padding-right: max(var(--margin), calc(100vw - 1560px));
+      }
+      .opening {
+        min-height: calc(100svh - 49px);
+      }
+    }
+  }
+</style>

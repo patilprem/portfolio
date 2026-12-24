@@ -1,0 +1,43 @@
+---
+import { links } from '../content/copy';
+---
+
+<header>
+  <a class="name" href="/">Prem Patil</a>
+  <nav aria-label="Main">
+    <a href="/#matter">Work</a>
+    <a href={links.resume}>Résumé</a>
+    <a href={`mailto:${links.email}`}>Email</a>
+  </nav>
+</header>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    padding-inline: var(--margin);
+    background: var(--paper);
+    border-bottom: 1px solid var(--ink);
+  }
+  nav {
+    display: flex;
+    gap: clamp(16px, 3vw, 32px);
+  }
+  a {
+    display: flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 48px;
+    font-size: 1rem;
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .name {
+    font-weight: 700;
+  }
+</style>
