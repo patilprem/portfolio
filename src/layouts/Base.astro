@@ -1,0 +1,42 @@
+---
+import '../styles/global.css';
+import { site } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title ? `${title} | ${site.name}` : site.name}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    {
+      site.showDraftNote && (
+        <div class="draft">
+          <p class="wrap">Draft: the text on this page is sample text, to be replaced with the real details.</p>
+        </div>
+      )
+    }
+    <header class="top">
+      <nav class="wrap" aria-label="Main">
+        <a href="/">{site.name}</a>
+        <a href="/#story">Story</a>
+        <a href="/#work">Work</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <slot name="header" />
+    </header>
+    <main id="main"><slot /></main>
+    <footer><p class="wrap">{site.name}</p></footer>
+  </body>
+</html>
