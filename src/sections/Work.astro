@@ -7,6 +7,8 @@ import { copy } from '../content/copy';
 
 const { work } = copy;
 const files = import.meta.glob<{ default: ImageMetadata }>('./dhan/*.webp', { eager: true });
+// Real app screens, named after the project. They are not in the repository until Prem clears them, and a placeholder shows instead.
+const screens = import.meta.glob<{ default: ImageMetadata }>('./screens/*.webp', { eager: true });
 /** Left and top of each picture in Prem's collage. The files are twice their size there. */
 const spots: Record<string, [left: number, top: number]> = {
   tees: [0, 0],
@@ -25,7 +27,7 @@ const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file
     <div class="stage" aria-hidden="true"><canvas></canvas></div>
     {
       work.projects.map(({ id, name, role, headline, lead, facts }) => (
-        <article id={id} data-name={name}>
+        <article id={id} data-name={name} data-screen={screens[`./screens/${id}.webp`]?.default.src}>
           <div>
             <p class="name">{name}</p>
             <h3>
@@ -72,8 +74,8 @@ const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file
       try {
         const { createDevice } = await import('./device');
         const device = await createDevice(canvas, [
-          { name: articles[0]!.dataset.name!, color: '#26282e' },
-          { name: articles[1]!.dataset.name!, color: '#14614a' },
+          { name: articles[0]!.dataset.name!, color: '#26282e', picture: articles[0]!.dataset.screen },
+          { name: articles[1]!.dataset.name!, color: '#14614a', picture: articles[1]!.dataset.screen },
         ], { name: 'DhanHQ website', color: '#14614a' });
         // The section grows for the phone. Keep what the reader is looking at in place, once they are past its heading.
         const past = showcase.getBoundingClientRect().top < 0;
