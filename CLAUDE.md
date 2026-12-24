@@ -6,7 +6,7 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 - The logo mark in `src/components/Logo.astro` and `public/favicon.svg` is Prem's own, from the earlier portfolio.
 - `public/resume.pdf` must not contain a phone number.
 - Selected work holds Millions and Dhan only. Leave Neo out. Their app screens stay as placeholders until Prem clears real ones.
-- Prem cleared the Dhan T-shirts, newspaper ad, bus, app ads, Diwali piece and stickers in `src/sections/dhan/` for the public site. Nothing else from Dhan or Millions is cleared.
+- Prem cleared the Dhan T-shirts, newspaper ad, bus, app ads, Diwali piece and stickers in `src/sections/dhan/` for the public site. They are cut from an 800px collage, so keep them small until Prem sends larger files. Nothing else from Dhan or Millions is cleared.
 - Inviyo, Free Tee Mockup, Easy Chat Maker and OptionsLab are side projects. OptionsLab is not live.
 - As a graphic designer, Prem mostly designed **social media creatives and a few logos**. Lead the moodboard with those, and do not claim more print, poster or brand work than that. The Dhan pieces above are the exception.
 - The poster that becomes an app is the heart of the site. The app in it is invented, and says so.

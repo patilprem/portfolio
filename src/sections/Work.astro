@@ -7,6 +7,15 @@ import { copy } from '../content/copy';
 
 const { work } = copy;
 const files = import.meta.glob<{ default: ImageMetadata }>('./dhan/*.webp', { eager: true });
+/** Left and top of each picture in Prem's collage. The files are twice their size there. */
+const spots: Record<string, [left: number, top: number]> = {
+  tees: [0, 0],
+  paper: [309, 0],
+  bus: [0, 154],
+  ads: [372, 155],
+  diwali: [0, 310],
+  stickers: [523, 0],
+};
 const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file, alt: alt.text, src: files[`./dhan/${file}.webp`]!.default }));
 ---
 
@@ -44,7 +53,7 @@ const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file
       <p class="lead"><Copy item={work.beyond.lead} /></p>
     </div>
     <div class="pictures">
-      {pictures.map(({ file, alt, src }) => <Image class={file} src={src} alt={alt} quality={92} />)}
+      {pictures.map(({ file, alt, src }) => <Image class={file} src={src} alt={alt} quality={90} style={`--x: ${spots[file]![0]}; --y: ${spots[file]![1]}; --w: ${src.width / 2}`} />)}
     </div>
   </div>
 </section>
@@ -184,23 +193,33 @@ const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file
     max-width: 30ch;
     font-size: var(--lead);
   }
+  /* Prem's only copy of these is a small collage, so they never grow past the size they have there. */
   .beyond .pictures {
-    display: grid;
-    grid-template: 'tees tees' 'bus bus' 'paper paper' 'diwali diwali' 'intraday stickers' 'charts stickers' / 1fr 1fr;
-    gap: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 12px;
+    max-width: 480px;
   }
   .beyond img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
+    border-radius: 18px;
   }
-  .beyond .tees { grid-area: tees; }
-  .beyond .paper { grid-area: paper; }
-  .beyond .bus { grid-area: bus; }
-  .beyond .diwali { grid-area: diwali; }
-  .beyond .intraday { grid-area: intraday; }
-  .beyond .charts { grid-area: charts; }
-  .beyond .stickers { grid-area: stickers; }
+  .beyond .tees {
+    width: calc((100% - 12px) * 0.596);
+  }
+  .beyond .paper {
+    width: calc((100% - 12px) * 0.403);
+  }
+  .beyond .ads {
+    order: 1;
+    width: calc((100% - 12px) * 0.479);
+  }
+  .beyond .stickers {
+    order: 1;
+    width: calc((100% - 12px) * 0.52);
+  }
   .showcase.live article {
     position: relative;
     background: none;
@@ -226,16 +245,35 @@ const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file
       padding-bottom: 64px;
     }
   }
+  @media (min-width: 640px) {
+    /* The collage as Prem laid it out, 764 by 430. */
+    .beyond .pictures {
+      position: relative;
+      display: block;
+      width: 100%;
+      max-width: 764px;
+      aspect-ratio: 764 / 430;
+    }
+    .beyond .pictures img {
+      position: absolute;
+      top: calc(var(--y) / 430 * 100%);
+      left: calc(var(--x) / 764 * 100%);
+      width: calc(var(--w) / 764 * 100%);
+    }
+  }
+  /* On sharper screens the same pixels cover less room. */
+  @media (min-width: 640px) and (min-resolution: 1.5dppx) {
+    .beyond .pictures {
+      max-width: 600px;
+    }
+  }
   @media (min-width: 900px) {
     .beyond {
-      grid-template-columns: 1fr minmax(0, 56rem);
-      gap: 5vw;
+      grid-template-columns: 5fr 7fr;
       align-items: center;
     }
-    /* The photos are small, so they stay close to their own size. */
     .beyond .pictures {
-      grid-template: 'tees paper paper stickers' 136fr 'bus bus intraday stickers' 136fr 'diwali diwali charts stickers' 124fr / 290fr 60fr 124fr 238fr;
-      aspect-ratio: 748 / 420;
+      justify-self: end;
     }
     .showcase article > div {
       width: 42%;
