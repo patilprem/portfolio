@@ -1,5 +1,5 @@
 ---
-/** Selected work. On wide screens one 3D phone stays beside the words and turns to the next project. On phones each device has its own place between the words. */
+/** Selected work. On wide screens one 3D phone stays beside the words and turns to the next project. On phones each project's devices have their own place between the words. */
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import Copy from '../components/Copy.astro';
@@ -36,7 +36,7 @@ const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file
             <p class="lead">
               <Copy item={lead} />
             </p>
-            {(id === 'dhan' ? ['second', 'web'] : ['first']).map((device) => <canvas class="own" data-device={device} aria-hidden="true" />)}
+            <canvas class="own" data-device={id === 'dhan' ? 'pair' : 'phone'} aria-hidden="true" />
             <ul>
               <li>{role}</li>
               {facts.map((fact) => (
@@ -124,7 +124,7 @@ const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file
         const target = calm.matches ? 0.5 : 1 - (top + bottom) / 2 / innerHeight;
         place.at = Number.isNaN(place.at) ? target : place.at + (target - place.at) * 0.2;
         if (Math.abs(target - place.at) > 0.001) moving = true;
-        device.pose(place.element.dataset.device as 'first' | 'second' | 'web', place.at, place.width, place.height);
+        device.pose(place.element.dataset.device as 'phone' | 'pair', place.at, place.width, place.height);
         const [width, height] = [place.element.width, place.element.height];
         const pen = place.element.getContext('2d')!;
         pen.clearRect(0, 0, width, height);
@@ -279,8 +279,8 @@ const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file
       height: min(128vw, 70lvh);
       margin-inline: calc(-1 * var(--side));
     }
-    .showcase.live [data-device='web'] {
-      height: min(78vw, 60lvh);
+    .showcase.live [data-device='pair'] {
+      height: min(86vw, 60lvh);
     }
   }
   @media (min-width: 640px) {

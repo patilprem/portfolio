@@ -169,25 +169,28 @@ export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, 
       phone.rotation.set(0.1 - drift * 0.12, lerp(-0.52, Math.PI * 2 + 0.3, eased) + drift * 0.22, lerp(0.09, -0.05, eased));
       renderer.render(scene, camera);
     },
-    /** Phones. One device on its own, in the bottom left corner of the canvas. at: 0 at the foot of the window, 1 at its top. */
-    pose(device: 'first' | 'second' | 'web', at: number, width: number, height: number) {
+    /** Phones. The first project's phone, or the second's phone and laptop, in the bottom left corner of the canvas. at: 0 at the foot of the window, 1 at its top. */
+    pose(device: 'phone' | 'pair', at: number, width: number, height: number) {
       const wide = frame(width, height);
       const settle = smootherstep(at, -0.3, 0.4);
       const past = at - 0.5;
-      phone.visible = device !== 'web';
-      laptop.visible = device === 'web';
-      if (device === 'web') {
-        const size = Math.min((wide * 0.69) / 3, (view * 0.7) / 2.2);
+      const pair = device === 'pair';
+      screen.map = textures[pair ? 1 : 0]!;
+      laptop.visible = pair;
+      if (pair) {
+        // The phone stands at the laptop's right corner, in front of it
+        const size = Math.min((wide * 0.68) / 3, (view * 0.7) / 2.2);
         lid.rotation.x = lerp(1.5, -0.2, settle); // It opens as it arrives
-        laptop.position.set(-size * 0.2, -size * 0.45, -0.6);
+        laptop.position.set(-size * 0.36, -size * 0.36, -0.6);
         laptop.scale.setScalar(size);
-        laptop.rotation.set(0.2 - past * 0.12, lerp(0.75, 0.2, settle) - past * 0.2, 0);
+        laptop.rotation.set(0.2 - past * 0.12, lerp(0.6, 0.24, settle) - past * 0.15, 0);
+        phone.position.set(size * 1.07, -size * 0.33, size * 2);
+        phone.scale.setScalar(size * 0.5);
+        phone.rotation.set(0.06 - past * 0.12, lerp(-2, -0.2, settle) + past * 0.25, -0.03);
       } else {
-        const side = device === 'first' ? -1 : 1;
-        screen.map = textures[device === 'first' ? 0 : 1]!;
         phone.position.set(0, 0, 0);
         phone.scale.setScalar((0.88 * view) / 3);
-        phone.rotation.set(0.06 - past * 0.12, side * (lerp(2, 0.36, settle) - past * 0.3), side * -0.06);
+        phone.rotation.set(0.06 - past * 0.12, lerp(-2, -0.36, settle) + past * 0.3, 0.06);
       }
       renderer.render(scene, camera);
     },
