@@ -27,7 +27,7 @@ const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file
     <div class="stage" aria-hidden="true"><canvas></canvas></div>
     {
       work.projects.map(({ id, name, role, headline, lead, facts }) => (
-        <article id={id} data-name={name} data-screen={screens[`./screens/${id}.webp`]?.default.src}>
+        <article id={id} data-name={name} data-screen={screens[`./screens/${id}.webp`]?.default.src} data-web={screens[`./screens/${id}-web.webp`]?.default.src}>
           <div>
             <p class="name">{name}</p>
             <h3>
@@ -76,7 +76,7 @@ const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file
         const device = await createDevice(canvas, [
           { name: articles[0]!.dataset.name!, color: '#26282e', picture: articles[0]!.dataset.screen },
           { name: articles[1]!.dataset.name!, color: '#14614a', picture: articles[1]!.dataset.screen },
-        ], { name: 'DhanHQ website', color: '#14614a' });
+        ], { name: 'Options Trader', color: '#14614a', picture: articles[1]!.dataset.web });
         // The section grows for the phone. Keep what the reader is looking at in place, once they are past its heading.
         const past = showcase.getBoundingClientRect().top < 0;
         const reading = past && articles.findLast((article) => article.getBoundingClientRect().top < innerHeight / 2);

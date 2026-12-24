@@ -5,7 +5,7 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 - Hosting is **Cloudflare** (static files on Workers).
 - The logo mark in `src/components/Logo.astro` and `public/favicon.svg` is Prem's own, from the earlier portfolio.
 - `public/resume.pdf` must not contain a phone number.
-- Selected work holds Millions and Dhan only. At Dhan, Prem designed some flows of the app and the DhanHQ website. Do not suggest Prem designed the whole app. Leave Neo out. Their app screens stay as placeholders until Prem clears real ones.
+- Selected work holds Millions and Dhan only. At Dhan, Prem designed some flows of the app and the DhanHQ website, and worked on Options Trader on the web. Which parts of Options Trader is not known yet. Do not suggest Prem designed the whole app. Leave Neo out. Their app screens stay as placeholders until Prem clears real ones.
 - Prem cleared the Dhan T-shirts, newspaper ad, bus, app ads, Diwali piece and stickers in `src/sections/dhan/` for the public site. They are cut from an 800px collage, so keep them small until Prem sends larger files. Nothing else from Dhan or Millions is cleared.
 - Inviyo, Free Tee Mockup, Easy Chat Maker and OptionsLab are side projects. OptionsLab is not live.
 - As a graphic designer, Prem mostly designed **social media creatives and a few logos**. Lead the moodboard with those, and do not claim more print, poster or brand work than that. The Dhan pieces above are the exception.
@@ -16,7 +16,7 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 - `src/transformation/`: the poster that becomes an app. `letters.ts` is written by `scripts/letter-shapes.py`.
 - `src/sections/`: the other sections. The hero's still life is rendered by `art/still-life.py` with Blender, then trimmed by `art/prepare.py`.
 - `src/sections/desk/`: the Playground desk, rendered by `art/desk.py`. `desk.json` says where each object is.
-- `src/sections/device.ts`: the live 3D phone in Selected work, and the laptop for the DhanHQ website. A screen shows a placeholder unless `src/sections/screens/<project>.webp` exists. That folder is ignored by git until Prem clears the screens.
+- `src/sections/device.ts`: the live 3D phone in Selected work, and the laptop for Dhan's Options Trader on the web. A screen shows a placeholder unless `src/sections/screens/<project>.webp` (phone) or `<project>-web.webp` (laptop) exists. That folder is ignored by git until Prem clears the screens.
 - `src/sections/moodboard/`: Prem's graphic design pieces. Add an image there, its words in `copy.started.prints` and its place in `src/content/moodboard.ts`.
 
 ## Rules

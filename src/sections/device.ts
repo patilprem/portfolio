@@ -16,14 +16,14 @@ function rounded(width: number, height: number, radius: number, depth: number, b
 export interface Screen {
   name: string;
   color: string;
-  /** Address of a real screen, 1179 by 2556 or the same shape. */
+  /** Address of a real screen, 1179 by 2556 for the phone and 1968 by 1230 for the laptop, or the same shapes. */
   picture?: string;
 }
 
 /** The real screen if there is one, or else a marked placeholder. */
-async function face(item: Screen) {
+async function face(item: Screen, width?: number, height?: number) {
   const picture = item.picture && (await new THREE.TextureLoader().loadAsync(item.picture).catch(() => undefined));
-  if (!picture) return placeholder(item);
+  if (!picture) return placeholder(item, width, height);
   picture.colorSpace = THREE.SRGBColorSpace;
   picture.anisotropy = 8;
   return picture;
@@ -58,7 +58,7 @@ function placeholder({ name, color }: Screen, width = 720, height = 1520) {
 
 /**
  * One phone that turns right round between projects, and comes back with the next screen.
- * The second project had a website too, so a laptop comes in behind the phone.
+ * The second project was also on the web, so a laptop comes in behind the phone.
  */
 export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, Screen], web: Screen) {
   await Promise.all(['700 100px Geist', '500 32px "Geist Mono"'].map((font) => document.fonts.load(font)));
@@ -89,7 +89,7 @@ export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, 
   add(rounded(1.44, 3, 0.21, 0.16, 0.035), metal);
   add(rounded(1.39, 2.95, 0.2, 0.01, 0.003), glass, 0, 0, 0.081);
   add(rounded(1.39, 2.95, 0.2, 0.01, 0.003), new THREE.MeshPhysicalMaterial({ color: '#2b2d33', roughness: 0.42, clearcoat: 0.4 }), 0, 0, -0.081);
-  const textures = await Promise.all(screens.map(face));
+  const textures = await Promise.all(screens.map((item) => face(item)));
   const front = new THREE.ShapeGeometry(
     (() => {
       const [w, h, r] = [0.665, 1.445, 0.17];
@@ -120,7 +120,7 @@ export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, 
   lid.rotation.x = -0.2;
   add(rounded(3, 1.96, 0.1, 0.05, 0.015), metal, 0, 0.98, 0, lid);
   add(rounded(2.95, 1.91, 0.08, 0.006, 0.002), glass, 0, 0.98, 0.026, lid);
-  const page = new THREE.MeshBasicMaterial({ map: placeholder(web, 1600, 1000), toneMapped: false });
+  const page = new THREE.MeshBasicMaterial({ map: await face(web, 1600, 1000), toneMapped: false });
   add(new THREE.PlaneGeometry(2.82, 1.7625), page, 0, 1, 0.031, lid);
   const base = new THREE.Group();
   base.rotation.x = -Math.PI / 2;
@@ -159,7 +159,7 @@ export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, 
       laptop.rotation.set(0.16 - drift * 0.08, lerp(0.9, 0.3, arrive) + drift * 0.1, 0);
 
       const big = ((narrow ? 0.88 : 0.8) * view) / 3;
-      phone.position.set(lerp(side, (narrow ? 0 : -side) + size * (narrow ? 0.85 : 1.05), eased), lerp(0, -size * 0.42, eased) - drift * 0.12, lerp(0, size * 2 - 0.35, eased));
+      phone.position.set(lerp(side, (narrow ? 0 : -side) + size * (narrow ? 0.95 : 1.22), eased), lerp(0, -size * 0.42, eased) - drift * 0.12, lerp(0, size * 2 - 0.35, eased));
       phone.scale.setScalar(lerp(big, size * 0.44, eased) * (1 - Math.sin(eased * Math.PI) * 0.12));
       phone.rotation.set(0.1 - drift * 0.12, lerp(-0.52, Math.PI * 2 + 0.3, eased) + drift * 0.22, lerp(0.09, -0.05, eased));
       renderer.render(scene, camera);
