@@ -1,27 +1,31 @@
 :root {
   color-scheme: light;
 
-  --paper: #edf0f2;
-  --sheet: #fff;
-  --ink: #1b2a6b;
-  --cyan: #00a3d9;
-  --magenta: #e5177b;
-  --yellow: #ffd400;
+  --ivory: #f8f7f4;
+  --ink: #171717;
+  --cobalt: #304ffe;
+  --powder: #dfe8ff;
+  --lavender: #d6ceff;
+  --butter: #f5e69b;
+  --charcoal: #101114;
+  --grey: #686868;
+  --white: #fff;
+  /* The muted grey is too light for small text on powder blue. */
+  --quiet-on-powder: #55565c;
 
-  /* Type scale: 16, 20, 28, 40, 64 */
-  --size-20: 1.25rem;
-  --size-28: 1.75rem;
-  --size-40: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
-  --size-64: clamp(2.5rem, 1.6rem + 3.9vw, 4rem);
-  --size-poster: clamp(2.75rem, 1.4rem + 6vw, 6.5rem);
+  --headline: clamp(2.625rem, 12.2vw, 4.25rem);
+  --section: clamp(2.5rem, 1.6rem + 4.4vw, 6rem);
+  --project: clamp(2.125rem, 1.4rem + 2.6vw, 4rem);
+  --lead: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
 
-  --margin: 20px;
-  --gap: clamp(20px, 3vw, 40px);
-  --chapter: clamp(72px, 11vw, 160px);
+  --bar: 64px;
+  --side: clamp(20px, 6.4vw, 112px);
+  --space: clamp(96px, 13vw, 200px);
 }
 
-@media (min-width: 768px) {
+/* From here on the headline shares its row with the still life. */
+@media (min-width: 900px) {
   :root {
-    --margin: 40px;
+    --headline: min(6.9vw, 8.5rem);
   }
 }

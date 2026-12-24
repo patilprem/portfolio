@@ -1,0 +1,29 @@
+---
+/** Shows one piece of copy. In development, copy that still needs Prem is marked. */
+import type { Copy } from '../content/copy';
+
+interface Props {
+  item: Copy;
+}
+const { item } = Astro.props;
+const dev = import.meta.env.DEV;
+const lines = item.text.split('\n').map((line) => line.split('*'));
+const mark = dev && item.status !== 'confirmed' ? `copy-${item.status}` : undefined;
+---
+
+{
+  item.status === 'missing' ? (
+    dev && <span class={mark}>{item.question}</span>
+  ) : (
+    <span class={mark}>
+      {lines.map((parts, i) => (
+        <>
+          {i > 0 && ' '}
+          <span class={lines.length > 1 ? 'line' : undefined}>
+            {parts.map((part, j) => (j % 2 ? <em>{part}</em> : part))}
+          </span>
+        </>
+      ))}
+    </span>
+  )
+}

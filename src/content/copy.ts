@@ -1,10 +1,11 @@
 /**
- * All story copy. The source is section 8 of the build plan.
- * Only Prem can change a status to "confirmed".
+ * All story copy. The source is Prem's brief of 24 December 2026.
+ * Only Prem can change a status to "confirmed". The brief's own words count as confirmed.
  */
 export type Status = 'confirmed' | 'check' | 'missing';
 
 export interface Copy {
+  /** Words between *stars* are set in the blue italic serif. A new line starts a new line. */
   text: string;
   status: Status;
   /** Optional missing items are hidden and do not fail a production build. */
@@ -15,128 +16,78 @@ export interface Copy {
 
 const confirmed = (text: string): Copy => ({ text, status: 'confirmed' });
 const check = (text: string): Copy => ({ text, status: 'check' });
-const missing = (question: string, optional = false): Copy => ({ text: '', status: 'missing', optional, question });
 
-/** Set to true once the case study page is ready. Until then the link to it is hidden. */
-export const millionsStoryReady = false;
+export const role = 'Product Designer';
+export const name = 'Prem Patil';
 
 export const copy = {
-  opening: {
-    headline: confirmed('I started out making things look good. Then I wanted to make them work.'),
-    subhead: check(
-      "I'm Prem Patil, a product designer in Mumbai. I went from banners and T-shirts to designing an investing app. Along the way I kept running into problems I thought could be solved, so I learned to build the answers too.",
+  hero: {
+    headline: confirmed('I started with\nhow things look.\nI fell in love with\n*how they work.*'),
+    lead: confirmed(
+      `I'm ${name}, a graphic designer turned product designer, currently building investing experiences at Millions.`,
     ),
-    readStory: confirmed('Read the story'),
-    skipToWork: confirmed('Skip to the work'),
+    story: confirmed('Explore my story'),
+    work: confirmed('View selected work'),
+    picture: check(
+      'A blue printed poster on a table, with a phone, colour swatches, a chrome ball, a glossy asterisk and a pencil.',
+    ),
   },
-  lookGood: {
-    title: check('Make it look good'),
-    jobs: check(
-      'My first design job was at a travel agency. Then I moved to a social media agency. I made print, banners, social posts, outdoor ads and T-shirts.',
+  started: {
+    headline: confirmed('Before interfaces,\nthere were *visuals.*'),
+    lead: confirmed(
+      'My journey began with graphic design. I learned how typography creates hierarchy, how colour communicates emotion and how composition guides attention.',
     ),
-    attention: check(
-      'Agency work teaches you one thing fast: nobody owes your design their attention. You get a second, maybe two.',
+  },
+  change: {
+    headline: confirmed('Looking good was\nonly the beginning.'),
+    lead: confirmed('I became curious about what happens next.'),
+    questions: [
+      confirmed('Where do people click?'),
+      confirmed('What makes them hesitate?'),
+      confirmed('How can design make their decisions easier?'),
+    ],
+    closing: confirmed("That's how I went from designing visuals to *designing experiences.*"),
+    picture: check(
+      'A printed poster comes apart, and its circle, curve, block and lettering become the chart, graph, button and balance of a finance app.',
     ),
-    moment: missing('One real moment from the agency years.', true),
+    note: check('An invented app with sample figures'),
   },
   work: {
-    title: check('Make it work'),
-    poster: check(
-      "A poster is finished when it's printed. I wanted to work on things that begin when someone starts using them.",
-    ),
-    intern: check('So I started again as an intern. I had two months to learn UI/UX.'),
-    leap: missing('Why did you take the leap, and what did you give up?'),
+    headline: confirmed("Products I've\nhelped build."),
+    projects: [
+      { id: 'millions', name: 'Millions', role: 'Product Designer', headline: confirmed('Making investing feel less intimidating.') },
+      { id: 'dhan', name: 'Dhan', headline: confirmed('Helping traders act with clarity.') },
+    ],
   },
-  matter: {
-    title: check('Make it matter'),
-    joined: check(
-      "In July 2021 I joined Raise Financial Services, the company behind Dhan, as a product designer. Two months as an intern, then designing for people's money.",
+  playground: {
+    headline: confirmed('Made out of\n*curiosity.*'),
+    lead: confirmed(
+      'A collection of experiments, side projects and things I made simply because I wanted to explore an idea.',
     ),
-    today: check(
-      "Today I'm Manager, Product Design, and I work on Millions, an app for people who have never invested. I designed it end to end. My focus is the hardest stretch: from installing the app to making a first investment.",
-    ),
-    jargon: check('Start a monthly SIP in a diversified equity scheme.'),
-    plain: check('Put aside a little every month for Goa.'),
-    note: check(
-      "An example of plain language, not the Millions app. No returns are included and this isn't advice.",
-    ),
-    problem: missing('The problem: what stopped new users from investing?'),
-    decision: missing("The decision you're proudest of: what did you choose, and what did you reject?"),
-    result: missing('What changed: a result you are cleared to share.', true),
-    link: confirmed('Read the Millions story'),
+    projects: [
+      { name: 'Inviyo', link: 'https://inviyo.in', line: confirmed('Bringing the emotion of a wedding invitation online.') },
+      { name: 'Free Tee Mockup', link: 'https://freeteemockup.com', line: check('A free tool that shows a T-shirt design properly.') },
+      { name: 'Easy Chat Maker', link: 'https://easychatmaker.com', line: check('Make a chat screenshot, and export it as an animated video.') },
+      { name: 'OptionsLab', link: null, line: check('An options strategy platform for Indian markets.') },
+    ],
   },
-  myself: {
-    title: check('Make it myself'),
-    intro: check(
-      "For years I handed my designs to someone else to build. Then I started building them. My passion projects go back to problems I'd met along the way.",
-    ),
-    inviyo: {
-      text: check(
-        "Most digital wedding invitations look the same, whichever family sends them. Inviyo's Marathi designs start from Maharashtra itself: river ghats, brass lamps, mogra garlands. I built it with Claude Code, and I run the product and the marketing.",
-      ),
-      number: missing('Inviyo: invitations sent, customers or revenue.', true),
-    },
-    tee: {
-      text: check(
-        'I used to design T-shirts, and showing one properly took more work than it should. So I made a free tool that does it.',
-      ),
-      number: missing('Free Tee Mockup: a usage number.', true),
-    },
-    chat: {
-      text: check(
-        'At the social media agency, a simple chat screenshot could eat up an afternoon. Now anyone can make one for WhatsApp, Instagram, Slack and more, and export it as an animated video.',
-      ),
-      number: missing('Easy Chat Maker: a usage number.', true),
-    },
-    options: {
-      text: check('An options strategy platform for Indian markets. I closed it.'),
-      lesson: missing('OptionsLab: why did you close it, and what did it teach you?', true),
-    },
+  about: {
+    headline: confirmed("There's a person\nbehind the *pixels.*"),
   },
-  away: {
-    title: check('Away from the screen'),
-    life: check(
-      'I cook, and my friends come for the biryani and pasta. I trek, travel and play anything outdoors. I also photograph odd street signs in my head, and some of them end up in my work.',
-    ),
-    notice: check(
-      'I still notice things the way a graphic designer does. I just ask a different question now: does it work?',
-    ),
-  },
-  next: {
-    title: check("What's next"),
-    now: check("I'm designing Millions, growing Inviyo and learning 3D and Rive, so the things I make can move."),
-    closing: confirmed('Know a problem that looks like it could be solved? Tell me about it.'),
-  },
-};
-
-/** Words inside the interactive scenes. */
-export const sceneCopy = {
-  deadButton: {
-    hello: check('Say hello'),
-    picture: check("It's only a picture of a button."),
-    makeItWork: check('Make it work'),
-    thinking: check('...'),
-    answer: check('Hello!'),
+  contact: {
+    headline: confirmed("Let's make something\n*meaningful.*"),
   },
 };
 
 export const links = {
   email: 'patil.prem026@gmail.com',
   linkedin: 'https://www.linkedin.com/in/prem-patil-94848622/',
-  x: 'https://x.com/PatilPrem026',
   resume: '/resume.pdf',
-  inviyo: 'https://inviyo.in',
-  tee: 'https://freeteemockup.com',
-  chat: 'https://easychatmaker.com',
 };
 
-/** The stops on the chapter progress control, in page order. */
-export const chapters = [
-  { id: 'opening', name: 'Opening' },
-  { id: 'look-good', name: copy.lookGood.title.text },
-  { id: 'work', name: copy.work.title.text },
-  { id: 'matter', name: copy.matter.title.text },
-  { id: 'myself', name: copy.myself.title.text },
-  { id: 'away', name: copy.away.title.text },
-  { id: 'next', name: copy.next.title.text },
+export const sections = [
+  { id: 'work', name: 'Work' },
+  { id: 'journey', name: 'Journey' },
+  { id: 'playground', name: 'Playground' },
+  { id: 'about', name: 'About' },
 ];

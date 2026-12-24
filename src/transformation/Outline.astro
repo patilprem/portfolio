@@ -1,0 +1,42 @@
+---
+interface Props {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  handles: (readonly [number, number])[];
+  size: string;
+}
+const { x, y, width, height, handles, size } = Astro.props;
+---
+
+<g class="measures">
+  <rect {x} {y} {width} {height}></rect>
+  {handles.map(([hx, hy]) => <rect class="handle" x={hx} y={hy} width="8" height="8" />)}
+  <g transform={`translate(${x + width / 2} ${y + height + 10})`}>
+    <rect class="tag" x="-46" width="92" height="22"></rect>
+    <text y="15">{size}</text>
+  </g>
+</g>
+
+<style>
+  .measures {
+    opacity: 0;
+  }
+  rect {
+    fill: none;
+    stroke: var(--cobalt);
+    stroke-width: 1.5;
+  }
+  .handle {
+    fill: var(--white);
+  }
+  .tag {
+    fill: var(--cobalt);
+  }
+  text {
+    fill: var(--white);
+    font: 500 12px 'Geist Mono', monospace;
+    text-anchor: middle;
+  }
+</style>

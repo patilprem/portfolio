@@ -1,0 +1,208 @@
+---
+/**
+ * The still life is rendered in Blender (see art/), one picture per object, so the
+ * objects can arrive one by one and shift by depth.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Copy from '../components/Copy.astro';
+import { copy } from '../content/copy';
+import still from './still-life/layers.json';
+
+const { hero } = copy;
+const pictures = import.meta.glob<{ default: ImageMetadata }>('./still-life/*.webp', { eager: true });
+/** How far each object is from the table: more depth, more movement. */
+const depth: Record<string, number> = { wireframe: 0.15, poster: 0.3, swatches: 0.5, pencil: 0.55, ball: 0.8, asterisk: 0.9, phone: 1 };
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="words">
+    <h1 id="hero-title"><Copy item={hero.headline} /></h1>
+    <p><Copy item={hero.lead} /></p>
+    <div class="actions">
+      <a class="button" href="#journey">{hero.story.text} <span aria-hidden="true">↓</span></a>
+      <a class="quiet-link" href="#work">{hero.work.text} <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="still" role="img" aria-label={hero.picture.text} style={`aspect-ratio: ${still.width} / ${still.height}`}>
+    {
+      still.layers.map(({ name, left, top, width }) => (
+        <div class={`object ${name}`} data-depth={depth[name]} style={`left: ${left}%; top: ${top}%; width: ${width}%`}>
+          <Image
+            src={pictures[`./still-life/${name}.webp`]!.default}
+            alt=""
+            widths={[Math.round(width * 4.2), Math.round(width * 8), Math.round(width * 13.5)]}
+            sizes={`(max-width: 899px) ${Math.round(width * 0.9)}vw, ${Math.round(width * 0.46)}vw`}
+            loading="eager"
+            fetchpriority={name === 'poster' || name === 'phone' ? 'high' : 'auto'}
+          />
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+
+  const still = document.querySelector<HTMLElement>('.still')!;
+  const objects = [...still.querySelectorAll<HTMLElement>('.object')];
+  const media = gsap.matchMedia();
+
+  // The cursor shifts each object by its height above the table.
+  media.add('(prefers-reduced-motion: no-preference) and (hover: hover)', () => {
+    const movers = objects.map((object) => ({
+      depth: Number(object.dataset.depth),
+      x: gsap.quickTo(object, 'x', { duration: 0.9, ease: 'power3' }),
+      y: gsap.quickTo(object, 'y', { duration: 0.9, ease: 'power3' }),
+      turn: gsap.quickTo(object, 'rotation', { duration: 1.1, ease: 'power3' }),
+    }));
+    const follow = (event: PointerEvent) => {
+      const [x, y] = [event.clientX / innerWidth - 0.5, event.clientY / innerHeight - 0.5];
+      for (const mover of movers) {
+        mover.x(-x * 46 * mover.depth);
+        mover.y(-y * 34 * mover.depth);
+        mover.turn(x * 3 * mover.depth);
+      }
+    };
+    const hero = document.querySelector<HTMLElement>('.hero')!;
+    hero.addEventListener('pointermove', follow);
+    return () => hero.removeEventListener('pointermove', follow);
+  });
+
+  // Phones have no cursor, so scrolling does it.
+  media.add('(prefers-reduced-motion: no-preference) and (hover: none)', () => {
+    let waiting = false;
+    const shift = () => {
+      waiting = false;
+      const { top, height } = still.getBoundingClientRect();
+      if (top > innerHeight || top < -height) return;
+      const at = 0.5 - (top + height / 2) / innerHeight;
+      for (const object of objects) gsap.set(object, { y: -at * 60 * Number(object.dataset.depth) });
+    };
+    const ask = () => {
+      if (!waiting) requestAnimationFrame(shift);
+      waiting = true;
+    };
+    addEventListener('scroll', ask, { passive: true });
+    return () => removeEventListener('scroll', ask);
+  });
+</script>
+
+<style is:global>
+  .hero {
+    position: relative;
+    display: grid;
+    gap: 40px;
+    padding: 28px var(--side) 56px;
+    overflow: clip;
+  }
+  .hero h1 {
+    position: relative;
+    z-index: 1;
+    font-size: var(--headline);
+    line-height: 0.93;
+    white-space: nowrap;
+  }
+  .hero .words p {
+    max-width: 31ch;
+    margin-top: clamp(24px, 3.4svh, 40px);
+    font-size: var(--lead);
+    line-height: 1.42;
+  }
+  .hero .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    align-items: center;
+    margin-top: clamp(24px, 3.4svh, 40px);
+  }
+  .hero .still {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+  .hero .object {
+    position: absolute;
+  }
+  .hero .object img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (min-width: 900px) {
+    .hero {
+      align-items: center;
+      min-height: min(calc(100svh - var(--bar)), 1000px);
+      padding-block: 24px 40px;
+    }
+    .hero .still {
+      position: absolute;
+      top: 50%;
+      right: calc(var(--side) * 0.35);
+      width: min(43vw, 84svh, 780px);
+      max-width: none;
+      translate: 0 -50%;
+    }
+  }
+
+  /* Everything arrives within 1.2 seconds. The words are only moved, never hidden for long. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .line {
+      animation: line-in 620ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+    .hero .line:nth-child(2) {
+      animation-delay: 70ms;
+    }
+    .hero .line:nth-child(3) {
+      animation-delay: 140ms;
+    }
+    .hero .line:nth-child(4) {
+      animation-delay: 210ms;
+    }
+    .hero .object img {
+      animation: settle 640ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      animation-delay: 420ms;
+    }
+    .hero .wireframe img,
+    .hero .poster img {
+      animation-name: turn-in;
+      animation-delay: 120ms;
+    }
+    .hero .phone img {
+      animation-name: slide-in;
+      animation-delay: 300ms;
+    }
+    .hero .ball img {
+      animation-delay: 500ms;
+    }
+    .hero .actions {
+      animation: line-in 500ms 640ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+  }
+  @keyframes line-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.35em);
+    }
+  }
+  @keyframes turn-in {
+    from {
+      opacity: 0;
+      transform: rotate(-9deg) translateY(6%);
+    }
+  }
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translate(14%, 26%) rotate(7deg);
+    }
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(-34px) scale(1.12);
+    }
+  }
+</style>

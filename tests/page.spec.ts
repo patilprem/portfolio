@@ -2,18 +2,20 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { copy, type Copy } from '../src/content/copy.ts';
 
-function* walk(node: object): Generator<Copy> {
+function* walk(node: unknown): Generator<Copy> {
+  if (typeof node !== 'object' || node === null) return;
   if ('status' in node && 'text' in node) yield node as Copy;
   else for (const value of Object.values(node)) yield* walk(value);
 }
 const items = [...walk(copy)];
 
-for (const width of [360, 390, 768, 1280, 1920]) {
+for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {
   test.describe(`${width}px`, () => {
     test.use({ viewport: { width, height: 800 } });
 
     test('has no accessibility violations', async ({ page }) => {
       await page.goto('/');
+      await page.waitForTimeout(1300); // The hero's entry, which starts from faint text
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations).toEqual([]);
     });
@@ -21,8 +23,9 @@ for (const width of [360, 390, 768, 1280, 1920]) {
     test('fits, with full-size touch targets', async ({ page }) => {
       await page.goto('/');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      const small = await page.$$eval('a:not(.skip), button:not([hidden]), input', (els) =>
+      const small = await page.$$eval('a:not(.skip), button', (els) =>
         els
+          .filter((el) => el.checkVisibility())
           .map((el) => ({ text: el.textContent?.trim(), box: el.getBoundingClientRect() }))
           .filter(({ box }) => box.width < 44 || box.height < 44)
           .map(({ text, box }) => `${text} ${box.width}x${box.height}`),
@@ -38,8 +41,9 @@ test.describe('without JavaScript', () => {
   test('shows all supplied copy and hides what is missing', async ({ page }) => {
     await page.goto('/');
     for (const item of items) {
-      if (item === copy.matter.link) continue; // Hidden until the case study is ready.
-      if (item.text) await expect(page.getByText(item.text, { exact: true }).filter({ visible: true }).last()).toBeVisible();
+      if (item === copy.hero.picture || item === copy.change.picture) continue; // Picture descriptions
+      const words = item.text.replaceAll('*', '').replaceAll('\n', ' ');
+      if (words) await expect(page.getByText(words).filter({ visible: true }).first()).toBeVisible();
       if (item.question) await expect(page.getByText(item.question)).toHaveCount(0);
     }
   });
@@ -53,12 +57,16 @@ test('starts keyboard use with the skip link', async ({ page }) => {
   await expect(page.locator('#content')).toBeFocused();
 });
 
-test('marks the current chapter', async ({ page }) => {
+test('opens the menu on a phone and goes to a section', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  for (const id of ['work', 'next']) {
-    await page.locator(`nav[aria-label="Chapters"] a[href="#${id}"]`).click();
-    await expect(page.locator(`a[href="#${id}"][aria-current]`)).toHaveCount(1);
-  }
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const menu = page.getByRole('navigation', { name: 'Menu' });
+  await expect(menu).toBeVisible();
+  expect((await new AxeBuilder({ page }).include('#menu').analyze()).violations).toEqual([]);
+  await menu.getByRole('link', { name: 'Work' }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator('#work h2')).toBeInViewport();
 });
 
 test('loads its font and nothing from another domain', async ({ page }) => {
@@ -66,7 +74,7 @@ test('loads its font and nothing from another domain', async ({ page }) => {
   page.on('request', (request) => requests.push(request.url()));
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
-  expect(await page.evaluate(() => document.fonts.check('800 40px Anek'))).toBe(true);
+  expect(await page.evaluate(() => document.fonts.check('700 40px Geist'))).toBe(true);
   expect(requests.filter((url) => !url.startsWith('http://localhost'))).toEqual([]);
 });
 

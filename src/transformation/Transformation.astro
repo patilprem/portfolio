@@ -1,0 +1,191 @@
+---
+/** The signature scene: scrolling turns a printed poster into a working app. */
+import Copy from '../components/Copy.astro';
+import { copy } from '../content/copy';
+import Artwork from './Artwork.astro';
+
+const { change } = copy;
+---
+
+<section class="change" id="journey" aria-labelledby="change-title">
+  <div class="intro">
+    <h2 id="change-title"><Copy item={change.headline} /></h2>
+    <p><Copy item={change.lead} /></p>
+  </div>
+  <div class="track">
+    <div class="pin">
+      <figure class="scene">
+        <div class="stages" role="img" aria-label={change.picture.text}><Artwork /></div>
+        <figcaption><Copy item={change.note} /></figcaption>
+      </figure>
+      <div class="questions">
+        {change.questions.map((item) => <p><Copy item={item} /></p>)}
+      </div>
+      <h3 class="closing"><Copy item={change.closing} /></h3>
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { transformation } from './timeline';
+
+  gsap.registerPlugin(ScrollTrigger);
+  const section = document.querySelector<HTMLElement>('.change')!;
+  const stages = section.querySelector<HTMLElement>('.stages')!;
+  const track = section.querySelector<HTMLElement>('.track')!;
+
+  const media = gsap.matchMedia();
+  media.add(
+    { moving: '(prefers-reduced-motion: no-preference)', still: '(prefers-reduced-motion: reduce)', narrow: '(max-width: 899px)' },
+    (context) => {
+      const { still, narrow } = context.conditions!;
+      const artwork = stages.querySelector<HTMLElement>('.artwork')!;
+
+      if (still) {
+        // Three still pictures: the poster, its parts, the app.
+        const others = [0, 1].map(() => artwork.cloneNode(true) as HTMLElement);
+        artwork.after(...others);
+        section.classList.add('still');
+        [artwork, ...others].forEach((one, i) => transformation(one, true).time([0, 40, 100][i]!));
+        return () => {
+          section.classList.remove('still');
+          others.forEach((one) => one.remove());
+        };
+      }
+
+      section.classList.add('live');
+      const change = transformation(artwork, Boolean(narrow));
+      const [first, second, third] = section.querySelectorAll('.questions p');
+      const say = (target: Element, from: number, to: number) =>
+        change
+          .fromTo(target, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 4, ease: 'power2.out' }, from)
+          .to(target, { opacity: 0, y: -28, duration: 4, ease: 'power2.in' }, to);
+      say(first!, 14, 28);
+      say(second!, 32, 46);
+      say(third!, 50, 70);
+      change.fromTo(section.querySelector('.closing'), { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 7, ease: 'power2.out' }, 87);
+      change.fromTo(section.querySelector('figcaption'), { opacity: 0 }, { opacity: 1, duration: 6 }, 90);
+      change.paused(false);
+      ScrollTrigger.create({ trigger: track, start: 'top top', end: 'bottom bottom', scrub: 0.4, animation: change });
+      return () => section.classList.remove('live');
+    },
+  );
+</script>
+
+<style is:global>
+  .change {
+    background-color: var(--powder);
+  }
+  .change .intro {
+    display: grid;
+    gap: 28px;
+    padding: var(--space) var(--side) 0;
+  }
+  .change .intro p {
+    font-size: var(--lead);
+  }
+  .change .scene {
+    margin: 0;
+  }
+  .change .stages {
+    width: min(100%, 420px);
+    margin-inline: auto;
+    perspective: 1600px;
+  }
+  .change figcaption {
+    margin-top: 20px;
+    color: var(--quiet-on-powder);
+    font: 400 0.8125rem/1.4 'Geist Mono', monospace;
+    text-align: center;
+  }
+  .change .questions {
+    display: grid;
+    gap: 12px;
+  }
+  .change .questions p,
+  .change .closing {
+    font-size: var(--project);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+  .change .pin {
+    display: grid;
+    gap: 48px;
+    padding: 48px var(--side) var(--space);
+  }
+  .change.still .stages {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 32px;
+    width: 100%;
+    max-width: 1080px;
+  }
+
+  /* With scripts on, the scene holds still while the page scrolls past it. */
+  .change.live .track {
+    height: 420svh;
+  }
+  .change.live .pin {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100svh;
+    overflow: clip;
+    padding: 0;
+  }
+  .change.live .scene {
+    position: absolute;
+    inset: calc(var(--bar) + 2svh) 0 3svh;
+    display: grid;
+    align-content: center;
+  }
+  .change.live .stages {
+    width: min(38vw, 63svh);
+  }
+  .change.live .questions p,
+  .change.live .closing {
+    position: absolute;
+    max-width: 7.2ch;
+    margin: 0;
+    opacity: 0;
+  }
+  .change.live .questions p {
+    top: 34%;
+    left: var(--side);
+  }
+  .change.live .questions p:nth-child(2) {
+    right: var(--side);
+    left: auto;
+  }
+  .change.live .closing {
+    top: 34%;
+    right: calc(var(--side) - 12px);
+    max-width: 8.2ch;
+  }
+  @media (max-width: 899px) {
+    .change.live .track {
+      height: 300svh;
+    }
+    .change.live .scene {
+      inset: calc(var(--bar) + 8px) 0 auto;
+    }
+    .change.live .stages {
+      width: min(88vw, 50svh);
+    }
+    .change.live figcaption {
+      margin-top: 10px;
+    }
+    .change.live .questions p,
+    .change.live .questions p:nth-child(2),
+    .change.live .closing {
+      top: auto;
+      right: var(--side);
+      bottom: 4svh;
+      left: var(--side);
+      max-width: 14ch;
+    }
+  }
+</style>
