@@ -75,9 +75,10 @@ const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file
           { name: articles[0]!.dataset.name!, color: '#26282e' },
           { name: articles[1]!.dataset.name!, color: '#14614a' },
         ], { name: `${articles[1]!.dataset.name} web app`, color: '#14614a' });
-        // The section grows for the phone. Keep whatever the reader is looking at in place.
-        const reading = articles.findLast((article) => article.getBoundingClientRect().top < innerHeight / 2);
-        const before = reading?.getBoundingClientRect().top ?? 0;
+        // The section grows for the phone. Keep what the reader is looking at in place, once they are past its heading.
+        const past = showcase.getBoundingClientRect().top < 0;
+        const reading = past && articles.findLast((article) => article.getBoundingClientRect().top < innerHeight / 2);
+        const before = reading ? reading.getBoundingClientRect().top : 0;
         showcase.classList.add('live');
         if (reading) scrollBy({ top: reading.getBoundingClientRect().top - before, behavior: 'instant' });
         start(device);
