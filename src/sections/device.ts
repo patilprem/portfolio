@@ -48,7 +48,7 @@ function placeholder({ name, color }: Screen, width = 720, height = 1520) {
 
 /**
  * One phone that turns right round between projects, and comes back with the next screen.
- * The second project was also a web app, so a laptop comes in behind the phone.
+ * The second project had a website too, so a laptop comes in behind the phone.
  */
 export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, Screen], web: Screen) {
   await Promise.all(['700 100px Geist', '500 32px "Geist Mono"'].map((font) => document.fonts.load(font)));
