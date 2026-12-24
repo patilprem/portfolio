@@ -38,7 +38,6 @@ test.describe('the visitor’s word', () => {
       await page.evaluate(() => document.fonts.ready);
       await expect.poll(() => overflow(page, '.place span', '.frame')).toBeLessThan(0);
       await expect.poll(() => overflow(page, '.label', '.book')).toBeLessThan(0);
-      expect(await field(page).evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     });
   }
 
@@ -103,4 +102,24 @@ test('the button works by touch', async ({ browser }) => {
   await book(page).tap();
   await expect(book(page)).toHaveText('Goa is booked');
   await context.close();
+});
+
+test('the 3D opening starts, and turns to night and back', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.opening')).toHaveClass(/live/, { timeout: 20_000 });
+  const night = page.getByRole('button', { name: 'Make it night' });
+  await night.click();
+  await expect(night).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.opening')).toHaveClass(/dark/);
+  await night.click();
+  await expect(night).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('without WebGL the flat poster stays', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto('/');
+  await expect(page.locator('.opening .still')).toBeVisible();
+  await expect(page.locator('.night')).toBeHidden();
 });

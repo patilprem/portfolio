@@ -112,6 +112,7 @@ export const copy = {
 /** Words inside the interactive scenes. {place} becomes the visitor's word. */
 export const sceneCopy = {
   placeLabel: check('Where would you rather be? Change the poster.'),
+  night: check('Make it night'),
   deadButton: {
     book: check('Book {place}'),
     picture: check("It's only a picture of a button."),

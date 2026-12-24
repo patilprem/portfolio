@@ -5,25 +5,15 @@ import Say from '../components/Say.astro';
 import { copy, links, millionsStoryReady } from '../content/copy';
 import Base from '../layouts/Base.astro';
 import DeadButton from '../scenes/DeadButton.astro';
-import Poster from '../scenes/Poster.astro';
+import Opening from '../scenes/Opening.astro';
 
-const { opening, lookGood, work, matter, myself, away, next } = copy;
+const { lookGood, work, matter, myself, away, next } = copy;
 ---
 
 <Base>
   <ChapterRail />
   <main class="story" id="content" tabindex="-1">
-    <section class="opening" id="opening">
-      <div class="intro">
-        <Say item={opening.headline} as="h1" />
-        <Say item={opening.subhead} />
-        <div class="buttons">
-          <a href="#look-good">{opening.readStory.text}</a>
-          <a href="#matter">{opening.skipToWork.text}</a>
-        </div>
-      </div>
-      <Poster />
-    </section>
+    <Opening />
 
     <section class="look-good" id="look-good">
       <Say item={lookGood.title} as="h2" />
@@ -160,17 +150,6 @@ const { opening, lookGood, work, matter, myself, away, next } = copy;
       line-height: 1.2;
     }
 
-    .opening {
-      min-height: calc(100svh - 94px);
-      align-content: center;
-      padding-block: 24px;
-      row-gap: 20px;
-    }
-    .intro {
-      display: grid;
-      gap: clamp(16px, 2.4vw, 28px);
-      align-content: center;
-    }
     h1 {
       max-width: 15ch;
       font-size: clamp(2.5rem, 1.5rem + 4vw, 6rem);
@@ -203,9 +182,6 @@ const { opening, lookGood, work, matter, myself, away, next } = copy;
       color: var(--ink);
     }
 
-    .look-good {
-      border-top: 1px solid var(--ink);
-    }
     .work,
     .away {
       background: var(--sheet);
@@ -297,13 +273,6 @@ const { opening, lookGood, work, matter, myself, away, next } = copy;
       section {
         grid-template-columns: repeat(12, 1fr);
       }
-      .intro {
-        grid-column: 1 / span 7;
-      }
-      .poster-scene {
-        grid-column: 8 / -1;
-        justify-self: end;
-      }
       .myself > p {
         grid-column: 1 / span 8;
       }
@@ -370,9 +339,6 @@ const { opening, lookGood, work, matter, myself, away, next } = copy;
       section {
         padding-left: 240px;
         padding-right: max(var(--margin), calc(100vw - 1560px));
-      }
-      .opening {
-        min-height: calc(100svh - 49px);
       }
     }
   }
