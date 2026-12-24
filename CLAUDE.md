@@ -6,6 +6,7 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 - `public/resume.pdf` must not contain a phone number.
 - Selected work holds Millions and Dhan only. Leave Neo out. Their screens stay as placeholders until Prem clears real ones.
 - Inviyo, Free Tee Mockup, Easy Chat Maker and OptionsLab are side projects. OptionsLab is not live.
+- As a graphic designer, Prem mostly designed **social media creatives and a few logos**. Lead the moodboard with those, and do not claim more print, poster or brand work than that.
 - The poster that becomes an app is the heart of the site. The app in it is invented, and says so.
 
 ## Where things are
