@@ -15,7 +15,7 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 
 - `src/transformation/`: the poster that becomes an app. `letters.ts` is written by `scripts/letter-shapes.py`.
 - `src/sections/`: the other sections. The hero's still life is rendered by `art/still-life.py` with Blender, then trimmed by `art/prepare.py`.
-- `src/sections/playground/`: one small playable sketch per side project. The T-shirt is cloth rendered by `art/tee.py` then `art/tee-finish.py`, in white so the page can colour it. Prem did not like the earlier purple 3D desk.
+- `src/sections/playground/`: one small playable tile per side project. Inviyo's doors and invitations are the real ones, taken from inviyo.in; the other tiles are sketches. The T-shirt is cloth rendered by `art/tee.py` then `art/tee-finish.py`, in white so the page can colour it. Prem did not like the earlier purple 3D desk.
 - `src/sections/device.ts`: the live 3D phone in Selected work, and the laptop for Dhan's Options Trader on the web. A screen shows a placeholder unless `src/sections/screens/<project>.webp` (phone) or `<project>-web.webp` (laptop) exists. That folder is ignored by git until Prem clears the screens.
 - `src/sections/moodboard/`: Prem's graphic design pieces. Add an image there, its words in `copy.started.prints` and its place in `src/content/moodboard.ts`.
 

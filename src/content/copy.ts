@@ -111,8 +111,15 @@ export const copy = {
     lead: confirmed(
       'A collection of experiments, side projects and things I made simply because I wanted to explore an idea.',
     ),
-    hint: check('Go on, play with them. Each one is a small sketch of the idea, not the real product.'),
-    invitation: { headline: check('You’re invited'), line: check('to something worth dressing up for.') },
+    hint: check('Go on, play with them. The Inviyo invitations are the real ones. The rest are small sketches of each idea.'),
+    // Real designs from inviyo.in
+    invitations: [
+      { file: 'marathi', lang: 'mr', label: 'मराठी', alt: 'Inviyo’s Peshwai invitation, in Marathi' },
+      { file: 'gujarati', lang: 'gu', label: 'ગુજરાતી', alt: 'Inviyo’s Zari & Ivory invitation, in Gujarati' },
+      { file: 'punjabi', lang: 'pa', label: 'ਪੰਜਾਬੀ', alt: 'Inviyo’s Darbar invitation, in Punjabi' },
+      { file: 'tamil', lang: 'ta', label: 'தமிழ்', alt: 'Inviyo’s Thamarai invitation, in Tamil' },
+      { file: 'telugu', lang: 'te', label: 'తెలుగు', alt: 'Inviyo’s Pandiri invitation, in Telugu' },
+    ],
     // Written for this page. Not a real conversation.
     chat: [
       { from: 'them', text: check('Wait, is this a real chat?') },

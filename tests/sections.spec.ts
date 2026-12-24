@@ -78,11 +78,22 @@ for (const width of [390, 1440]) {
     await expect(playground.getByRole('button', { name: 'Black', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(playground.getByRole('button', { name: 'White', exact: true })).toHaveAttribute('aria-pressed', 'false');
 
-    const card = playground.getByRole('button', { name: /the invitation/ });
+    const card = playground.getByRole('button', { name: /(Open|Close) the invitation/ });
     await card.scrollIntoViewIfNeeded();
     await expect(card).toHaveAttribute('aria-expanded', 'true'); // It opens by itself once
     await card.click();
     await expect(card).toHaveAttribute('aria-expanded', 'false');
+
+    await playground.getByRole('button', { name: 'தமிழ்' }).click();
+    await expect(card).toHaveAttribute('aria-expanded', 'true');
+    await expect(playground.getByRole('img', { name: /in Tamil/ })).toHaveCSS('opacity', '1');
+
+    await playground.getByRole('button', { name: /Move the print/ }).press('ArrowDown');
+    await expect(playground.locator('.shirt')).toHaveAttribute('style', /--down: 2cqw/);
+
+    await playground.getByLabel('Your message').fill('Hello <b>you</b>');
+    await playground.getByLabel('Your message').press('Enter');
+    await expect(playground.getByText('Hello <b>you</b>')).toBeVisible();
 
     // A spread bought at 95 and sold at 110 for 6: at 120 it makes 9, at 80 it loses 6
     const price = playground.getByRole('slider');
