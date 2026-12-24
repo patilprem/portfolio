@@ -1,0 +1,195 @@
+---
+/** Selected work. One 3D phone stays beside the words and turns to the next project. */
+import Copy from '../components/Copy.astro';
+import { copy } from '../content/copy';
+
+const { work } = copy;
+---
+
+<section class="work" id="work" aria-labelledby="work-title">
+  <h2 id="work-title"><Copy item={work.headline} /></h2>
+  <div class="showcase">
+    <div class="stage" aria-hidden="true"><canvas></canvas></div>
+    {
+      work.projects.map(({ id, name, role, headline, lead, facts }) => (
+        <article id={id} data-name={name}>
+          <div>
+            <p class="name">{name}</p>
+            <h3>
+              <Copy item={headline} />
+            </h3>
+            <p class="lead">
+              <Copy item={lead} />
+            </p>
+            <ul>
+              <li>{role}</li>
+              {facts.map((fact) => (
+                <li>
+                  <Copy item={fact} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const showcase = document.querySelector<HTMLElement>('.showcase')!;
+  const canvas = showcase.querySelector('canvas')!;
+  const articles = [...showcase.querySelectorAll('article')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Load the 3D code shortly before it is needed. Without it the words still stand on their own.
+  const near = new IntersectionObserver(
+    async ([entry]) => {
+      if (!entry?.isIntersecting) return;
+      near.disconnect();
+      try {
+        const { createDevice } = await import('./device');
+        const device = await createDevice(canvas, [
+          { name: articles[0]!.dataset.name!, color: '#26282e' },
+          { name: articles[1]!.dataset.name!, color: '#14614a' },
+        ]);
+        showcase.classList.add('live');
+        start(device);
+      } catch (error) {
+        console.warn('The 3D phone could not start.', error);
+      }
+    },
+    { rootMargin: '150% 0px' },
+  );
+  near.observe(showcase);
+
+  function start(device: Awaited<ReturnType<typeof import('./device').createDevice>>) {
+    let [change, drift] = [0, 0];
+    let frame = 0;
+    let visible = false;
+
+    const aim = () => {
+      const second = articles[1]!.getBoundingClientRect().top / innerHeight;
+      const target = Math.min(1, Math.max(0, (0.95 - second) / 0.75));
+      const box = articles[target < 0.5 ? 0 : 1]!.getBoundingClientRect();
+      return [calm.matches ? Math.round(target) : target, calm.matches ? 0 : (innerHeight / 2 - box.top - box.height / 2) / innerHeight] as const;
+    };
+    const tick = () => {
+      frame = 0;
+      const [toChange, toDrift] = aim();
+      const ease = calm.matches ? 1 : 0.14;
+      change += (toChange - change) * ease;
+      drift += (toDrift - drift) * ease;
+      showcase.style.setProperty('--change', `${(change * 100).toFixed(1)}%`);
+      device.draw(change, drift);
+      if (Math.abs(toChange - change) + Math.abs(toDrift - drift) > 0.001) ask();
+    };
+    const ask = () => {
+      if (visible && !frame) frame = requestAnimationFrame(tick);
+    };
+    new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting);
+      ask();
+    }).observe(canvas);
+    addEventListener('scroll', ask, { passive: true });
+    new ResizeObserver(() => {
+      device.resize();
+      ask();
+    }).observe(canvas);
+  }
+</script>
+
+<style is:global>
+  .work h2 {
+    padding: var(--space) var(--side) clamp(48px, 6vw, 88px);
+  }
+  .showcase {
+    --change: 0%;
+    position: relative;
+    background: color-mix(in oklab, #0b3b2e var(--change), var(--charcoal));
+    color: var(--white);
+  }
+  .showcase .stage {
+    display: none;
+  }
+  .showcase canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .showcase article {
+    display: grid;
+    align-content: center;
+    padding: 88px var(--side);
+    background: var(--charcoal);
+  }
+  .showcase article + article {
+    background: #0b3b2e;
+  }
+  .showcase article > div {
+    display: grid;
+    gap: 24px;
+  }
+  .showcase .name {
+    font-weight: 600;
+  }
+  .showcase h3 {
+    max-width: 11ch;
+    font-size: clamp(2.375rem, 1.3rem + 3.9vw, 5.25rem);
+    font-weight: 600;
+  }
+  .showcase .lead {
+    max-width: 34ch;
+    font-size: var(--lead);
+  }
+  .showcase ul {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .showcase li {
+    padding-block: 12px;
+    border-top: 1px solid rgb(255 255 255 / 0.28);
+  }
+  .showcase.live article {
+    position: relative;
+    background: none;
+  }
+  .showcase.live .stage {
+    position: sticky;
+    display: block;
+  }
+  @media (max-width: 899px) {
+    .showcase.live .stage {
+      z-index: 1;
+      top: var(--bar);
+      height: 50svh;
+      background: inherit;
+    }
+    .showcase.live article {
+      align-content: start;
+      min-height: 105svh;
+      padding-block: 24px 40svh;
+    }
+    .showcase.live article:last-child {
+      min-height: 0;
+      padding-bottom: 64px;
+    }
+  }
+  @media (min-width: 900px) {
+    .showcase article > div {
+      width: 42%;
+    }
+    .showcase article + article > div {
+      margin-left: auto;
+    }
+    .showcase.live .stage {
+      top: 0;
+      height: 100svh;
+      margin-bottom: -100svh;
+    }
+    .showcase.live article {
+      min-height: 130svh;
+    }
+  }
+</style>

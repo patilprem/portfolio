@@ -1,0 +1,269 @@
+---
+/** Prem's graphic design work, lying about like prints on a table. */
+import Copy from '../components/Copy.astro';
+import { copy } from '../content/copy';
+import { pieces } from '../content/moodboard';
+import Piece from './Piece.astro';
+
+const { started } = copy;
+---
+
+<section class="started" id="started" aria-labelledby="started-title">
+  <div class="intro">
+    <h2 id="started-title"><Copy item={started.headline} /></h2>
+    <div>
+      <p><Copy item={started.lead} /></p>
+      <p><strong><Copy item={started.pieces} /></strong></p>
+    </div>
+  </div>
+  <ul class="board">
+    {
+      pieces.map((piece, i) => (
+        <li style={`--left: ${piece.at[0]}%; --top: ${piece.at[1]}%; --width: ${piece.at[2]}%; --turn: ${piece.at[3]}deg; --ratio: ${piece.ratio}`}>
+          <button type="button">
+            <Piece piece={piece} />
+            <span class="unseen">{`${i + 1} of ${pieces.length}, look closer`}</span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="hint"><Copy item={started.hint} /></p>
+  <div class="pager">
+    <button type="button" data-step="-1" aria-label="Previous piece">←</button>
+    <span aria-live="polite">1 / {pieces.length}</span>
+    <button type="button" data-step="1" aria-label="Next piece">→</button>
+  </div>
+  <dialog aria-label="A closer look">
+    <div class="closer"></div>
+    <div class="tools">
+      <button type="button" data-step="-1">Previous</button>
+      <button type="button" data-step="1">Next</button>
+      <button type="button" class="close">Close</button>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { Draggable } from 'gsap/Draggable';
+
+  gsap.registerPlugin(Draggable);
+  const section = document.querySelector<HTMLElement>('.started')!;
+  const board = section.querySelector<HTMLElement>('.board')!;
+  const items = [...board.querySelectorAll('li')];
+  const dialog = section.querySelector('dialog')!;
+  const closer = dialog.querySelector('.closer')!;
+  const count = section.querySelector('.pager span')!;
+  const wrap = gsap.utils.wrap(0, items.length);
+  let open = 0;
+  let dragged = false;
+  section.classList.add('live');
+
+  const show = (index: number) => {
+    open = wrap(index);
+    const print = items[open]!.querySelector('.print')!.cloneNode(true) as HTMLElement;
+    print.style.setProperty('--ratio', print.style.aspectRatio);
+    closer.replaceChildren(print);
+  };
+  items.forEach((item, i) =>
+    item.querySelector('button')!.addEventListener('click', (event) => {
+      // A drag ends in a click too. The keyboard's clicks have no detail.
+      if (dragged && event.detail) return;
+      show(i);
+      dialog.showModal();
+    }),
+  );
+  dialog.querySelectorAll<HTMLElement>('[data-step]').forEach((button) =>
+    button.addEventListener('click', () => show(open + Number(button.dataset.step))),
+  );
+  dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => event.target === dialog && dialog.close());
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(open - 1);
+    if (event.key === 'ArrowRight') show(open + 1);
+  });
+
+  // Phones: a row to swipe, with a count and two buttons
+  const step = () => items[1]!.offsetLeft - items[0]!.offsetLeft;
+  const current = () => Math.min(items.length - 1, Math.round(board.scrollLeft / step()));
+  board.addEventListener('scroll', () => (count.textContent = `${current() + 1} / ${items.length}`), { passive: true });
+  section.querySelectorAll<HTMLElement>('.pager [data-step]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      board.scrollTo({ left: wrap(current() + Number(button.dataset.step)) * step(), behavior: calm ? 'auto' : 'smooth' });
+    }),
+  );
+
+  // Wide screens: prints to push around
+  gsap.matchMedia().add('(min-width: 900px)', () => {
+    const drags = Draggable.create(items, {
+      bounds: board,
+      edgeResistance: 0.8,
+      dragClickables: true,
+      allowContextMenu: true,
+      onPress: () => (dragged = false),
+      onDragStart: () => (dragged = true),
+    });
+    return () => drags.forEach((drag) => drag.kill());
+  });
+</script>
+
+<style is:global>
+  .started {
+    display: grid;
+    gap: clamp(32px, 4vw, 64px);
+    padding: var(--space) var(--side);
+    overflow: clip;
+  }
+  .started .intro {
+    display: grid;
+    gap: 28px;
+  }
+  .started .intro > div {
+    display: grid;
+    gap: 16px;
+    font-size: var(--lead);
+  }
+  .started strong {
+    font-weight: 600;
+  }
+  .started .board {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    margin: 0 calc(var(--side) * -1);
+    padding: 24px 12vw;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .started li {
+    flex: none;
+    width: min(76vw, calc(46svh * var(--ratio)));
+    scroll-snap-align: center;
+  }
+  .started li button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    rotate: calc(var(--turn) * 0.5);
+  }
+  .started li .print {
+    box-shadow:
+      0 1px 2px rgb(16 17 20 / 0.18),
+      0 14px 28px -8px rgb(16 17 20 / 0.28);
+  }
+  .started .hint {
+    display: none;
+    color: var(--grey);
+    font-size: 0.9375rem;
+  }
+  .started .pager {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    font: 500 0.875rem 'Geist Mono', monospace;
+  }
+  .started.live .pager {
+    display: flex;
+  }
+  .started .pager button {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--ink);
+    background: none;
+    color: inherit;
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+
+  .started dialog {
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+  .started dialog::backdrop {
+    background: rgb(16 17 20 / 0.88);
+  }
+  .started .closer .print {
+    width: min(86vw, calc(74svh * var(--ratio)));
+  }
+  .started .closer .kind {
+    font-size: clamp(2rem, 5vw, 4rem);
+  }
+  .started .tools {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-top: 16px;
+  }
+  .started .tools button {
+    min-height: 48px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: var(--white);
+    font: 500 1rem Geist, sans-serif;
+    cursor: pointer;
+  }
+  .started .tools :focus-visible {
+    outline-color: var(--butter);
+  }
+
+  @media (min-width: 900px) {
+    .started .intro {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+    .started .board {
+      position: relative;
+      display: block;
+      aspect-ratio: 1.75;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+    .started li {
+      position: absolute;
+      top: var(--top);
+      left: var(--left);
+      width: var(--width);
+    }
+    .started li button {
+      rotate: var(--turn);
+      cursor: grab;
+      transition: translate 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .started li button:active {
+      cursor: grabbing;
+    }
+    .started li .print {
+      transition: box-shadow 280ms;
+    }
+    .started li button:is(:hover, :focus-visible) {
+      translate: 0 -8px;
+    }
+    .started li button:is(:hover, :focus-visible) .print {
+      box-shadow:
+        0 2px 4px rgb(16 17 20 / 0.12),
+        0 30px 44px -10px rgb(16 17 20 / 0.34);
+    }
+    .started.live .hint {
+      display: block;
+    }
+    .started.live .pager {
+      display: none;
+    }
+  }
+</style>

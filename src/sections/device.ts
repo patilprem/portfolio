@@ -1,0 +1,128 @@
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+function rounded(width: number, height: number, radius: number, depth: number, bevel: number) {
+  const [x, y] = [width / 2 - bevel, height / 2 - bevel];
+  const shape = new THREE.Shape();
+  shape.moveTo(-x + radius, -y).lineTo(x - radius, -y);
+  shape.absarc(x - radius, -y + radius, radius, -Math.PI / 2, 0);
+  shape.lineTo(x, y - radius).absarc(x - radius, y - radius, radius, 0, Math.PI / 2);
+  shape.lineTo(-x + radius, y).absarc(-x + radius, y - radius, radius, Math.PI / 2, Math.PI);
+  shape.lineTo(-x, -y + radius).absarc(-x + radius, -y + radius, radius, Math.PI, Math.PI * 1.5);
+  const options = { depth: depth - bevel * 2, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 5, curveSegments: 20 };
+  return new THREE.ExtrudeGeometry(shape, options).translate(0, 0, bevel - depth / 2);
+}
+
+export interface Screen {
+  name: string;
+  color: string;
+}
+
+/** A marked placeholder. Swap this for a real picture once Prem clears one. */
+function placeholder({ name, color }: Screen) {
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = [720, 1520];
+  const pen = canvas.getContext('2d')!;
+  pen.fillStyle = color;
+  pen.fillRect(0, 0, 720, 1520);
+  pen.strokeStyle = 'rgb(255 255 255 / 0.22)';
+  pen.lineWidth = 2;
+  pen.beginPath();
+  pen.moveTo(0, 0);
+  pen.lineTo(720, 1520);
+  pen.moveTo(720, 0);
+  pen.lineTo(0, 1520);
+  pen.stroke();
+  pen.fillStyle = '#fff';
+  pen.font = '700 124px Geist, sans-serif';
+  pen.letterSpacing = '-6px';
+  pen.fillText(name, 56, 250);
+  pen.letterSpacing = '0px';
+  pen.font = '500 32px "Geist Mono", monospace';
+  pen.fillText('Placeholder screen', 60, 1430);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+/** One phone that turns right round between projects, and comes back with the next screen. */
+export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, Screen]) {
+  await Promise.all(['700 100px Geist', '500 32px "Geist Mono"'].map((font) => document.fonts.load(font)));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
+  camera.position.z = 9;
+  const generator = new THREE.PMREMGenerator(renderer);
+  scene.environment = generator.fromScene(new RoomEnvironment(), 0.03).texture;
+  scene.environmentIntensity = 0.55;
+  generator.dispose();
+  const key = new THREE.DirectionalLight('#ffffff', 2.4);
+  key.position.set(-3, 4, 5);
+  const rim = new THREE.DirectionalLight('#9fb0ff', 3);
+  rim.position.set(4, 1, -4);
+  scene.add(key, rim);
+
+  const phone = new THREE.Group();
+  const metal = new THREE.MeshStandardMaterial({ color: '#8b8e96', metalness: 1, roughness: 0.28 });
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#08090b', roughness: 0.12, clearcoat: 1 });
+  const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(x, y, z);
+    phone.add(mesh);
+    return mesh;
+  };
+  add(rounded(1.44, 3, 0.21, 0.16, 0.035), metal);
+  add(rounded(1.39, 2.95, 0.2, 0.01, 0.003), glass, 0, 0, 0.081);
+  add(rounded(1.39, 2.95, 0.2, 0.01, 0.003), new THREE.MeshPhysicalMaterial({ color: '#2b2d33', roughness: 0.42, clearcoat: 0.4 }), 0, 0, -0.081);
+  const textures = screens.map(placeholder);
+  const face = new THREE.ShapeGeometry(
+    (() => {
+      const [w, h, r] = [0.665, 1.445, 0.17];
+      const shape = new THREE.Shape();
+      shape.moveTo(-w + r, -h).absarc(w - r, -h + r, r, -Math.PI / 2, 0);
+      shape.absarc(w - r, h - r, r, 0, Math.PI / 2).absarc(-w + r, h - r, r, Math.PI / 2, Math.PI);
+      shape.absarc(-w + r, -h + r, r, Math.PI, Math.PI * 1.5);
+      return shape;
+    })(),
+    20,
+  );
+  const position = face.getAttribute('position');
+  const uv = face.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, position.getX(i) / 1.33 + 0.5, position.getY(i) / 2.89 + 0.5);
+  const screen = new THREE.MeshBasicMaterial({ map: textures[0]!, toneMapped: false });
+  add(face, screen, 0, 0, 0.0875);
+  add(rounded(0.36, 0.1, 0.045, 0.004, 0.001), glass, 0, 1.33, 0.09);
+  for (const [x, y] of [[0.42, 1.18], [0.42, 0.82], [0.1, 1]] as const) {
+    add(new THREE.CylinderGeometry(0.15, 0.15, 0.07, 48).rotateX(Math.PI / 2), metal, x, y, -0.11);
+    add(new THREE.CylinderGeometry(0.12, 0.12, 0.075, 48).rotateX(Math.PI / 2), glass, x, y, -0.112);
+  }
+  add(new THREE.CapsuleGeometry(0.02, 0.34, 4, 12), metal, 0.72, 0.42);
+  add(new THREE.CapsuleGeometry(0.02, 0.2, 4, 12), metal, -0.72, 0.62);
+  scene.add(phone);
+
+  let narrow = false;
+  return {
+    resize() {
+      const { clientWidth: width, clientHeight: height } = canvas;
+      if (!width || !height) return;
+      narrow = innerWidth < 900;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    },
+    /** change: 0 is the first project, 1 the second. drift: how far the page has moved past the current one. */
+    draw(change: number, drift: number) {
+      const eased = THREE.MathUtils.smootherstep(change, 0, 1);
+      const view = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const side = narrow ? 0 : view * camera.aspect * 0.235;
+      screen.map = textures[eased < 0.5 ? 0 : 1]!;
+      phone.position.set(THREE.MathUtils.lerp(side, -side, eased), -drift * 0.12, 0);
+      phone.scale.setScalar(((narrow ? 0.88 : 0.8) * view) / 3 * (1 - Math.sin(eased * Math.PI) * 0.12));
+      phone.rotation.set(0.1 - drift * 0.12, THREE.MathUtils.lerp(-0.52, Math.PI * 2 + 0.52, eased) + drift * 0.22, THREE.MathUtils.lerp(0.09, -0.09, eased));
+      renderer.render(scene, camera);
+    },
+  };
+}

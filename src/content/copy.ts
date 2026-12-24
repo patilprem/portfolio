@@ -37,6 +37,8 @@ export const copy = {
     lead: confirmed(
       'My journey began with graphic design. I learned how typography creates hierarchy, how colour communicates emotion and how composition guides attention.',
     ),
+    pieces: check('Mostly social media creatives, and a few logos.'),
+    hint: check('Drag them around, or press one to look closer.'),
   },
   change: {
     headline: confirmed('Looking good was\nonly the beginning.'),
@@ -55,8 +57,22 @@ export const copy = {
   work: {
     headline: confirmed("Products I've\nhelped build."),
     projects: [
-      { id: 'millions', name: 'Millions', role: 'Product Designer', headline: confirmed('Making investing feel less intimidating.') },
-      { id: 'dhan', name: 'Dhan', headline: confirmed('Helping traders act with clarity.') },
+      {
+        id: 'millions',
+        name: 'Millions',
+        role,
+        headline: confirmed('Making investing feel less intimidating.'),
+        lead: confirmed('Building an investing experience for a new generation of investors.'),
+        facts: [check('Designed end to end, from the first idea to launch'), check('5L+ downloads on Play Store')],
+      },
+      {
+        id: 'dhan',
+        name: 'Dhan',
+        role,
+        headline: confirmed('Helping traders act with clarity.'),
+        lead: check('A stock trading and investment platform for India’s traders and investors.'),
+        facts: [confirmed('Watchlists'), confirmed('Price alerts'), confirmed('Margin trading features')],
+      },
     ],
   },
   playground: {
@@ -73,6 +89,29 @@ export const copy = {
   },
   about: {
     headline: confirmed("There's a person\nbehind the *pixels.*"),
+    // From Prem's earlier portfolio, shortened.
+    story: [
+      check(
+        'My design journey started in graphic design, where I learned the ropes of making things visually appealing. Before long, I realised I wanted to go beyond aesthetics. I wanted to help shape the way people actually use products.',
+      ),
+      check('At the end of the day, I’m here to solve problems. I believe digital experiences should feel intuitive.'),
+    ],
+    life: check(
+      'When I’m not obsessing over pixels, I cook (known for my biryani and pasta), play outdoor games, travel, and love a good trek.',
+    ),
+    learning: check('Currently learning 3D design and Rive motion design.'),
+    portrait: check('Prem Patil in a striped shirt, smiling, with folded hands.'),
+    photos: [
+      { file: 'scooter', alt: check('Prem in a patterned shirt, sitting on a yellow scooter at night.') },
+      { file: 'fort-door', alt: check('Prem standing between two tall, carved wooden doors.') },
+    ],
+    // From the résumé.
+    timeline: [
+      { when: 'Jul 2021 to now', what: check('Raise Financial Services (Dhan)'), role: check(role) },
+      { when: 'May to Jul 2021', what: check('Recreate AI, Bangalore'), role: check('UI/UX Design Intern') },
+      { when: 'Dec 2019 to May 2021', what: check('Wizspk Communication & PR, Mumbai'), role: check('Graphic Designer') },
+      { when: 'Oct 2018 to Nov 2019', what: check('Sperto Travel Experiences, Mumbai'), role: check('Graphic Designer') },
+    ],
   },
   contact: {
     headline: confirmed("Let's make something\n*meaningful.*"),

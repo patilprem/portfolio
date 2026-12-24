@@ -7,6 +7,14 @@ function* walk(node: unknown): Generator<Copy> {
   if ('status' in node && 'text' in node) yield node as Copy;
   else for (const value of Object.values(node)) yield* walk(value);
 }
+/** Descriptions of pictures, and a hint that only makes sense with scripts on. */
+const unseen = new Set([
+  copy.hero.picture,
+  copy.change.picture,
+  copy.about.portrait,
+  ...copy.about.photos.map(({ alt }) => alt),
+  copy.started.hint,
+]);
 const items = [...walk(copy)];
 
 for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {
@@ -41,7 +49,7 @@ test.describe('without JavaScript', () => {
   test('shows all supplied copy and hides what is missing', async ({ page }) => {
     await page.goto('/');
     for (const item of items) {
-      if (item === copy.hero.picture || item === copy.change.picture) continue; // Picture descriptions
+      if (unseen.has(item)) continue;
       const words = item.text.replaceAll('*', '').replaceAll('\n', ' ');
       if (words) await expect(page.getByText(words).filter({ visible: true }).first()).toBeVisible();
       if (item.question) await expect(page.getByText(item.question)).toHaveCount(0);

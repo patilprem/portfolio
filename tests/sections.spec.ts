@@ -1,0 +1,65 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test('prints can be dragged, and opened with the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.locator('.started.live')).toBeAttached();
+  const item = page.locator('.started .board li').first();
+  await item.scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.querySelector('.board')!.scrollIntoView({ block: 'center' }));
+  const before = (await item.boundingBox())!;
+  await page.mouse.move(before.x + 90, before.y + 120);
+  await page.mouse.down();
+  await page.mouse.move(before.x + 240, before.y + 190, { steps: 6 });
+  await page.mouse.up();
+  const after = (await item.boundingBox())!;
+  expect(after.x - before.x).toBeGreaterThan(80);
+  await expect(page.getByRole('dialog')).toBeHidden();
+
+  await item.locator('button').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog').getByText('Social post')).toBeVisible();
+  expect((await new AxeBuilder({ page }).include('.started dialog').analyze()).violations).toEqual([]);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('dialog').getByText('Story')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(item.getByRole('button')).toBeFocused();
+});
+
+test('prints can be paged through on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const next = page.getByRole('button', { name: 'Next piece' });
+  await next.click();
+  await expect(page.getByText('2 / 8')).toBeVisible();
+  await next.click();
+  await expect(page.getByText('3 / 8')).toBeVisible();
+});
+
+test('the 3D phone loads near the work, and the words stay without it', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#dhan').scrollIntoViewIfNeeded();
+  await expect(page.locator('.showcase.live')).toBeAttached({ timeout: 15_000 });
+  await expect.poll(() => page.locator('.showcase').evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue('--change')))).toBeGreaterThan(0);
+});
+
+test('works without WebGL', async ({ page }) => {
+  await page.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null));
+  await page.goto('/');
+  await page.locator('#dhan').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.showcase .stage')).toBeHidden();
+  await expect(page.locator('#dhan h3')).toBeVisible();
+});
+
+test('the envelope opens and the email can be copied', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open the envelope' }).click();
+  await expect(page.getByRole('button', { name: 'Close the envelope' })).toHaveAttribute('aria-expanded', 'true');
+  await page.getByRole('button', { name: 'Copy email' }).click();
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('@');
+});

@@ -1,0 +1,171 @@
+---
+import Copy from '../components/Copy.astro';
+import { copy, links, name, role } from '../content/copy';
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="words">
+    <h2 id="contact-title"><Copy item={copy.contact.headline} /></h2>
+    <a class="email" href={`mailto:${links.email}`}>{links.email}</a>
+    <p class="ways">
+      <button class="button copy" type="button" hidden>Copy email</button>
+      <a class="quiet-link" href={links.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a>
+      <a class="quiet-link" href={links.resume}>Résumé <span aria-hidden="true">↓</span></a>
+    </p>
+  </div>
+  <div class="envelope">
+    <span class="back"></span>
+    <span class="card">
+      <strong>{name}</strong>
+      <span>{role}</span>
+      <span>{links.email}</span>
+    </span>
+    <span class="front"></span>
+    <span class="flap"></span>
+    <button type="button" aria-expanded="false" aria-label="Open the envelope"></button>
+  </div>
+  <a class="quiet-link top" href="#content">Back to top <span aria-hidden="true">↑</span></a>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('.contact')!;
+  const envelope = section.querySelector<HTMLButtonElement>('.envelope button')!;
+  const set = (open: boolean) => {
+    envelope.setAttribute('aria-expanded', String(open));
+    envelope.setAttribute('aria-label', open ? 'Close the envelope' : 'Open the envelope');
+  };
+  envelope.addEventListener('click', () => set(envelope.getAttribute('aria-expanded') !== 'true'));
+
+  const button = section.querySelector<HTMLButtonElement>('.copy')!;
+  const email = section.querySelector('.email')!.textContent!;
+  const label = button.textContent!;
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      button.textContent = 'Copied';
+    } catch {
+      // Some browsers refuse. Select the address, so it can be copied by hand.
+      getSelection()?.selectAllChildren(section.querySelector('.email')!);
+      button.textContent = 'Press copy now';
+    }
+    setTimeout(() => (button.textContent = label), 2000);
+  });
+</script>
+
+<style is:global>
+  .contact {
+    display: grid;
+    gap: clamp(56px, 7vw, 96px) 6%;
+    padding: var(--space) var(--side) 32px;
+    background: var(--butter);
+    overflow: clip;
+  }
+  .contact .words {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+    align-content: center;
+  }
+  .contact .email {
+    display: inline-flex;
+    align-items: center;
+    min-height: 56px;
+    font-size: clamp(1.25rem, 0.8rem + 1.7vw, 2.125rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    text-decoration-thickness: 2px;
+  }
+  .contact .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    max-width: none;
+  }
+  .contact .copy[hidden] {
+    display: none;
+  }
+  .contact .copy {
+    justify-content: center;
+    min-width: 176px;
+  }
+
+  .envelope {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 520px);
+    aspect-ratio: 1.5;
+    margin-top: 24%;
+    perspective: 1400px;
+    filter: drop-shadow(0 28px 26px rgb(16 17 20 / 0.26));
+  }
+  .envelope > span {
+    position: absolute;
+    inset: 0;
+  }
+  .envelope button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .envelope .back {
+    background: #1d37d1;
+  }
+  .envelope .front {
+    background:
+      linear-gradient(to top left, transparent 49.8%, #3d5bff 50%) 0 100% / 50% 100% no-repeat,
+      linear-gradient(to top right, transparent 49.8%, #3d5bff 50%) 100% 100% / 50% 100% no-repeat,
+      #304ffe;
+    clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+  }
+  .envelope .flap {
+    bottom: 38%;
+    background: linear-gradient(#4560ff, #6a80ff);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top;
+    transition: transform 620ms cubic-bezier(0.5, 0, 0.2, 1) 200ms;
+  }
+  .envelope .card {
+    inset: 5% 6% 8%;
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    padding: 7%;
+    background: var(--ivory);
+    text-align: left;
+    transition: transform 620ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  .envelope strong {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+  }
+  .envelope:has([aria-expanded='true']) .flap {
+    transform: rotateX(180deg);
+    transition-delay: 0ms;
+    z-index: -1;
+  }
+  .envelope:has([aria-expanded='true']) .card {
+    transform: translateY(-58%);
+    transition-delay: 320ms;
+  }
+  @media (hover: hover) {
+    .envelope:has([aria-expanded='false']):hover .flap {
+      transform: rotateX(28deg);
+      transition-delay: 0ms;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .envelope * {
+      transition: none !important;
+    }
+  }
+  @media (min-width: 900px) {
+    .contact {
+      grid-template-columns: 1.15fr 1fr;
+    }
+  }
+</style>

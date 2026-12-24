@@ -1,39 +1,26 @@
 ---
 import Copy from '../components/Copy.astro';
-import { copy, links } from '../content/copy';
+import { copy } from '../content/copy';
 import Base from '../layouts/Base.astro';
+import About from '../sections/About.astro';
+import Contact from '../sections/Contact.astro';
 import Hero from '../sections/Hero.astro';
+import Moodboard from '../sections/Moodboard.astro';
+import Work from '../sections/Work.astro';
 import Transformation from '../transformation/Transformation.astro';
 
-const { started, work, playground, about, contact } = copy;
+const { playground } = copy;
 ---
 
 <Base>
   <main id="content" tabindex="-1">
     <Hero />
 
-    <section class="plain started" id="started">
-      <h2><Copy item={started.headline} /></h2>
-      <p class="lead"><Copy item={started.lead} /></p>
-    </section>
+    <Moodboard />
 
     <Transformation />
 
-    <section class="plain work" id="work">
-      <h2><Copy item={work.headline} /></h2>
-      <ol>
-        {
-          work.projects.map(({ id, name, headline }) => (
-            <li id={id}>
-              <strong>{name}</strong>
-              <h3>
-                <Copy item={headline} />
-              </h3>
-            </li>
-          ))
-        }
-      </ol>
-    </section>
+    <Work />
 
     <section class="plain" id="playground">
       <h2><Copy item={playground.headline} /></h2>
@@ -59,21 +46,8 @@ const { started, work, playground, about, contact } = copy;
       </ul>
     </section>
 
-    <section class="plain" id="about">
-      <h2><Copy item={about.headline} /></h2>
-      <a class="quiet-link" href={links.resume}>Download résumé <span aria-hidden="true">↓</span></a>
-    </section>
-
-    <section class="plain contact" id="contact">
-      <h2><Copy item={contact.headline} /></h2>
-      <div>
-        <a class="email" href={`mailto:${links.email}`}>{links.email}</a>
-        <p>
-          <a class="quiet-link" href={links.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a>
-          <a class="quiet-link" href="#content">Back to top <span aria-hidden="true">↑</span></a>
-        </p>
-      </div>
-    </section>
+    <About />
+    <Contact />
   </main>
 </Base>
 
@@ -87,7 +61,6 @@ const { started, work, playground, about, contact } = copy;
   .lead {
     font-size: var(--lead);
   }
-  ol,
   ul {
     width: 100%;
     margin: 0;
@@ -97,50 +70,21 @@ const { started, work, playground, about, contact } = copy;
   li {
     display: grid;
     gap: 12px 24px;
-    padding-block: clamp(28px, 4vw, 56px);
+    padding-block: 24px;
     border-top: 1px solid var(--ink);
   }
   strong {
-    font-weight: 600;
-  }
-  ul li {
-    padding-block: 24px;
-  }
-  ul strong {
     font-size: var(--lead);
-  }
-  h3 {
-    max-width: 16ch;
-    font-size: var(--project);
     font-weight: 600;
-    text-wrap: balance;
-  }
-  .email {
-    display: inline-flex;
-    align-items: center;
-    min-height: 56px;
-    font-size: clamp(1.25rem, 0.8rem + 2.2vw, 2.5rem);
-    font-weight: 500;
-    letter-spacing: -0.03em;
-    text-decoration-thickness: 2px;
-  }
-  .contact p {
-    display: flex;
-    gap: 28px;
-    margin-top: 16px;
   }
   @media (min-width: 900px) {
-    .started .lead,
-    #playground .lead {
+    .lead {
       justify-self: end;
       width: 41.6%;
     }
     li {
-      grid-template-columns: 1fr 2fr;
-      align-items: baseline;
-    }
-    ul li {
       grid-template-columns: 1fr 1.6fr 0.4fr;
+      align-items: baseline;
     }
   }
 </style>

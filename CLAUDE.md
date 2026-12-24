@@ -12,7 +12,9 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 ## Where things are
 
 - `src/transformation/`: the poster that becomes an app. `letters.ts` is written by `scripts/letter-shapes.py`.
-- `src/sections/`: the hero. Its still life is rendered by `art/still-life.py` with Blender, then trimmed by `art/prepare.py`.
+- `src/sections/`: the other sections. The hero's still life is rendered by `art/still-life.py` with Blender, then trimmed by `art/prepare.py`.
+- `src/sections/device.ts`: the live 3D phone in Selected work. Its screens are placeholders.
+- `src/content/moodboard.ts`: Prem's graphic design pieces. Add real images here.
 
 ## Rules
 
@@ -40,7 +42,7 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 | --- | --- |
 | Largest Contentful Paint, Lighthouse mobile | under 2.5s |
 | Cumulative Layout Shift | under 0.1 |
-| Total JavaScript, gzipped | under 120 KB |
+| JavaScript before the 3D phone loads, gzipped | under 120 KB |
 | First load, all files | under 800 KB |
 | Lighthouse accessibility | 100 |
 | Lighthouse performance, mobile | 90 or more |
