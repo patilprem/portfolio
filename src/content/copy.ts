@@ -111,7 +111,7 @@ export const copy = {
     lead: confirmed(
       'A collection of experiments, side projects and things I made simply because I wanted to explore an idea.',
     ),
-    hint: check('Go on, play with them. The Inviyo invitations are the real ones. The rest are small sketches of each idea.'),
+    hint: check('Go on, play with them. These are the real products, except OptionsLab, which is a sketch for now.'),
     // Real designs from inviyo.in
     invitations: [
       { file: 'marathi', lang: 'mr', label: 'मराठी', alt: 'Inviyo’s Peshwai invitation, in Marathi' },
@@ -120,15 +120,22 @@ export const copy = {
       { file: 'tamil', lang: 'ta', label: 'தமிழ்', alt: 'Inviyo’s Thamarai invitation, in Tamil' },
       { file: 'telugu', lang: 'te', label: 'తెలుగు', alt: 'Inviyo’s Pandiri invitation, in Telugu' },
     ],
-    // Written for this page. Not a real conversation.
-    chat: [
-      { from: 'them', text: check('Wait, is this a real chat?') },
-      { from: 'me', text: check('Nope. I made it.') },
-      { from: 'them', text: check('With what?') },
-      { from: 'me', text: check('Easy Chat Maker. It exports as a video too.') },
+    // Made with Free Tee Mockup, from freeteemockup.com
+    mockups: [
+      { file: 'tee-cat', label: 'Black T-shirt', alt: 'A man in a black T-shirt printed with a cat on a moon, made with Free Tee Mockup' },
+      { file: 'tee-dreams', label: 'White T-shirt', alt: 'A woman in a white T-shirt that says Big dreams, big actions, made with Free Tee Mockup' },
+      { file: 'tee-mountain', label: 'Maroon T-shirt', alt: 'A woman in a maroon T-shirt printed with a mountain and a sun, made with Free Tee Mockup' },
+      { file: 'tee-hike', label: 'Grey T-shirt', alt: 'A man in a grey T-shirt that says Take a hike, made with Free Tee Mockup' },
+      { file: 'tee-hoodie', label: 'Maroon hoodie', alt: 'A maroon hoodie laid flat with jeans and a plant, made with Free Tee Mockup' },
+    ],
+    // The sample chat in the editor of easychatmaker.com, in four of its styles
+    chats: [
+      { file: 'chat-whatsapp', label: 'WhatsApp', alt: 'A chat about coffee made with Easy Chat Maker, in the style of WhatsApp' },
+      { file: 'chat-instagram', label: 'Instagram', alt: 'The same chat in the style of Instagram' },
+      { file: 'chat-telegram', label: 'Telegram', alt: 'The same chat in the style of Telegram' },
+      { file: 'chat-slack', label: 'Slack', alt: 'The same chat in the style of Slack' },
     ],
     options: check('Sample numbers'),
-    print: check('curious.'),
     projects: [
       { name: 'Inviyo', link: 'https://inviyo.in', line: confirmed('Bringing the emotion of a wedding invitation online.') },
       { name: 'Free Tee Mockup', link: 'https://freeteemockup.com', line: check('A free tool that shows a T-shirt design properly.') },

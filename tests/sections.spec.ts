@@ -94,9 +94,11 @@ for (const width of [390, 1440]) {
     const playground = page.locator('.playground.live');
     await playground.scrollIntoViewIfNeeded();
 
-    await playground.getByRole('button', { name: 'Black', exact: true }).click();
-    await expect(playground.getByRole('button', { name: 'Black', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(playground.getByRole('button', { name: 'White', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    await playground.getByRole('button', { name: 'Grey T-shirt' }).click();
+    await expect(playground.getByRole('img', { name: /Take a hike/ })).toHaveCSS('opacity', '1');
+
+    await playground.getByRole('button', { name: 'Slack' }).click();
+    await expect(playground.getByRole('img', { name: /style of Slack/ })).toHaveAttribute('data-at', '0');
 
     const card = playground.getByRole('button', { name: /(Open|Close) the invitation/ });
     await card.scrollIntoViewIfNeeded();
@@ -108,13 +110,6 @@ for (const width of [390, 1440]) {
     await expect(card).toHaveAttribute('aria-expanded', 'true');
     await expect(playground.getByRole('img', { name: /in Tamil/ })).toHaveCSS('opacity', '1');
 
-    await playground.getByRole('button', { name: /Move the print/ }).press('ArrowDown');
-    await expect(playground.locator('.shirt')).toHaveAttribute('style', /--down: 2cqw/);
-
-    await playground.getByLabel('Your message').fill('Hello <b>you</b>');
-    await playground.getByLabel('Your message').press('Enter');
-    await expect(playground.getByText('Hello <b>you</b>')).toBeVisible();
-
     // A spread bought at 95 and sold at 110 for 6: at 120 it makes 9, at 80 it loses 6
     const price = playground.getByRole('slider');
     await price.fill('120');
@@ -124,11 +119,7 @@ for (const width of [390, 1440]) {
     await playground.getByRole('button', { name: 'Straddle' }).click();
     await expect(playground.locator('output')).toHaveText('Profit of 11');
 
-    await playground.getByRole('button', { name: 'Play the chat' }).click();
-    const unsaid = playground.locator('.waiting, .typing');
-    await expect(unsaid).not.toHaveCount(0);
-    await expect(unsaid).toHaveCount(0, { timeout: 8000 });
-    await page.waitForTimeout(500); // The last line fades in
+    await page.waitForTimeout(700); // Let the pictures settle
     expect((await new AxeBuilder({ page }).include('.playground').analyze()).violations).toEqual([]);
   });
 }

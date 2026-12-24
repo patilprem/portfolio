@@ -1,24 +1,17 @@
 ---
-/** Side projects, each as a small sketch you can play with. The words under each one say what it is. */
+/** Side projects, shown with the products' own pictures. The words under each one say what it is. */
 import type { ImageMetadata } from 'astro';
-import { getImage, Image } from 'astro:assets';
+import { Image } from 'astro:assets';
 import Copy from '../components/Copy.astro';
 import { copy } from '../content/copy';
 import doorLeft from './playground/door-l.webp';
 import doorRight from './playground/door-r.webp';
 import { path, payoffs, x, y } from './playground/payoff';
-import shirt from './playground/tee.webp';
 
 const { playground } = copy;
 const [inviyo, tee, chat, options] = playground.projects;
 const files = import.meta.glob<{ default: ImageMetadata }>('./playground/*.webp', { eager: true });
-const cloth = await getImage({ src: shirt, width: 1000, quality: 86 });
-const colours = [
-  { name: 'White', cloth: '#ffffff', print: '#304ffe' },
-  { name: 'Blue', cloth: '#304ffe', print: '#f5e69b' },
-  { name: 'Black', cloth: '#2e3037', print: '#ffffff' },
-  { name: 'Butter', cloth: '#f5e69b', print: '#171717' },
-];
+const picture = (file: string) => files[`./playground/${file}.webp`]!.default;
 const start = 104;
 const spread = payoffs.Spread!;
 ---
@@ -37,7 +30,7 @@ const spread = payoffs.Spread!;
         <div class="invite">
           {
             playground.invitations.map(({ file, alt }, i) => (
-              <Image class:list={['page', { shown: !i }]} src={files[`./playground/${file}.webp`]!.default} alt={alt} loading="lazy" aria-hidden={i ? 'true' : undefined} />
+              <Image class:list={['page', { shown: !i }]} src={picture(file)} alt={alt} loading="lazy" aria-hidden={i ? 'true' : undefined} />
             ))
           }
           <Image class="door left" src={doorLeft} alt="" loading="lazy" />
@@ -61,28 +54,21 @@ const spread = payoffs.Spread!;
 
     <article class="tee">
       <div class="tile">
-        <div class="shirt" style={`--cloth: ${colours[1]!.cloth}; --print: ${colours[1]!.print}`}>
-          <div class="colour" style={`mask-image: url(${cloth.src})`}></div>
-          <div class="design" data-design="0">
-            <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 8H66V66H8Z M66 38A27 27 0 1 1 65.9 38Z" fill-rule="evenodd"></path></svg>
-            <em><Copy item={playground.print} /></em>
-            <svg viewBox="-50 -50 100 100" aria-hidden="true">
-              {[0, 60, 120].map((turn) => <rect x="-46" y="-10" width="92" height="20" rx="10" transform={`rotate(${turn + 90})`} />)}
-            </svg>
-            <span class="handles" aria-hidden="true"></span>
-          </div>
-          <img src={cloth.src} width={shirt.width} height={shirt.height} alt="" loading="lazy" decoding="async" />
-          <button type="button" class="grip" aria-label="Move the print. Drag it, press the shirt, or use the arrow keys."></button>
+        <div class="photos">
+          {
+            playground.mockups.map(({ file, alt }, i) => (
+              <Image class:list={['page', { shown: !i }]} src={picture(file)} alt={alt} loading="lazy" aria-hidden={i ? 'true' : undefined} />
+            ))
+          }
         </div>
         <div class="controls">
           {
-            colours.map((colour, i) => (
-              <button type="button" class="swatch" aria-label={colour.name} aria-pressed={i === 1 ? 'true' : 'false'} data-cloth={colour.cloth} data-print={colour.print}>
-                <span style={`background: ${colour.cloth}`} />
+            playground.mockups.map(({ file, label }, i) => (
+              <button type="button" class="thumb" aria-label={label} aria-pressed={i ? 'false' : 'true'}>
+                <Image src={picture(file)} width={128} height={128} alt="" loading="lazy" />
               </button>
             ))
           }
-          <button type="button" class="next">Change the print</button>
         </div>
       </div>
       <h3>{tee!.name}</h3>
@@ -92,23 +78,21 @@ const spread = payoffs.Spread!;
 
     <article class="chat">
       <div class="tile">
-        <ol>
+        <div class="phones">
           {
-            playground.chat.map(({ from, text }) => (
-              <li class={from}>
-                <span>
-                  <Copy item={text} />
-                </span>
-              </li>
+            playground.chats.map(({ file, alt }, i) => (
+              <Image data-at={i} src={picture(file)} alt={alt} loading="lazy" aria-hidden={i ? 'true' : undefined} />
             ))
           }
-        </ol>
+        </div>
         <div class="controls">
-          <form>
-            <input type="text" aria-label="Your message" placeholder="Write your own" maxlength="60" autocomplete="off" />
-            <button>Send</button>
-          </form>
-          <button type="button" class="play">Play the chat</button>
+          {
+            playground.chats.map(({ label }, i) => (
+              <button type="button" class="style" aria-pressed={i ? 'false' : 'true'}>
+                {label}
+              </button>
+            ))
+          }
         </div>
       </div>
       <h3>{chat!.name}</h3>
@@ -183,107 +167,31 @@ const spread = payoffs.Spread!;
     turn(card.getAttribute('aria-expanded') !== 'true');
   });
   seen(card, () => setTimeout(() => !touched && turn(true), 500));
-  const pages = all<HTMLElement>('.page');
+  /** One button for each picture. Only the chosen picture is read out. */
+  const choose = (buttons: Element[], pictures: Element[], show: (picture: Element, i: number, chosen: number) => void) =>
+    buttons.forEach((button, chosen) =>
+      button.addEventListener('click', () => {
+        press(buttons, button);
+        pictures.forEach((picture, i) => {
+          show(picture, i, chosen);
+          if (i === chosen) picture.removeAttribute('aria-hidden');
+          else picture.setAttribute('aria-hidden', 'true');
+        });
+      }),
+    );
+  const fade = (picture: Element, i: number, chosen: number) => picture.classList.toggle('shown', i === chosen);
   const languages = all('.language');
-  languages.forEach((button, chosen) =>
+  choose(languages, all('.invite .page'), fade);
+  languages.forEach((button) =>
     button.addEventListener('click', () => {
       touched = true;
-      press(languages, button);
       turn(true);
-      pages.forEach((page, i) => {
-        page.classList.toggle('shown', i === chosen);
-        if (i === chosen) page.removeAttribute('aria-hidden');
-        else page.setAttribute('aria-hidden', 'true');
-      });
     }),
   );
-
-  // Free Tee Mockup
-  const shirt = find<HTMLElement>('.shirt');
-  const print = find<HTMLElement>('.design');
-  const swatches = all<HTMLElement>('.swatch');
-  swatches.forEach((swatch) =>
-    swatch.addEventListener('click', () => {
-      shirt.style.setProperty('--cloth', swatch.dataset.cloth!);
-      shirt.style.setProperty('--print', swatch.dataset.print!);
-      press(swatches, swatch);
-    }),
-  );
-  find('.next').addEventListener('click', () => (print.dataset.design = String((Number(print.dataset.design) + 1) % 3)));
-
-  // The print follows the pointer, a press on the shirt, or the arrow keys. Kept on the front of the shirt.
-  const grip = find<HTMLButtonElement>('.grip');
-  let [across, down] = [0, 0];
-  const place = (toX: number, toY: number) => {
-    across = Math.min(9, Math.max(-9, toX));
-    down = Math.min(26, Math.max(-6, toY));
-    shirt.style.setProperty('--across', `${across}cqw`);
-    shirt.style.setProperty('--down', `${down}cqw`);
-  };
-  const percent = (event: PointerEvent | MouseEvent) => {
-    const box = shirt.getBoundingClientRect();
-    return [((event.clientX - box.left) / box.width) * 100, ((event.clientY - box.top) / box.width) * 100] as const;
-  };
-  let held: readonly [number, number] | undefined;
-  grip.addEventListener('pointerdown', (event) => {
-    const [px, py] = percent(event);
-    held = [px - across, py - down];
-    grip.setPointerCapture(event.pointerId);
-  });
-  grip.addEventListener('pointermove', (event) => {
-    if (!held) return;
-    const [px, py] = percent(event);
-    place(px - held[0], py - held[1]);
-  });
-  ['pointerup', 'pointercancel'].forEach((name) => grip.addEventListener(name, () => (held = undefined)));
-  shirt.addEventListener('click', (event) => {
-    if (event.target === grip) return;
-    const [px, py] = percent(event);
-    place(px - 50, py - 44);
-  });
-  grip.addEventListener('keydown', (event) => {
-    const move = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[event.key];
-    if (!move) return;
-    event.preventDefault();
-    place(across + move[0]!, down + move[1]!);
-  });
-
-  // Easy Chat Maker
-  const talk = find<HTMLElement>('.chat ol');
-  let timer = 0;
-  const play = () => {
-    clearTimeout(timer);
-    if (calm.matches) return;
-    const lines = [...talk.children];
-    lines.forEach((line) => (line.className = `${line.classList[0]} waiting`));
-    const say = (i: number) => {
-      const line = lines[i];
-      if (!line) return;
-      line.classList.replace('waiting', 'typing');
-      timer = window.setTimeout(() => {
-        line.classList.remove('typing');
-        timer = window.setTimeout(say, 450, i + 1);
-      }, 750);
-    };
-    timer = window.setTimeout(say, 250, 0);
-  };
-  find('.play').addEventListener('click', play);
-  const message = find<HTMLInputElement>('form input');
-  find('form').addEventListener('submit', (event) => {
-    event.preventDefault();
-    const text = message.value.trim();
-    if (!text) return;
-    clearTimeout(timer);
-    [...talk.children].forEach((line) => line.classList.remove('waiting', 'typing'));
-    const line = document.createElement('li');
-    line.className = 'me new';
-    line.append(document.createElement('span'));
-    line.firstElementChild!.textContent = text;
-    talk.append(line);
-    while (talk.children.length > 4) talk.firstElementChild!.remove();
-    message.value = '';
-  });
-  seen(talk, () => !talk.querySelector('.new') && play());
+  choose(all('.thumb'), all('.photos .page'), fade);
+  const phones = all('.phones img');
+  // The chosen phone stands in front, with the next and the previous one behind it
+  choose(all('.style'), phones, (phone, i, chosen) => phone.setAttribute('data-at', String((i - chosen + phones.length) % phones.length)));
 
   // OptionsLab
   const price = find<HTMLInputElement>('[type=range]');
@@ -384,7 +292,7 @@ const spread = payoffs.Spread!;
     align-items: center;
     justify-content: center;
   }
-  .playground .controls button:not(.swatch) {
+  .playground .controls button {
     min-height: 44px;
     padding: 0 18px;
     border: 1px solid currentColor;
@@ -452,10 +360,10 @@ const spread = payoffs.Spread!;
   .playground .invite:has(+ [aria-expanded='true']) .right {
     transform: rotateY(118deg);
   }
-  .playground .controls .language:not(.swatch) {
+  .playground .controls button.language {
     padding: 0 12px;
   }
-  .playground .controls .language[aria-pressed='true']:not(.swatch) {
+  .playground .controls button:is(.language, .style)[aria-pressed='true'] {
     background: var(--ink);
     color: var(--white);
   }
@@ -466,213 +374,76 @@ const spread = payoffs.Spread!;
   /* Free Tee Mockup */
   .playground .tee .tile {
     grid-template-rows: 1fr auto;
-    padding: 24px 16px;
     background: var(--powder);
   }
-  .playground .shirt {
+  .playground .photos {
     position: relative;
-    justify-self: center;
-    align-self: center;
-    height: calc(clamp(490px, 42vw, 580px) - var(--below, 116px));
-    max-width: 100%;
-    aspect-ratio: 1000 / 933;
-    filter: drop-shadow(0 18px 18px rgb(28 42 110 / 0.28));
+    overflow: hidden;
   }
-  .playground .shirt {
-    container-type: inline-size;
-    cursor: pointer;
-  }
-  .playground :is(.design, .grip) {
-    transform: translate(var(--across, 0), var(--down, 0));
-  }
-  .playground .shirt .grip {
-    inset: 27% 31% auto;
-    width: 38%;
-    aspect-ratio: 1;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: grab;
-    touch-action: none;
-  }
-  .playground .grip:active {
-    cursor: grabbing;
-  }
-  .playground .design > .handles {
+  .playground .photos img {
     position: absolute;
-    inset: 0;
-    opacity: 1;
-    transform: none;
-    border: 1px solid currentColor;
-    background:
-      linear-gradient(currentColor 0 0) 0 0,
-      linear-gradient(currentColor 0 0) 100% 0,
-      linear-gradient(currentColor 0 0) 0 100%,
-      linear-gradient(currentColor 0 0) 100% 100%;
-    background-size: 9px 9px;
-    background-repeat: no-repeat;
-  }
-  .playground:not(.live) .handles {
-    display: none;
-  }
-  .playground .shirt > * {
-    position: absolute;
-    inset: 0;
-  }
-  .playground .colour {
-    background: var(--cloth);
-    mask-size: 100% 100%;
-    transition: background-color 300ms;
-  }
-  .playground .shirt img {
     width: 100%;
     height: 100%;
-    mix-blend-mode: multiply;
-    pointer-events: none;
+    object-fit: cover;
+    object-position: 50% 27%;
   }
-  .playground .design {
-    inset: 27% 31% auto;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1;
-    color: var(--print);
+  .playground .tee .controls {
+    padding: 12px 8px;
   }
-  .playground .design > * {
-    grid-area: 1 / 1;
-    opacity: 0;
-    transform: scale(0.86);
-    transition:
-      opacity 220ms,
-      transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .playground .design svg {
-    width: 76%;
-    fill: currentColor;
-  }
-  .playground .design em {
-    color: inherit;
-    font: italic 400 13.5cqw / 1 'Instrument Serif', serif;
-  }
-  .playground .design[data-design='0'] > :nth-child(1),
-  .playground .design[data-design='1'] > :nth-child(2),
-  .playground .design[data-design='2'] > :nth-child(3) {
-    opacity: 1;
-    transform: none;
-  }
-  .playground .swatch {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
+  .playground .controls button.thumb {
+    width: 52px;
+    height: 52px;
     padding: 0;
     border: 0;
-    background: none;
-    cursor: pointer;
+    outline-offset: 2px;
   }
-  .playground .swatch span {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px rgb(23 23 23 / 0.3);
+  .playground .thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
-  .playground .swatch[aria-pressed='true'] span {
+  .playground .thumb[aria-pressed='true'] {
     box-shadow:
-      0 0 0 3px var(--powder),
-      0 0 0 5px var(--ink);
+      0 0 0 2px var(--powder),
+      0 0 0 4px var(--ink);
   }
 
   /* Easy Chat Maker */
   .playground .chat .tile {
     grid-template-rows: 1fr auto;
-    padding: 24px clamp(20px, 5vw, 72px);
+    gap: 20px;
+    padding: 28px 8px 24px;
     background: var(--butter);
   }
-  .playground .chat ol {
-    display: grid;
-    gap: 12px;
-    align-content: center;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .playground .chat li {
+  .playground .phones {
     position: relative;
-    max-width: 84%;
-    padding: 12px 20px;
-    border-radius: 26px 26px 26px 6px;
-    background: var(--white);
-    font-size: clamp(1.0625rem, 0.85rem + 0.9vw, 1.5rem);
-    line-height: 1.3;
-    justify-self: start;
-    transform-origin: left bottom;
+    justify-self: center;
+    height: calc(clamp(490px, 42vw, 580px) - var(--below, 116px));
+    aspect-ratio: 600 / 1300;
+  }
+  .playground .phones img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 18px 20px rgb(84 66 0 / 0.35));
     transition:
-      opacity 200ms,
-      transform 360ms cubic-bezier(0.2, 1.3, 0.4, 1);
+      transform 600ms cubic-bezier(0.3, 0, 0.1, 1),
+      opacity 300ms;
   }
-  .playground .chat .me {
-    justify-self: end;
-    border-radius: 26px 26px 6px;
-    background: var(--cobalt);
-    color: var(--white);
-    transform-origin: right bottom;
+  .playground [data-at='0'] {
+    z-index: 2;
   }
-  .playground .chat .controls {
-    gap: 8px;
+  .playground [data-at='1'] {
+    z-index: 1;
+    transform: translateX(88%) scale(0.84);
   }
-  .playground form {
-    display: flex;
-    flex: 1 1 260px;
-    gap: 8px;
-  }
-  .playground form input {
-    flex: 1;
-    width: 0;
-    padding: 0 16px;
-    border: 1px solid var(--ink);
-    border-radius: 0;
-    background: var(--white);
-    color: var(--ink);
-    font: 400 1rem Geist, sans-serif;
-    cursor: text;
-  }
-  .playground form input::placeholder {
-    color: var(--grey);
-    opacity: 1;
-  }
-  .playground .chat li > span {
-    overflow-wrap: anywhere;
-  }
-  .playground .chat .new {
-    animation: said 360ms cubic-bezier(0.2, 1.3, 0.4, 1);
-  }
-  @keyframes said {
-    from {
-      opacity: 0;
-      transform: scale(0.7);
-    }
-  }
-  .playground .chat .waiting {
+  .playground [data-at='2'] {
     opacity: 0;
     transform: scale(0.7);
   }
-  .playground .chat .typing > span {
-    opacity: 0;
-  }
-  .playground .chat .typing::after {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-size: 1.75rem;
-    letter-spacing: 0.1em;
-    line-height: 1;
-    content: '•••';
-    animation: typing 500ms infinite alternate;
-  }
-  @keyframes typing {
-    from {
-      opacity: 0.35;
-    }
+  .playground [data-at='3'] {
+    z-index: 1;
+    transform: translateX(-88%) scale(0.84);
   }
 
   /* OptionsLab */
@@ -758,8 +529,8 @@ const spread = payoffs.Spread!;
   }
 
   @media (max-width: 480px) {
-    .playground .shirt {
-      --below: 160px;
+    .playground .phones {
+      --below: 164px;
     }
     .playground :is(.invite, .flip) {
       --below: 184px;
@@ -782,9 +553,8 @@ const spread = payoffs.Spread!;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .playground :is(.door, .page, .colour, .design > *, .chat li) {
+    .playground :is(.door, .page, .phones img) {
       transition: none;
-      animation: none;
     }
   }
 </style>
