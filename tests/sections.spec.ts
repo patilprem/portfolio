@@ -48,6 +48,26 @@ test('the 3D phone loads near the work, and the words stay without it', async ({
   await expect.poll(() => page.locator('.showcase').evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue('--change')))).toBeGreaterThan(0);
 });
 
+test('on phones each device is whole and nothing is pinned over the words', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto('/');
+  await page.locator('#dhan').scrollIntoViewIfNeeded();
+  await expect(page.locator('.showcase.live')).toBeAttached({ timeout: 15_000 });
+  await expect(page.locator('.showcase .stage')).toBeHidden();
+  for (const place of await page.locator('.showcase .own').all()) {
+    await place.scrollIntoViewIfNeeded();
+    // Something is drawn, and it stays clear of the edges
+    const drawn = () =>
+      place.evaluate((el) => {
+        const { width, height } = el as HTMLCanvasElement;
+        const alpha = (x: number, y: number, w: number, h: number) =>
+          (el as HTMLCanvasElement).getContext('2d')!.getImageData(x, y, w, h).data.some((value, i) => i % 4 === 3 && value > 40);
+        return [alpha(0, 0, width, height), alpha(0, 0, width, 1) || alpha(0, height - 1, width, 1) || alpha(0, 0, 1, height) || alpha(width - 1, 0, 1, height)];
+      });
+    await expect.poll(drawn).toEqual([true, false]);
+  }
+});
+
 test('works without WebGL', async ({ page }) => {
   await page.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null));
   await page.goto('/');
@@ -105,7 +125,7 @@ for (const width of [390, 1440]) {
     await expect(playground.locator('output')).toHaveText('Profit of 11');
 
     await playground.getByRole('button', { name: 'Play the chat' }).click();
-const unsaid = playground.locator('.waiting, .typing');
+    const unsaid = playground.locator('.waiting, .typing');
     await expect(unsaid).not.toHaveCount(0);
     await expect(unsaid).toHaveCount(0, { timeout: 8000 });
     await page.waitForTimeout(500); // The last line fades in

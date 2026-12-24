@@ -130,38 +130,65 @@ export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, 
   laptop.add(lid, base);
   scene.add(phone, laptop);
 
-  let narrow = false;
+  const { lerp, smootherstep } = THREE.MathUtils;
+  const view = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  let full = { width: 1, height: 1 };
+  const frame = (width: number, height: number) => {
+    renderer.setViewport(0, 0, width, height);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    return view * camera.aspect;
+  };
   return {
-    resize() {
-      const { clientWidth: width, clientHeight: height } = canvas;
+    /** The largest picture that will be drawn. */
+    resize(width: number, height: number, sharpness: number) {
       if (!width || !height) return;
-      narrow = innerWidth < 900;
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      full = { width, height };
+      renderer.setPixelRatio(sharpness);
       renderer.setSize(width, height, false);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
     },
-    /** change: 0 is the first project, 1 the second. drift: how far the page has moved past the current one. */
+    /** Wide screens. change: 0 is the first project, 1 the second. drift: how far the page has moved past the current one. */
     draw(change: number, drift: number) {
-      const eased = THREE.MathUtils.smootherstep(change, 0, 1);
-      const view = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      const wide = view * camera.aspect;
-      const { lerp } = THREE.MathUtils;
-      const side = narrow ? 0 : wide * 0.235;
+      const eased = smootherstep(change, 0, 1);
+      const wide = frame(full.width, full.height);
+      const side = wide * 0.235;
       screen.map = textures[eased < 0.5 ? 0 : 1]!;
 
       // The laptop fills the second project's half, and the phone stands in front of its right corner.
-      const arrive = THREE.MathUtils.smootherstep(change, 0.35, 1);
-      const size = Math.min((wide * (narrow ? 0.72 : 0.4)) / 3, (view * 0.62) / 2);
+      const arrive = smootherstep(change, 0.35, 1);
+      const size = Math.min((wide * 0.4) / 3, (view * 0.62) / 2);
+      phone.visible = true;
       laptop.visible = arrive > 0;
-      laptop.position.set(lerp(-wide, narrow ? -size * 0.2 : -side - size * 0.1, arrive), -size * 0.75 - drift * 0.12, -0.6);
+      lid.rotation.x = -0.2;
+      laptop.position.set(lerp(-wide, -side - size * 0.1, arrive), -size * 0.75 - drift * 0.12, -0.6);
       laptop.scale.setScalar(size);
       laptop.rotation.set(0.16 - drift * 0.08, lerp(0.9, 0.3, arrive) + drift * 0.1, 0);
 
-      const big = ((narrow ? 0.88 : 0.8) * view) / 3;
-      phone.position.set(lerp(side, (narrow ? 0 : -side) + size * (narrow ? 0.95 : 1.22), eased), lerp(0, -size * 0.42, eased) - drift * 0.12, lerp(0, size * 2 - 0.35, eased));
-      phone.scale.setScalar(lerp(big, size * 0.44, eased) * (1 - Math.sin(eased * Math.PI) * 0.12));
+      phone.position.set(lerp(side, -side + size * 1.22, eased), lerp(0, -size * 0.42, eased) - drift * 0.12, lerp(0, size * 2 - 0.35, eased));
+      phone.scale.setScalar(lerp((0.8 * view) / 3, size * 0.44, eased) * (1 - Math.sin(eased * Math.PI) * 0.12));
       phone.rotation.set(0.1 - drift * 0.12, lerp(-0.52, Math.PI * 2 + 0.3, eased) + drift * 0.22, lerp(0.09, -0.05, eased));
+      renderer.render(scene, camera);
+    },
+    /** Phones. One device on its own, in the bottom left corner of the canvas. at: 0 at the foot of the window, 1 at its top. */
+    pose(device: 'first' | 'second' | 'web', at: number, width: number, height: number) {
+      const wide = frame(width, height);
+      const settle = smootherstep(at, -0.3, 0.4);
+      const past = at - 0.5;
+      phone.visible = device !== 'web';
+      laptop.visible = device === 'web';
+      if (device === 'web') {
+        const size = Math.min((wide * 0.69) / 3, (view * 0.7) / 2.2);
+        lid.rotation.x = lerp(1.5, -0.2, settle); // It opens as it arrives
+        laptop.position.set(-size * 0.2, -size * 0.45, -0.6);
+        laptop.scale.setScalar(size);
+        laptop.rotation.set(0.2 - past * 0.12, lerp(0.75, 0.2, settle) - past * 0.2, 0);
+      } else {
+        const side = device === 'first' ? -1 : 1;
+        screen.map = textures[device === 'first' ? 0 : 1]!;
+        phone.position.set(0, 0, 0);
+        phone.scale.setScalar((0.88 * view) / 3);
+        phone.rotation.set(0.06 - past * 0.12, side * (lerp(2, 0.36, settle) - past * 0.3), side * -0.06);
+      }
       renderer.render(scene, camera);
     },
   };
