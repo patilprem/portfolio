@@ -109,6 +109,18 @@ export const copy = {
   },
 };
 
+/** Words inside the interactive scenes. {place} becomes the visitor's word. */
+export const sceneCopy = {
+  placeLabel: check('Where would you rather be? Change the poster.'),
+  deadButton: {
+    book: check('Book {place}'),
+    picture: check("It's only a picture of a button."),
+    makeItWork: check('Make it work'),
+    booking: check('Booking {place}'),
+    booked: check('{place} is booked'),
+  },
+};
+
 export const links = {
   email: 'patil.prem026@gmail.com',
   linkedin: 'https://www.linkedin.com/in/prem-patil-94848622/',

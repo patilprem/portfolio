@@ -21,7 +21,7 @@ for (const width of [360, 390, 768, 1280, 1920]) {
     test('fits, with full-size touch targets', async ({ page }) => {
       await page.goto('/');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      const small = await page.$$eval('a:not(.skip), button', (els) =>
+      const small = await page.$$eval('a:not(.skip), button:not([hidden]), input', (els) =>
         els
           .map((el) => ({ text: el.textContent?.trim(), box: el.getBoundingClientRect() }))
           .filter(({ box }) => box.width < 44 || box.height < 44)
@@ -39,7 +39,7 @@ test.describe('without JavaScript', () => {
     await page.goto('/');
     for (const item of items) {
       if (item === copy.matter.link) continue; // Hidden until the case study is ready.
-      if (item.text) await expect(page.getByText(item.text, { exact: true }).last()).toBeVisible();
+      if (item.text) await expect(page.getByText(item.text, { exact: true }).filter({ visible: true }).last()).toBeVisible();
       if (item.question) await expect(page.getByText(item.question)).toHaveCount(0);
     }
   });

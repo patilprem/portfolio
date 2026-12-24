@@ -1,5 +1,5 @@
 /** Fails while any copy still needs Prem. Runs before every production build. */
-import { copy, type Copy } from '../src/content/copy.ts';
+import { copy, sceneCopy, type Copy } from '../src/content/copy.ts';
 
 const isCopy = (value: object): value is Copy => 'status' in value && 'text' in value;
 
@@ -8,7 +8,7 @@ function* walk(node: object, path: string[] = []): Generator<[string, Copy]> {
   else for (const [key, value] of Object.entries(node)) yield* walk(value, [...path, key]);
 }
 
-const items = [...walk(copy)];
+const items = [...walk(copy), ...walk(sceneCopy, ['sceneCopy'])];
 const toCheck = items.filter(([, item]) => item.status === 'check');
 const required = items.filter(([, item]) => item.status === 'missing' && !item.optional);
 
