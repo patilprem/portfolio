@@ -89,7 +89,7 @@ export const copy = {
         role,
         headline: confirmed('Helping traders act with clarity.'),
         lead: check('A stock trading and investment platform for India’s traders and investors.'),
-        facts: [confirmed('Watchlists'), confirmed('Price alerts'), confirmed('Margin trading features')],
+        facts: [check('Mobile app and web app'), confirmed('Watchlists'), confirmed('Price alerts'), confirmed('Margin trading features')],
       },
     ],
     // Prem cleared these for the public site on 24 December 2026. App screens are not cleared.

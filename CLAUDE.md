@@ -5,7 +5,7 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 - Hosting is **Cloudflare** (static files on Workers).
 - The logo mark in `src/components/Logo.astro` and `public/favicon.svg` is Prem's own, from the earlier portfolio.
 - `public/resume.pdf` must not contain a phone number.
-- Selected work holds Millions and Dhan only. Leave Neo out. Their app screens stay as placeholders until Prem clears real ones.
+- Selected work holds Millions and Dhan only. At Dhan, Prem worked on the web app as well as the mobile app. Leave Neo out. Their app screens stay as placeholders until Prem clears real ones.
 - Prem cleared the Dhan T-shirts, newspaper ad, bus, app ads, Diwali piece and stickers in `src/sections/dhan/` for the public site. They are cut from an 800px collage, so keep them small until Prem sends larger files. Nothing else from Dhan or Millions is cleared.
 - Inviyo, Free Tee Mockup, Easy Chat Maker and OptionsLab are side projects. OptionsLab is not live.
 - As a graphic designer, Prem mostly designed **social media creatives and a few logos**. Lead the moodboard with those, and do not claim more print, poster or brand work than that. The Dhan pieces above are the exception.
@@ -16,7 +16,7 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 - `src/transformation/`: the poster that becomes an app. `letters.ts` is written by `scripts/letter-shapes.py`.
 - `src/sections/`: the other sections. The hero's still life is rendered by `art/still-life.py` with Blender, then trimmed by `art/prepare.py`.
 - `src/sections/desk/`: the Playground desk, rendered by `art/desk.py`. `desk.json` says where each object is.
-- `src/sections/device.ts`: the live 3D phone in Selected work. Its screens are placeholders.
+- `src/sections/device.ts`: the live 3D phone in Selected work, and the laptop for Dhan's web app. Their screens are placeholders.
 - `src/sections/moodboard/`: Prem's graphic design pieces. Add an image there, its words in `copy.started.prints` and its place in `src/content/moodboard.ts`.
 
 ## Rules

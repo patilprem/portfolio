@@ -19,35 +19,38 @@ export interface Screen {
 }
 
 /** A marked placeholder. Swap this for a real picture once Prem clears one. */
-function placeholder({ name, color }: Screen) {
+function placeholder({ name, color }: Screen, width = 720, height = 1520) {
   const canvas = document.createElement('canvas');
-  [canvas.width, canvas.height] = [720, 1520];
+  [canvas.width, canvas.height] = [width, height];
   const pen = canvas.getContext('2d')!;
   pen.fillStyle = color;
-  pen.fillRect(0, 0, 720, 1520);
+  pen.fillRect(0, 0, width, height);
   pen.strokeStyle = 'rgb(255 255 255 / 0.22)';
   pen.lineWidth = 2;
   pen.beginPath();
   pen.moveTo(0, 0);
-  pen.lineTo(720, 1520);
-  pen.moveTo(720, 0);
-  pen.lineTo(0, 1520);
+  pen.lineTo(width, height);
+  pen.moveTo(width, 0);
+  pen.lineTo(0, height);
   pen.stroke();
   pen.fillStyle = '#fff';
   pen.font = '700 124px Geist, sans-serif';
   pen.letterSpacing = '-6px';
-  pen.fillText(name, 56, 250);
+  pen.fillText(name, 56, width > height ? 170 : 250);
   pen.letterSpacing = '0px';
   pen.font = '500 32px "Geist Mono", monospace';
-  pen.fillText('Placeholder screen', 60, 1430);
+  pen.fillText('Placeholder screen', 60, height - 90);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
 }
 
-/** One phone that turns right round between projects, and comes back with the next screen. */
-export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, Screen]) {
+/**
+ * One phone that turns right round between projects, and comes back with the next screen.
+ * The second project was also a web app, so a laptop comes in behind the phone.
+ */
+export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, Screen], web: Screen) {
   await Promise.all(['700 100px Geist', '500 32px "Geist Mono"'].map((font) => document.fonts.load(font)));
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -67,16 +70,16 @@ export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, 
   const phone = new THREE.Group();
   const metal = new THREE.MeshStandardMaterial({ color: '#8b8e96', metalness: 1, roughness: 0.28 });
   const glass = new THREE.MeshPhysicalMaterial({ color: '#08090b', roughness: 0.12, clearcoat: 1 });
-  const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => {
+  const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0, to: THREE.Object3D = phone) => {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x, y, z);
-    phone.add(mesh);
+    to.add(mesh);
     return mesh;
   };
   add(rounded(1.44, 3, 0.21, 0.16, 0.035), metal);
   add(rounded(1.39, 2.95, 0.2, 0.01, 0.003), glass, 0, 0, 0.081);
   add(rounded(1.39, 2.95, 0.2, 0.01, 0.003), new THREE.MeshPhysicalMaterial({ color: '#2b2d33', roughness: 0.42, clearcoat: 0.4 }), 0, 0, -0.081);
-  const textures = screens.map(placeholder);
+  const textures = screens.map((item) => placeholder(item));
   const face = new THREE.ShapeGeometry(
     (() => {
       const [w, h, r] = [0.665, 1.445, 0.17];
@@ -100,7 +103,22 @@ export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, 
   }
   add(new THREE.CapsuleGeometry(0.02, 0.34, 4, 12), metal, 0.72, 0.42);
   add(new THREE.CapsuleGeometry(0.02, 0.2, 4, 12), metal, -0.72, 0.62);
-  scene.add(phone);
+
+  // The laptop is 3 wide. Its origin is the hinge.
+  const laptop = new THREE.Group();
+  const lid = new THREE.Group();
+  lid.rotation.x = -0.2;
+  add(rounded(3, 1.96, 0.1, 0.05, 0.015), metal, 0, 0.98, 0, lid);
+  add(rounded(2.95, 1.91, 0.08, 0.006, 0.002), glass, 0, 0.98, 0.026, lid);
+  const page = new THREE.MeshBasicMaterial({ map: placeholder(web, 1600, 1000), toneMapped: false });
+  add(new THREE.PlaneGeometry(2.82, 1.7625), page, 0, 1, 0.031, lid);
+  const base = new THREE.Group();
+  base.rotation.x = -Math.PI / 2;
+  add(rounded(3, 2, 0.1, 0.08, 0.02), metal, 0, -1, -0.04, base);
+  add(rounded(2.6, 0.95, 0.04, 0.006, 0.002), glass, 0, -0.68, 0.001, base);
+  add(rounded(1.05, 0.62, 0.05, 0.004, 0.001), new THREE.MeshStandardMaterial({ color: '#74777f', metalness: 0.9, roughness: 0.4 }), 0, -1.56, 0.001, base);
+  laptop.add(lid, base);
+  scene.add(phone, laptop);
 
   let narrow = false;
   return {
@@ -117,11 +135,23 @@ export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, 
     draw(change: number, drift: number) {
       const eased = THREE.MathUtils.smootherstep(change, 0, 1);
       const view = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      const side = narrow ? 0 : view * camera.aspect * 0.235;
+      const wide = view * camera.aspect;
+      const { lerp } = THREE.MathUtils;
+      const side = narrow ? 0 : wide * 0.235;
       screen.map = textures[eased < 0.5 ? 0 : 1]!;
-      phone.position.set(THREE.MathUtils.lerp(side, -side, eased), -drift * 0.12, 0);
-      phone.scale.setScalar(((narrow ? 0.88 : 0.8) * view) / 3 * (1 - Math.sin(eased * Math.PI) * 0.12));
-      phone.rotation.set(0.1 - drift * 0.12, THREE.MathUtils.lerp(-0.52, Math.PI * 2 + 0.52, eased) + drift * 0.22, THREE.MathUtils.lerp(0.09, -0.09, eased));
+
+      // The laptop fills the second project's half, and the phone stands in front of its right corner.
+      const arrive = THREE.MathUtils.smootherstep(change, 0.35, 1);
+      const size = Math.min((wide * (narrow ? 0.72 : 0.4)) / 3, (view * 0.62) / 2);
+      laptop.visible = arrive > 0;
+      laptop.position.set(lerp(-wide, narrow ? -size * 0.2 : -side - size * 0.1, arrive), -size * 0.75 - drift * 0.12, -0.6);
+      laptop.scale.setScalar(size);
+      laptop.rotation.set(0.16 - drift * 0.08, lerp(0.9, 0.3, arrive) + drift * 0.1, 0);
+
+      const big = ((narrow ? 0.88 : 0.8) * view) / 3;
+      phone.position.set(lerp(side, (narrow ? 0 : -side) + size * (narrow ? 0.85 : 1.05), eased), lerp(0, -size * 0.42, eased) - drift * 0.12, lerp(0, size * 2 - 0.35, eased));
+      phone.scale.setScalar(lerp(big, size * 0.44, eased) * (1 - Math.sin(eased * Math.PI) * 0.12));
+      phone.rotation.set(0.1 - drift * 0.12, lerp(-0.52, Math.PI * 2 + 0.3, eased) + drift * 0.22, lerp(0.09, -0.05, eased));
       renderer.render(scene, camera);
     },
   };

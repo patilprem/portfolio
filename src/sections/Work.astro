@@ -74,7 +74,7 @@ const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file
         const device = await createDevice(canvas, [
           { name: articles[0]!.dataset.name!, color: '#26282e' },
           { name: articles[1]!.dataset.name!, color: '#14614a' },
-        ]);
+        ], { name: `${articles[1]!.dataset.name} web app`, color: '#14614a' });
         // The section grows for the phone. Keep whatever the reader is looking at in place.
         const reading = articles.findLast((article) => article.getBoundingClientRect().top < innerHeight / 2);
         const before = reading?.getBoundingClientRect().top ?? 0;
