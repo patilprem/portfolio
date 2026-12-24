@@ -1,0 +1,27 @@
+:root {
+  color-scheme: light;
+
+  --paper: #edf0f2;
+  --sheet: #fff;
+  --ink: #1b2a6b;
+  --cyan: #00a3d9;
+  --magenta: #e5177b;
+  --yellow: #ffd400;
+
+  /* Type scale: 16, 20, 28, 40, 64 */
+  --size-20: 1.25rem;
+  --size-28: 1.75rem;
+  --size-40: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
+  --size-64: clamp(2.5rem, 1.6rem + 3.9vw, 4rem);
+  --size-poster: clamp(2.75rem, 1.4rem + 6vw, 6.5rem);
+
+  --margin: 20px;
+  --gap: clamp(20px, 3vw, 40px);
+  --chapter: clamp(72px, 11vw, 160px);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --margin: 40px;
+  }
+}

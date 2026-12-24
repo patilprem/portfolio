@@ -1,20 +1,7 @@
-# Raj's personal site
+# prempatil.com
 
-Built with [Astro](https://astro.build) and hosted as static files on Cloudflare Workers.
+Prem Patil's personal site, built with [Astro](https://astro.build) and hosted as static files on Cloudflare.
 
-```sh
-npm install
-npm run dev      # work on the site locally
-npm run build    # check types and build into dist/
-npm run deploy   # build and publish to Cloudflare
-```
+The rules, commands and quality limits are in `CLAUDE.md`. All story copy is in `src/content/copy.ts`.
 
-## Changing the content
-
-- `src/site.ts`: name, links and the chapters of the home page story
-- `src/content/projects/`: one Markdown file per project. Add a file to add a project.
-- `public/covers/`: project pictures
-
-The current text is sample text. Once it is replaced, set `showDraftNote` to `false` in `src/site.ts`.
-
-The fonts, Gabarito and Figtree, are under the SIL Open Font License.
+The Anek typeface by Ek Type is under the SIL Open Font License, in `public/fonts/OFL.txt`.

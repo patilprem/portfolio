@@ -1,0 +1,29 @@
+---
+/**
+ * Shows one piece of copy. In development, unconfirmed copy is yellow and missing
+ * copy is magenta with its question. In a build, missing copy renders nothing.
+ */
+import type { HTMLTag } from 'astro/types';
+import type { Copy } from '../content/copy';
+
+interface Props {
+  item: Copy;
+  as?: HTMLTag;
+  class?: string;
+}
+const { item, as: Tag = 'p', class: className } = Astro.props;
+const dev = import.meta.env.DEV;
+const mark = dev && item.status !== 'confirmed' ? `copy-${item.status}` : undefined;
+// Keep "T-shirts" on one line.
+const parts = item.text.split(/(T-shirts?)/);
+---
+
+{
+  item.status !== 'missing' ? (
+    <Tag class:list={[className, mark]}>
+      {parts.map((part, i) => (i % 2 ? <span class="nowrap">{part}</span> : part))}
+    </Tag>
+  ) : (
+    dev && <Tag class:list={[className, mark]}>{item.question}</Tag>
+  )
+}
