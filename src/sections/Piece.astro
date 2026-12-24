@@ -1,67 +1,27 @@
 ---
+import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
-import type { Piece } from '../content/moodboard';
 
 interface Props {
-  piece: Piece;
+  image: ImageMetadata;
+  alt: string;
 }
-const { piece } = Astro.props;
+const { image, alt } = Astro.props;
 ---
 
-<div class="print" style={`aspect-ratio: ${piece.ratio}; background: ${piece.paper}; color: ${piece.ink}`}>
-  {
-    piece.image ? (
-      <Image src={piece.image} alt={piece.alt ?? piece.kind} widths={[360, 720, 1080]} sizes="(max-width: 899px) 80vw, 24vw" />
-    ) : (
-      <>
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 0L100 100M100 0L0 100" vector-effect="non-scaling-stroke" />
-        </svg>
-        <span class="kind">{piece.kind}</span>
-        <span class="tag">Placeholder</span>
-      </>
-    )
-  }
+<div class="print" style={`aspect-ratio: ${image.width} / ${image.height}`}>
+  <Image src={image} alt={alt} widths={[360, 720, 1080].filter((width) => width <= image.width)} sizes="(max-width: 899px) 80vw, 24vw" />
 </div>
 
 <style>
   .print {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
     width: 100%;
-    padding: 7%;
     overflow: hidden;
-    text-align: left;
   }
   .print :global(img) {
-    position: absolute;
-    inset: 0;
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-  svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.28;
-  }
-  path {
-    stroke: currentColor;
-    stroke-width: 1;
-  }
-  .kind {
-    position: relative;
-    font-size: clamp(1.25rem, 2.1vw, 2.25rem);
-    font-weight: 700;
-    line-height: 0.95;
-    letter-spacing: -0.045em;
-  }
-  .tag {
-    position: relative;
-    font: 500 0.75rem 'Geist Mono', monospace;
   }
 </style>

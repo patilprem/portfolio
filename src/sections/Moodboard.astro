@@ -2,10 +2,14 @@
 /** Prem's graphic design work, lying about like prints on a table. */
 import Copy from '../components/Copy.astro';
 import { copy } from '../content/copy';
-import { pieces } from '../content/moodboard';
+import type { ImageMetadata } from 'astro';
+import { places } from '../content/moodboard';
 import Piece from './Piece.astro';
 
 const { started } = copy;
+const files = import.meta.glob<{ default: ImageMetadata }>('./moodboard/*.webp', { eager: true });
+const image = (file: string) => files[`./moodboard/${file}.webp`]!.default;
+const prints = started.prints.map((print) => ({ ...print, image: image(print.file), at: places[print.file]! }));
 ---
 
 <section class="started" id="started" aria-labelledby="started-title">
@@ -18,11 +22,15 @@ const { started } = copy;
   </div>
   <ul class="board">
     {
-      pieces.map((piece, i) => (
-        <li style={`--left: ${piece.at[0]}%; --top: ${piece.at[1]}%; --width: ${piece.at[2]}%; --turn: ${piece.at[3]}deg; --ratio: ${piece.ratio}`}>
+      prints.map(({ file, title, alt, moving, image: still, at }) => (
+        <li
+          style={`--left: ${at[0]}%; --top: ${at[1]}%; --width: ${at[2]}%; --turn: ${at[3]}deg; --ratio: ${still.width / still.height}`}
+          data-title={title.text}
+          data-moving={moving && image(`${file}-moving`).src}
+        >
           <button type="button">
-            <Piece piece={piece} />
-            <span class="unseen">{`${i + 1} of ${pieces.length}, look closer`}</span>
+            <Piece image={still} alt={alt.text} />
+            <span class="unseen">{`${title.text}, look closer`}</span>
           </button>
         </li>
       ))
@@ -31,11 +39,12 @@ const { started } = copy;
   <p class="hint"><Copy item={started.hint} /></p>
   <div class="pager">
     <button type="button" data-step="-1" aria-label="Previous piece">←</button>
-    <span aria-live="polite">1 / {pieces.length}</span>
+    <span aria-live="polite">1 / {prints.length}</span>
     <button type="button" data-step="1" aria-label="Next piece">→</button>
   </div>
   <dialog aria-label="A closer look">
     <div class="closer"></div>
+    <p class="title" aria-live="polite"></p>
     <div class="tools">
       <button type="button" data-step="-1">Previous</button>
       <button type="button" data-step="1">Next</button>
@@ -54,6 +63,7 @@ const { started } = copy;
   const items = [...board.querySelectorAll('li')];
   const dialog = section.querySelector('dialog')!;
   const closer = dialog.querySelector('.closer')!;
+  const title = dialog.querySelector('.title')!;
   const count = section.querySelector('.pager span')!;
   const wrap = gsap.utils.wrap(0, items.length);
   let open = 0;
@@ -62,9 +72,17 @@ const { started } = copy;
 
   const show = (index: number) => {
     open = wrap(index);
-    const print = items[open]!.querySelector('.print')!.cloneNode(true) as HTMLElement;
-    print.style.setProperty('--ratio', print.style.aspectRatio);
+    const item = items[open]!;
+    const print = item.querySelector('.print')!.cloneNode(true) as HTMLElement;
+    const image = print.querySelector('img')!;
+    image.sizes = '90vw';
+    if (item.dataset.moving && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      image.removeAttribute('srcset');
+      image.src = item.dataset.moving;
+    }
+    print.style.setProperty('--ratio', item.style.getPropertyValue('--ratio'));
     closer.replaceChildren(print);
+    title.textContent = item.dataset.title!;
   };
   items.forEach((item, i) =>
     item.querySelector('button')!.addEventListener('click', (event) => {
@@ -199,14 +217,18 @@ const { started } = copy;
   .started .closer .print {
     width: min(86vw, calc(74svh * var(--ratio)));
   }
-  .started .closer .kind {
-    font-size: clamp(2rem, 5vw, 4rem);
+  .started .title {
+    max-width: none;
+    margin: 0;
+    padding: 14px 0 8px;
+    color: var(--white);
+    background: var(--charcoal);
+    text-align: center;
   }
   .started .tools {
     display: flex;
     justify-content: center;
     gap: 28px;
-    margin-top: 16px;
     background: var(--charcoal);
   }
   .started .tools button {
@@ -230,7 +252,7 @@ const { started } = copy;
     .started .board {
       position: relative;
       display: block;
-      aspect-ratio: 1.75;
+      aspect-ratio: 1.9;
       margin: 0;
       padding: 0;
       overflow: visible;

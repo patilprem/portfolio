@@ -3,10 +3,12 @@
 Personal site for Prem Patil, Product Designer. The current brief is "From Visuals to Experiences", sent 24 December 2026. It is kept in the project's private memory, not in this public repository. Ask Prem for it if you do not have it. Decisions since then:
 
 - Hosting is **Cloudflare** (static files on Workers).
+- The logo mark in `src/components/Logo.astro` and `public/favicon.svg` is Prem's own, from the earlier portfolio.
 - `public/resume.pdf` must not contain a phone number.
-- Selected work holds Millions and Dhan only. Leave Neo out. Their screens stay as placeholders until Prem clears real ones.
+- Selected work holds Millions and Dhan only. Leave Neo out. Their app screens stay as placeholders until Prem clears real ones.
+- Prem cleared the Dhan T-shirts, newspaper ad, bus, app ads, Diwali piece and stickers in `src/sections/dhan/` for the public site. Nothing else from Dhan or Millions is cleared.
 - Inviyo, Free Tee Mockup, Easy Chat Maker and OptionsLab are side projects. OptionsLab is not live.
-- As a graphic designer, Prem mostly designed **social media creatives and a few logos**. Lead the moodboard with those, and do not claim more print, poster or brand work than that.
+- As a graphic designer, Prem mostly designed **social media creatives and a few logos**. Lead the moodboard with those, and do not claim more print, poster or brand work than that. The Dhan pieces above are the exception.
 - The poster that becomes an app is the heart of the site. The app in it is invented, and says so.
 
 ## Where things are
@@ -15,7 +17,7 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 - `src/sections/`: the other sections. The hero's still life is rendered by `art/still-life.py` with Blender, then trimmed by `art/prepare.py`.
 - `src/sections/desk/`: the Playground desk, rendered by `art/desk.py`. `desk.json` says where each object is.
 - `src/sections/device.ts`: the live 3D phone in Selected work. Its screens are placeholders.
-- `src/content/moodboard.ts`: Prem's graphic design pieces. Add real images here.
+- `src/sections/moodboard/`: Prem's graphic design pieces. Add an image there, its words in `copy.started.prints` and its place in `src/content/moodboard.ts`.
 
 ## Rules
 

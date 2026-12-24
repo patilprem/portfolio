@@ -17,12 +17,13 @@ test('prints can be dragged, and opened with the keyboard', async ({ page }) => 
   expect(after.x - before.x).toBeGreaterThan(80);
   await expect(page.getByRole('dialog')).toBeHidden();
 
+  await page.waitForTimeout(100); // GSAP ignores clicks for 50ms after a drag
   await item.locator('button').focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog').getByText('Social post')).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('Social post', { exact: true })).toBeVisible();
   expect((await new AxeBuilder({ page }).include('.started dialog').analyze()).violations).toEqual([]);
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('dialog').getByText('Story')).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('Logo for Paratha Paradise')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(item.getByRole('button')).toBeFocused();
@@ -33,9 +34,9 @@ test('prints can be paged through on a phone', async ({ page }) => {
   await page.goto('/');
   const next = page.getByRole('button', { name: 'Next piece' });
   await next.click();
-  await expect(page.getByText('2 / 8')).toBeVisible();
+  await expect(page.getByText('2 / 10')).toBeVisible();
   await next.click();
-  await expect(page.getByText('3 / 8')).toBeVisible();
+  await expect(page.getByText('3 / 10')).toBeVisible();
 });
 
 test('the 3D phone loads near the work, and the words stay without it', async ({ page }) => {

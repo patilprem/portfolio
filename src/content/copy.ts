@@ -39,6 +39,24 @@ export const copy = {
     ),
     pieces: check('Mostly social media creatives, and a few logos.'),
     hint: check('Drag them around, or press one to look closer.'),
+    // From Prem's own design folder. Clients are named only where the folder names them.
+    prints: [
+      { file: 'watch', title: check('Social post'), alt: check('Wear your time: a brown leather chronograph on blue and yellow, for Dalvey Watches.') },
+      { file: 'paratha', title: check('Logo for Paratha Paradise'), alt: check('Paratha Paradise: a smiling cook in a green turban holds out a paratha.') },
+      { file: 'dubai', title: check('Social post for Sperto'), alt: check('Dubai Adventure: a white car throws up sand in front of the lettering.') },
+      {
+        file: 'wfh',
+        title: check('Animated post for WizSPK'),
+        alt: check('Work from home: the letters W, F and H become a desk with a laptop, a person and a stove.'),
+        moving: true,
+      },
+      { file: 'gym', title: check('Social post'), alt: check('Shape your body: a man lifts a dumbbell in front of red lettering, for Energym.') },
+      { file: 'kerala', title: check('Social post for Sperto'), alt: check('Experience Kerala: a thatched houseboat on still water.') },
+      { file: 'lockdown', title: check('Social post for Wizcraft'), alt: check('Describe your lockdown with a brand’s tagline, with a padlock for the letter o.') },
+      { file: 'whey', title: check('Logo for Your Whey'), alt: check('Your Whey: the letters Y and W cut with lightning bolts.') },
+      { file: 'earth', title: check('Social post for WizSPK'), alt: check('Think green, SPK green: a world map made of trees, for World Environment Day.') },
+      { file: 'consulting', title: check('Logo for C3 Consulting Group'), alt: check('C3 Consulting Group: a blue C and 3 joined by four leaves and a square.') },
+    ],
   },
   change: {
     headline: confirmed('Looking good was\nonly the beginning.'),
@@ -74,6 +92,20 @@ export const copy = {
         facts: [confirmed('Watchlists'), confirmed('Price alerts'), confirmed('Margin trading features')],
       },
     ],
+    // Prem cleared these for the public site on 24 December 2026. App screens are not cleared.
+    beyond: {
+      headline: check('At Dhan, beyond\nthe app.'),
+      lead: check('T-shirts, a newspaper ad, a bus, app ads, a Diwali piece and stickers.'),
+      images: {
+        tees: check('Two black Dhan T-shirts. One repeats #MadeForTrade, the other says Bhav Bhagwan Che.'),
+        paper: check('A Dhan ad across the front page of the Hindustan Times.'),
+        bus: check('A Cityflo bus in Dhan’s green, with the line: Two types of people. Works for money. Money works for them.'),
+        diwali: check('A Diwali piece drawn like a green banknote, with a bull and the words Yeh Diwali, Dhan Wali.'),
+        intraday: check('An ad: Everything you need for intraday trading.'),
+        charts: check('An ad: Trade directly on charts with Dhan.'),
+        stickers: check('Sheets of trading stickers around a Dhan welcome kit, one saying Trader Onboard.'),
+      },
+    },
   },
   playground: {
     headline: confirmed('Made out of\n*curiosity.*'),

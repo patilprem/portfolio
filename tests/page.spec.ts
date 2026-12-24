@@ -14,6 +14,8 @@ const unseen = new Set([
   copy.about.portrait,
   ...copy.about.photos.map(({ alt }) => alt),
   copy.started.hint,
+  ...copy.started.prints.flatMap(({ title, alt }) => [title, alt]),
+  ...Object.values(copy.work.beyond.images),
   copy.playground.picture,
   copy.playground.hint,
 ]);

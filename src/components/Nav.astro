@@ -1,9 +1,10 @@
 ---
+import Logo from './Logo.astro';
 import { links, name, sections } from '../content/copy';
 ---
 
 <header>
-  <a class="name" href="/">{name}</a>
+  <a class="name" href="/"><Logo />{name}</a>
   <nav class="wide" aria-label="Main">
     {sections.map(({ id, name }) => <a href={`/#${id}`}>{name}</a>)}
     <a class="talk" href="/#contact">Let’s talk <span aria-hidden="true">↗</span></a>
@@ -14,7 +15,7 @@ import { links, name, sections } from '../content/copy';
 
 <div id="menu" popover>
   <div class="top">
-    <span class="name">{name}</span>
+    <span class="name"><Logo />{name}</span>
     <button type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
   </div>
   <nav aria-label="Menu">
@@ -61,6 +62,9 @@ import { links, name, sections } from '../content/copy';
     cursor: pointer;
   }
   .name {
+    display: flex;
+    gap: 14px;
+    align-items: center;
     font-weight: 700;
     letter-spacing: -0.02em;
   }
