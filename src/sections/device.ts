@@ -147,8 +147,6 @@ export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, 
       const view = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const wide = view * camera.aspect;
       const { lerp } = THREE.MathUtils;
-      // Half the navigation bar, so that things sit in the middle of what shows below it.
-      const down = narrow ? 0 : (32 / canvas.clientHeight) * view;
       const side = narrow ? 0 : wide * 0.235;
       screen.map = textures[eased < 0.5 ? 0 : 1]!;
 
@@ -156,12 +154,12 @@ export async function createDevice(canvas: HTMLCanvasElement, screens: [Screen, 
       const arrive = THREE.MathUtils.smootherstep(change, 0.35, 1);
       const size = Math.min((wide * (narrow ? 0.72 : 0.4)) / 3, (view * 0.62) / 2);
       laptop.visible = arrive > 0;
-      laptop.position.set(lerp(-wide, narrow ? -size * 0.2 : -side - size * 0.1, arrive), -size * 0.75 - drift * 0.12 - down, -0.6);
+      laptop.position.set(lerp(-wide, narrow ? -size * 0.2 : -side - size * 0.1, arrive), -size * 0.75 - drift * 0.12, -0.6);
       laptop.scale.setScalar(size);
       laptop.rotation.set(0.16 - drift * 0.08, lerp(0.9, 0.3, arrive) + drift * 0.1, 0);
 
       const big = ((narrow ? 0.88 : 0.8) * view) / 3;
-      phone.position.set(lerp(side, (narrow ? 0 : -side) + size * (narrow ? 0.85 : 1.05), eased), lerp(0, -size * 0.42, eased) - drift * 0.12 - down, lerp(0, size * 2 - 0.35, eased));
+      phone.position.set(lerp(side, (narrow ? 0 : -side) + size * (narrow ? 0.85 : 1.05), eased), lerp(0, -size * 0.42, eased) - drift * 0.12, lerp(0, size * 2 - 0.35, eased));
       phone.scale.setScalar(lerp(big, size * 0.44, eased) * (1 - Math.sin(eased * Math.PI) * 0.12));
       phone.rotation.set(0.1 - drift * 0.12, lerp(-0.52, Math.PI * 2 + 0.3, eased) + drift * 0.22, lerp(0.09, -0.05, eased));
       renderer.render(scene, camera);

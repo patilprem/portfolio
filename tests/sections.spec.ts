@@ -43,6 +43,8 @@ test('the 3D phone loads near the work, and the words stay without it', async ({
   await page.goto('/');
   await page.locator('#dhan').scrollIntoViewIfNeeded();
   await expect(page.locator('.showcase.live')).toBeAttached({ timeout: 15_000 });
+  const [section, first] = await page.$$eval('.showcase, #millions', (els) => els.map((el) => el.getBoundingClientRect().top));
+  expect(first).toBeCloseTo(section!, 0); // The first project starts where the section does
   await expect.poll(() => page.locator('.showcase').evaluate((el) => parseFloat((el as HTMLElement).style.getPropertyValue('--change')))).toBeGreaterThan(0);
 });
 
