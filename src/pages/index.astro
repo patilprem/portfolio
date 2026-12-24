@@ -4,35 +4,15 @@ import ProjectLink from '../components/ProjectLink.astro';
 import Say from '../components/Say.astro';
 import { copy, links, millionsStoryReady } from '../content/copy';
 import Base from '../layouts/Base.astro';
-import DeadButton from '../scenes/DeadButton.astro';
-import Opening from '../scenes/Opening.astro';
+import Journey from '../scenes/Journey.astro';
 
-const { lookGood, work, matter, myself, away, next } = copy;
+const { matter, myself, away, next } = copy;
 ---
 
 <Base>
   <ChapterRail />
   <main class="story" id="content" tabindex="-1">
-    <Opening />
-
-    <section class="look-good" id="look-good">
-      <Say item={lookGood.title} as="h2" />
-      <div class="text">
-        <Say item={lookGood.jobs} />
-        <Say item={lookGood.moment} />
-      </div>
-      <Say item={lookGood.attention} class="large" />
-    </section>
-
-    <section class="work" id="work">
-      <div class="text">
-        <Say item={work.title} as="h2" />
-        <Say item={work.poster} class="large" />
-        <Say item={work.intern} />
-        <Say item={work.leap} />
-      </div>
-      <DeadButton />
-    </section>
+    <Journey />
 
     <section class="matter" id="matter">
       <Say item={matter.title} as="h2" />
@@ -150,12 +130,6 @@ const { lookGood, work, matter, myself, away, next } = copy;
       line-height: 1.2;
     }
 
-    h1 {
-      max-width: 15ch;
-      font-size: clamp(2.5rem, 1.5rem + 4vw, 6rem);
-      font-stretch: 78%;
-      line-height: 0.95;
-    }
     .buttons {
       display: flex;
       flex-wrap: wrap;
@@ -182,7 +156,6 @@ const { lookGood, work, matter, myself, away, next } = copy;
       color: var(--ink);
     }
 
-    .work,
     .away {
       background: var(--sheet);
     }
@@ -275,20 +248,6 @@ const { lookGood, work, matter, myself, away, next } = copy;
       }
       .myself > p {
         grid-column: 1 / span 8;
-      }
-      .look-good .text {
-        grid-column: 1 / span 5;
-      }
-      .look-good .large {
-        grid-column: 6 / -1;
-      }
-      .work .text {
-        grid-column: 1 / span 6;
-        gap: 28px;
-        align-content: center;
-      }
-      .dead-button {
-        grid-column: 7 / -1;
       }
       .matter .text {
         grid-column: 1 / span 5;

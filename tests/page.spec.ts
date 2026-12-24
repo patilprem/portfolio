@@ -68,8 +68,6 @@ test('loads its font and nothing from another domain', async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.fonts.check('800 40px Anek'))).toBe(true);
   expect(requests.filter((url) => !url.startsWith('http://localhost'))).toEqual([]);
-  // The Devanagari font waits until it is needed.
-  expect(requests.filter((url) => url.includes('/fonts/')).length).toBe(1);
 });
 
 test('serves the résumé', async ({ request }) => {

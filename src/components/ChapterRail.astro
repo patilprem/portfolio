@@ -16,7 +16,7 @@ import { chapters } from '../content/copy';
   const stops = new Map(
     [...document.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Chapters"] a')].map((a) => [a.hash.slice(1), a]),
   );
-  // A chapter is current while it crosses the middle of the screen.
+  // A chapter is current while it crosses a line just below the middle of the screen.
   const observer = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {
@@ -24,7 +24,7 @@ import { chapters } from '../content/copy';
         else stops.get(target.id)?.removeAttribute('aria-current');
       }
     },
-    { rootMargin: '-50% 0px -50% 0px' },
+    { rootMargin: '-60% 0px -40% 0px' },
   );
   for (const id of stops.keys()) {
     const chapter = document.getElementById(id);

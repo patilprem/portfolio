@@ -1,0 +1,262 @@
+---
+/**
+ * The first three chapters share one stage. A single poster moves through them:
+ * it hangs, comes apart into printing plates, then becomes a working screen.
+ */
+import Say from '../components/Say.astro';
+import { copy, sceneCopy } from '../content/copy';
+
+const { opening, lookGood, work } = copy;
+const { hello, picture, makeItWork, thinking, answer } = sceneCopy.deadButton;
+// The poster carries the first sentence of the headline and the page the second.
+const [first, second] = opening.headline.text.split(/(?<=\.) /);
+---
+
+<div class="journey">
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <button class="hotspot" type="button" aria-label={hello.text} hidden></button>
+  </div>
+  <div class="chapters">
+    <section class="opening right" id="opening">
+      <div class="words">
+        <h1><span class="first">{first}</span> <span>{second}</span></h1>
+        <Say item={opening.subhead} />
+        <div class="buttons">
+          <a href="#look-good">{opening.readStory.text}</a>
+          <a href="#matter">{opening.skipToWork.text}</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="look-good" id="look-good">
+      <div class="words">
+        <Say item={lookGood.title} as="h2" />
+        <Say item={lookGood.jobs} />
+        <Say item={lookGood.moment} />
+        <Say item={lookGood.attention} class="large" />
+      </div>
+    </section>
+
+    <section class="work right" id="work">
+      <div class="words">
+        <Say item={work.title} as="h2" />
+        <Say item={work.poster} class="large" />
+        <Say item={work.intern} />
+        <Say item={work.leap} />
+        <div class="try" data-hello={hello.text} data-thinking={thinking.text} data-answer={answer.text} data-picture={picture.text}>
+          <p aria-live="polite"></p>
+          <button class="make" type="button" hidden>{makeItWork.text}</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const journey = document.querySelector<HTMLElement>('.journey')!;
+  const hotspot = journey.querySelector<HTMLButtonElement>('.hotspot')!;
+  const tryOut = journey.querySelector<HTMLElement>('.try')!;
+  const caption = tryOut.querySelector('p')!;
+  const make = tryOut.querySelector<HTMLButtonElement>('.make')!;
+  const words = tryOut.dataset as Record<'hello' | 'thinking' | 'answer' | 'picture', string>;
+
+  // Without WebGL the story still reads as plain text.
+  try {
+    const { createStage } = await import('../poster/stage');
+    const stage = await createStage({
+      canvas: journey.querySelector('canvas')!,
+      journey,
+      chapters: [...journey.querySelectorAll<HTMLElement>('section')],
+      hotspot,
+      lettering: journey.querySelector('.first')!.textContent!,
+      button: words.hello,
+    });
+    journey.classList.add('live');
+
+    let state: 'printed' | 'changing' | 'works' | 'thinking' | 'done' = 'printed';
+    hotspot.addEventListener('pointerdown', () => stage.press(true));
+    addEventListener('pointerup', () => stage.press(false));
+    hotspot.addEventListener('click', () => {
+      if (state === 'printed') {
+        stage.dent();
+        caption.textContent = words.picture;
+        make.hidden = false;
+      } else if (state === 'works' || state === 'done') {
+        state = 'thinking';
+        stage.say(words.thinking);
+        caption.textContent = '';
+        setTimeout(() => {
+          state = 'done';
+          stage.say(words.answer);
+          caption.textContent = words.answer;
+        }, 900);
+      }
+    });
+    make.addEventListener('click', async () => {
+      state = 'changing';
+      // Keep keyboard focus in the scene when this button goes away.
+      hotspot.focus({ preventScroll: true });
+      make.hidden = true;
+      caption.textContent = '';
+      await stage.work();
+      state = 'works';
+      hotspot.classList.add('works');
+    });
+  } catch (error) {
+    console.warn('The 3D poster could not start.', error);
+  }
+</script>
+
+<style is:global>
+  .journey {
+    --wall: #ffd9e8;
+    position: relative;
+    background: var(--wall);
+  }
+  .journey .stage {
+    display: none;
+  }
+  .journey.live .stage {
+    display: block;
+  }
+  .journey canvas {
+    display: block;
+    /* Sideways drags line up the plates. Vertical ones still scroll. */
+    touch-action: pan-y;
+    width: 100%;
+    height: 100%;
+  }
+  .journey .hotspot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .journey .hotspot:focus-visible {
+    outline-offset: 6px;
+    background: none;
+  }
+  .story .journey section {
+    display: grid;
+    align-content: center;
+    min-height: calc(100svh - 49px);
+    padding-block: 48px;
+    background: none;
+  }
+  .journey .words {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: clamp(16px, 2vw, 28px);
+    justify-items: start;
+  }
+  .journey h1 {
+    max-width: 12ch;
+    font-size: clamp(2.6rem, 1.3rem + 5vw, 6.5rem);
+    font-stretch: 78%;
+    line-height: 0.95;
+  }
+  /* Once the poster shows this sentence, only screen readers need it here. */
+  .journey.live .first {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .journey .try {
+    display: none;
+    min-height: 96px;
+  }
+  .journey.live .try {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    align-content: start;
+  }
+  .journey .try p {
+    min-height: 1.55em;
+    font-weight: 700;
+  }
+  .journey .make {
+    min-height: 52px;
+    padding-inline: 22px;
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    background: var(--yellow);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Phones: the poster stays above, and the words pass below it. */
+  @media (max-width: 767px) {
+    .journey.live .stage {
+      position: sticky;
+      z-index: 1;
+      top: 49px;
+      height: 46svh;
+    }
+    .story .journey.live section {
+      align-content: start;
+      min-height: 100svh;
+      padding-block: 20px 30svh;
+    }
+    .story .journey.live .opening {
+      min-height: calc(54svh - 49px);
+      padding-bottom: 72px;
+    }
+    .journey.live section {
+      scroll-margin-top: 46svh;
+    }
+    /* Keep the reply to a press next to the poster, where it can be seen. */
+    .journey .work h2 {
+      order: -2;
+    }
+    .journey .try {
+      order: -1;
+      min-height: 0;
+    }
+    .journey .try p:empty {
+      min-height: 0;
+    }
+    .journey .buttons {
+      flex-wrap: nowrap;
+    }
+    .story .journey .buttons a {
+      padding-inline: 14px;
+    }
+  }
+  @media (min-width: 768px) {
+    .journey.live .stage {
+      position: sticky;
+      top: 49px;
+      height: calc(100svh - 49px);
+      margin-bottom: calc(49px - 100svh);
+    }
+    .journey .chapters {
+      position: relative;
+      pointer-events: none;
+    }
+    .journey .words > * {
+      pointer-events: auto;
+    }
+    .story .journey.live .look-good,
+    .story .journey.live .work {
+      min-height: 135svh;
+      /* Chapter links land with the words in the middle of the screen. */
+      scroll-margin-top: -15svh;
+    }
+    .journey.live .words {
+      grid-column: 1 / span 6;
+    }
+    .journey.live .right .words {
+      grid-column: 7 / -1;
+    }
+  }
+</style>

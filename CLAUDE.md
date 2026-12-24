@@ -4,8 +4,9 @@ Personal site for Prem Patil. The full brief, `PLAN.md`, is kept out of this pub
 
 - Hosting is **Cloudflare** (static files on Workers), not Vercel. Decided 24 December 2026.
 - `public/resume.pdf` must not contain a phone number. Decided 24 December 2026.
-
 - The look is rich and animated: **Three.js, 3D scenes, animation and images**. This replaces the plan's "no WebGL" rule. The JavaScript and first load limits below may be passed where 3D needs it, but load 3D after the text. Decided 24 December 2026.
+
+- **One poster carries the story.** It shows Prem's portrait and changes form in each chapter: a print, printing plates, a working screen, plain language, Prem's own products, and photos on its back. This replaces the plan's travelling place name and Goa poster. Decided 24 December 2026.
 
 ## Rules
 
