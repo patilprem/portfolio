@@ -1,0 +1,332 @@
+---
+/**
+ * Side projects, as objects on a desk. The desk is rendered in Blender (art/desk.py).
+ * Pressing an object moves the picture closer. The list below always says the same.
+ */
+import { getImage } from 'astro:assets';
+import Copy from '../components/Copy.astro';
+import { copy } from '../content/copy';
+import places from './desk/desk.json';
+import tall from './desk/desk-tall.webp';
+import wide from './desk/desk-wide.webp';
+
+const { playground } = copy;
+const sources = {
+  tall: await getImage({ src: tall, widths: [720, 1200], sizes: '100vw' }),
+  wide: await getImage({ src: wide, widths: [1200, 1800, 2400], sizes: '100vw' }),
+};
+const spots = playground.projects.map(({ name }, i) => {
+  const key = name as keyof typeof places.wide;
+  const [w, t] = [places.wide[key], places.tall[key]];
+  return { name, number: i + 1, style: `--wx: ${w.x}; --wy: ${w.y}; --ww: ${w.width}; --tx: ${t.x}; --ty: ${t.y}; --tw: ${t.width}` };
+});
+---
+
+<section class="playground" id="playground" aria-labelledby="playground-title">
+  <div class="intro">
+    <h2 id="playground-title"><Copy item={playground.headline} /></h2>
+    <p><Copy item={playground.lead} /></p>
+  </div>
+  <div class="desk">
+    <div class="view">
+      <picture>
+        <source media="(min-width: 768px)" srcset={sources.wide.srcSet.attribute} sizes="100vw" />
+        <img
+          src={sources.tall.src}
+          srcset={sources.tall.srcSet.attribute}
+          sizes="100vw"
+          alt={playground.picture.text}
+          width={tall.width}
+          height={tall.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+      {
+        spots.map(({ name, number, style }) => (
+          <button type="button" class="spot" style={style} data-index={number - 1}>
+            <span class="label">
+              <b>{number}</b> <span>{name}</span>
+            </span>
+          </button>
+        ))
+      }
+    </div>
+    <div class="panel" tabindex="-1" hidden>
+      <div class="about-it"></div>
+      <button type="button" class="back">← Back to the desk</button>
+    </div>
+  </div>
+  <p class="hint"><Copy item={playground.hint} /></p>
+  <ol>
+    {
+      playground.projects.map(({ name, link, line }) => (
+        <li>
+          <strong>{name}</strong>
+          <p>
+            <Copy item={line} />
+          </p>
+          {link ? (
+            <a class="quiet-link" href={link}>
+              Visit <span class="unseen">{name}</span> <span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <span class="off">Not live</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('.playground')!;
+  const desk = section.querySelector<HTMLElement>('.desk')!;
+  const view = desk.querySelector<HTMLElement>('.view')!;
+  const panel = desk.querySelector<HTMLElement>('.panel')!;
+  const spots = [...desk.querySelectorAll<HTMLButtonElement>('.spot')];
+  const projects = [...section.querySelectorAll('ol > li')];
+  let open: HTMLButtonElement | null = null;
+  section.classList.add('live');
+
+  /** Brings one object to the middle of the free space, without showing the picture's edge. */
+  function aim() {
+    if (!open) return (view.style.transform = '');
+    const { offsetWidth: width, offsetHeight: height } = view;
+    const isWide = innerWidth >= 768;
+    // Each spot is placed by its middle.
+    const [x, y] = [open.offsetLeft, open.offsetTop];
+    const zoom = Math.min(isWide ? 2.3 : 1.9, (height * 0.62) / open.offsetHeight);
+    const [toX, toY] = isWide ? [width * 0.32, height * 0.5] : [width * 0.5, height * 0.25];
+    const keep = (value: number, size: number) => Math.min(0, Math.max(size - size * zoom, value));
+    view.style.transform = `translate(${keep(toX - x * zoom, width)}px, ${keep(toY - y * zoom, height)}px) scale(${zoom})`;
+  }
+  function close() {
+    const last = open;
+    open = null;
+    panel.hidden = true;
+    desk.classList.remove('close-up');
+    spots.forEach((spot) => (spot.disabled = false));
+    aim();
+    last?.focus({ preventScroll: true });
+  }
+  spots.forEach((spot, i) =>
+    spot.addEventListener('click', () => {
+      open = spot;
+      panel.querySelector('.about-it')!.replaceChildren(...[...projects[i]!.children].map((child) => child.cloneNode(true)));
+      panel.hidden = false;
+      desk.classList.add('close-up');
+      spots.forEach((one) => (one.disabled = true));
+      aim();
+      panel.focus({ preventScroll: true });
+    }),
+  );
+  panel.querySelector('.back')!.addEventListener('click', close);
+  desk.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && open) close();
+  });
+  new ResizeObserver(aim).observe(desk);
+</script>
+
+<style is:global>
+  .playground {
+    padding-block: var(--space);
+  }
+  .playground .intro {
+    display: grid;
+    gap: 28px;
+    padding: 0 var(--side) clamp(40px, 5vw, 72px);
+  }
+  .playground .intro p {
+    font-size: var(--lead);
+  }
+  .playground .desk {
+    position: relative;
+    overflow: clip;
+    background: #d3caff;
+  }
+  .playground .view {
+    position: relative;
+    transform-origin: 0 0;
+    transition: transform 760ms cubic-bezier(0.5, 0, 0.15, 1);
+  }
+  .playground img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .playground .spot {
+    position: absolute;
+    top: calc(var(--ty) * 1%);
+    left: calc(var(--tx) * 1%);
+    display: none;
+    place-items: center;
+    width: max(48px, calc(var(--tw) * 1%));
+    height: 88px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 500 1rem Geist, sans-serif;
+    cursor: pointer;
+    translate: -50% -50%;
+  }
+  .playground.live .spot {
+    display: grid;
+  }
+  .playground .label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: var(--white);
+    white-space: nowrap;
+    box-shadow: 0 6px 16px -4px rgb(16 17 20 / 0.35);
+    transition: background-color 180ms;
+  }
+  .playground .label b {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    background: var(--cobalt);
+    color: var(--white);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  /* Phones show only the number. The name is still there for screen readers. */
+  .playground .label > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .playground .close-up .spot {
+    visibility: hidden;
+  }
+  .playground .panel {
+    position: absolute;
+    inset: auto 16px 16px;
+    padding: 20px;
+    outline: none;
+    background: var(--white);
+    box-shadow: 0 24px 48px -16px rgb(16 17 20 / 0.4);
+    animation: panel-in 420ms 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
+  .playground .about-it {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+  }
+  .playground strong {
+    font-size: var(--lead);
+    font-weight: 600;
+  }
+  .playground .panel strong {
+    font-size: var(--project);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .playground .off {
+    color: var(--grey);
+  }
+  .playground .back {
+    min-height: 48px;
+    margin-top: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cobalt);
+    font: 500 1rem Geist, sans-serif;
+    cursor: pointer;
+  }
+  .playground .hint {
+    display: none;
+    padding: 16px var(--side) 0;
+    color: var(--grey);
+    font-size: 0.9375rem;
+  }
+  .playground.live .hint {
+    display: block;
+  }
+  .playground ol {
+    margin: clamp(40px, 5vw, 72px) var(--side) 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: project;
+  }
+  .playground li {
+    display: grid;
+    gap: 8px 24px;
+    padding-block: 20px;
+    border-top: 1px solid var(--ink);
+    counter-increment: project;
+  }
+  .playground li strong::before {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-right: 14px;
+    background: var(--cobalt);
+    color: var(--white);
+    font-size: 0.875rem;
+    content: counter(project);
+    vertical-align: 0.15em;
+  }
+  @media (min-width: 768px) {
+    .playground .spot {
+      top: calc(var(--wy) * 1%);
+      left: calc(var(--wx) * 1%);
+      align-items: end;
+      width: calc(var(--ww) * 1%);
+      height: 26%;
+    }
+    .playground .label {
+      padding-right: 12px;
+      translate: 0 40%;
+    }
+    .playground .label > span {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+    .playground .spot:is(:hover, :focus-visible) .label {
+      background: var(--butter);
+    }
+    .playground .panel {
+      inset: 50% var(--side) auto auto;
+      width: min(38%, 440px);
+      padding: clamp(24px, 3vw, 44px);
+      translate: 0 -50%;
+    }
+    .playground .about-it {
+      gap: 14px;
+    }
+  }
+  @media (min-width: 900px) {
+    .playground .intro {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+    .playground li {
+      grid-template-columns: 1.2fr 1.5fr 0.4fr;
+      align-items: center;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .playground .view {
+      transition: none;
+    }
+    .playground .panel {
+      animation: none;
+    }
+  }
+</style>

@@ -80,6 +80,10 @@ export const copy = {
     lead: confirmed(
       'A collection of experiments, side projects and things I made simply because I wanted to explore an idea.',
     ),
+    picture: check(
+      'A desk with a monitor, a phone showing a chat, a wedding invitation and a T-shirt on the wall. Each one stands for a side project.',
+    ),
+    hint: check('Press an object to look closer.'),
     projects: [
       { name: 'Inviyo', link: 'https://inviyo.in', line: confirmed('Bringing the emotion of a wedding invitation online.') },
       { name: 'Free Tee Mockup', link: 'https://freeteemockup.com', line: check('A free tool that shows a T-shirt design properly.') },

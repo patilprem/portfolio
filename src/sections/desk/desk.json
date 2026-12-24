@@ -1,0 +1,46 @@
+{
+  "wide": {
+    "OptionsLab": {
+      "x": 46.0,
+      "y": 38.3,
+      "width": 27.2
+    },
+    "Easy Chat Maker": {
+      "x": 64.9,
+      "y": 48.7,
+      "width": 9.9
+    },
+    "Inviyo": {
+      "x": 76.8,
+      "y": 49.4,
+      "width": 9.9
+    },
+    "Free Tee Mockup": {
+      "x": 23.2,
+      "y": 26.1,
+      "width": 13.2
+    }
+  },
+  "tall": {
+    "OptionsLab": {
+      "x": 45.4,
+      "y": 42.8,
+      "width": 31.3
+    },
+    "Easy Chat Maker": {
+      "x": 67.1,
+      "y": 49.4,
+      "width": 11.4
+    },
+    "Inviyo": {
+      "x": 80.7,
+      "y": 49.9,
+      "width": 11.3
+    },
+    "Free Tee Mockup": {
+      "x": 19.2,
+      "y": 35.0,
+      "width": 15.2
+    }
+  }
+}

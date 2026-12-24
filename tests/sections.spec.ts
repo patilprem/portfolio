@@ -63,3 +63,21 @@ test('the envelope opens and the email can be copied', async ({ page, context })
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('@');
 });
+
+for (const width of [390, 1440]) {
+  test(`objects on the desk open and close at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const desk = page.locator('.desk');
+    await desk.scrollIntoViewIfNeeded();
+    const spot = desk.getByRole('button', { name: 'Easy Chat Maker' });
+    await spot.click();
+    await expect(desk.getByText('Make a chat screenshot')).toBeVisible();
+    await expect(desk.getByRole('link', { name: 'Visit Easy Chat Maker' })).toHaveAttribute('href', 'https://easychatmaker.com');
+    await page.waitForTimeout(800);
+    expect((await new AxeBuilder({ page }).include('.desk').analyze()).violations).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(desk.locator('.panel')).toBeHidden();
+    await expect(spot).toBeFocused();
+  });
+}

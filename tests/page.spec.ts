@@ -14,6 +14,8 @@ const unseen = new Set([
   copy.about.portrait,
   ...copy.about.photos.map(({ alt }) => alt),
   copy.started.hint,
+  copy.playground.picture,
+  copy.playground.hint,
 ]);
 const items = [...walk(copy)];
 

@@ -1,15 +1,12 @@
 ---
-import Copy from '../components/Copy.astro';
-import { copy } from '../content/copy';
 import Base from '../layouts/Base.astro';
 import About from '../sections/About.astro';
 import Contact from '../sections/Contact.astro';
 import Hero from '../sections/Hero.astro';
 import Moodboard from '../sections/Moodboard.astro';
+import Playground from '../sections/Playground.astro';
 import Work from '../sections/Work.astro';
 import Transformation from '../transformation/Transformation.astro';
-
-const { playground } = copy;
 ---
 
 <Base>
@@ -22,69 +19,8 @@ const { playground } = copy;
 
     <Work />
 
-    <section class="plain" id="playground">
-      <h2><Copy item={playground.headline} /></h2>
-      <p class="lead"><Copy item={playground.lead} /></p>
-      <ul>
-        {
-          playground.projects.map(({ name, link, line }) => (
-            <li>
-              <strong>{name}</strong>
-              <p>
-                <Copy item={line} />
-              </p>
-              {link ? (
-                <a class="quiet-link" href={link} aria-label={`Visit ${name}`}>
-                  Visit <span aria-hidden="true">↗</span>
-                </a>
-              ) : (
-                <span>Not live</span>
-              )}
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
+    <Playground />
     <About />
     <Contact />
   </main>
 </Base>
-
-<style>
-  .plain {
-    display: grid;
-    gap: clamp(28px, 4vw, 56px);
-    justify-items: start;
-    padding: var(--space) var(--side);
-  }
-  .lead {
-    font-size: var(--lead);
-  }
-  ul {
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  li {
-    display: grid;
-    gap: 12px 24px;
-    padding-block: 24px;
-    border-top: 1px solid var(--ink);
-  }
-  strong {
-    font-size: var(--lead);
-    font-weight: 600;
-  }
-  @media (min-width: 900px) {
-    .lead {
-      justify-self: end;
-      width: 41.6%;
-    }
-    li {
-      grid-template-columns: 1fr 1.6fr 0.4fr;
-      align-items: baseline;
-    }
-  }
-</style>

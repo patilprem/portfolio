@@ -13,6 +13,7 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 
 - `src/transformation/`: the poster that becomes an app. `letters.ts` is written by `scripts/letter-shapes.py`.
 - `src/sections/`: the other sections. The hero's still life is rendered by `art/still-life.py` with Blender, then trimmed by `art/prepare.py`.
+- `src/sections/desk/`: the Playground desk, rendered by `art/desk.py`. `desk.json` says where each object is.
 - `src/sections/device.ts`: the live 3D phone in Selected work. Its screens are placeholders.
 - `src/content/moodboard.ts`: Prem's graphic design pieces. Add real images here.
 
