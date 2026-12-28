@@ -153,7 +153,8 @@ for (const width of [390, 1440]) {
       await expect(picture).toHaveCount(1);
       await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     }
-    // All of them together fit in about one screen
-    expect((await page.locator('.playground').boundingBox())!.height).toBeLessThan(width < 700 ? 1000 : 850);
+    // Two by two on a wide screen, one short row each on a phone
+    const lefts = await products.evaluateAll((all) => all.map((product) => product.getBoundingClientRect().left));
+    expect(new Set(lefts).size).toBe(width < 700 ? 1 : 2);
   });
 }

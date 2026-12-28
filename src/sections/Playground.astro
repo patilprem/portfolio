@@ -1,5 +1,5 @@
 ---
-/** Side projects, each shown as the product it is: real screenshots of the live site, all in about one screen, because Prem found large ones too big. Wide screens show the computer view, phones the phone view. */
+/** Side projects, each shown as the product it is: real screenshots of the live site, two by two: Prem found one large panel each too big, and four in a row too small. Wide screens show the computer view, phones the phone view. */
 import type { ImageMetadata } from 'astro';
 import Copy from '../components/Copy.astro';
 import Photo from '../components/Photo.astro';
@@ -30,7 +30,7 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
           )}
         </div>
         <div class="screens">
-          <Photo class="wide" src={picture(file)} alt={wide} widths={[480, 720, 1080]} sizes="(min-width: 1920px) 400px, (min-width: 1100px) 21vw, 42vw" quality={60} loading="lazy" />
+          <Photo class="wide" src={picture(file)} alt={wide} widths={[480, 720, 1080, 1440]} sizes="40vw" quality={60} loading="lazy" />
           {/* OptionsLab has no phone version, so its picture is a part of the same screen, without a phone around it. */}
           <Photo class={link ? 'phone' : 'phone part'} src={picture(link ? `${file}-phone` : `${file}-part`)} alt={phone} widths={[240, 360, 480]} sizes="120px" quality={60} loading="lazy" />
         </div>
@@ -121,16 +121,16 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
     }
     .playground article {
       grid-template: 1fr auto / 1fr;
-      gap: 12px;
+      gap: clamp(12px, 1.4vw, 24px);
       align-items: start;
-      padding-inline: clamp(16px, 1.4vw, 28px);
+      padding-inline: clamp(16px, 2.2vw, 40px);
     }
     .playground .words {
       grid-template: minmax(48px, auto) auto / 1fr auto;
       column-gap: 12px;
       align-items: center;
       width: 100%;
-      padding-block: 12px 8px;
+      padding-block: clamp(12px, 1.6vw, 28px) 0;
     }
     .playground .words p {
       grid-row: 2;
@@ -150,12 +150,13 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
       box-shadow: 0 12px 32px -12px rgb(23 23 23 / 0.4);
     }
   }
-  @media (min-width: 1100px) {
-    .playground {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
   @media (min-width: 900px) {
+    .playground h3 {
+      font-size: clamp(1.375rem, 0.8rem + 1vw, 2rem);
+    }
+    .playground .words p {
+      font-size: 1.125rem;
+    }
     .playground .intro {
       grid-template-columns: 7fr 5fr;
       align-items: end;
