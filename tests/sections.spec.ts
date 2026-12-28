@@ -158,3 +158,11 @@ for (const width of [390, 1440]) {
     expect(new Set(lefts).size).toBe(width < 700 ? 1 : 2);
   });
 }
+
+test('a link and its arrow share one unbroken underline', async ({ page }) => {
+  await page.goto('/');
+  // In a flex box the word and the arrow would each get a line of their own
+  const displays = await page.locator('.quiet-link').evaluateAll((links) => links.map((link) => getComputedStyle(link).display));
+  expect(displays.length).toBeGreaterThan(0);
+  for (const display of displays) expect(display).not.toContain('flex');
+});

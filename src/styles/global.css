@@ -88,13 +88,13 @@ a {
 .button:hover {
   background: var(--ink);
 }
+/* Not flex: the word and its arrow must share one unbroken underline. */
 .quiet-link {
-  display: inline-flex;
-  gap: 0.5em;
-  align-items: center;
+  display: inline-block;
   min-width: 44px;
-  min-height: 48px;
   font-weight: 500;
+  line-height: 48px;
+  white-space: nowrap;
   text-decoration-thickness: 1px;
 }
 .quiet-link:hover {
