@@ -49,6 +49,22 @@ for (const [width, height] of [[384, 612], [1440, 810]] as const) {
   });
 }
 
+test('the curve behind the portrait can be pulled, and springs back', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForTimeout(1800); // The curve draws itself first
+  const curve = page.locator('.hero .curve');
+  const shape = await curve.getAttribute('d');
+  const box = (await page.locator('.hero .point rect').first().boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 20, y - 80, { steps: 4 });
+  await expect(curve).not.toHaveAttribute('d', shape!);
+  await page.screenshot({ path: 'test-results/pull.png' });
+  await page.mouse.up();
+  await expect(curve).toHaveAttribute('d', shape!, { timeout: 4000 });
+});
+
 test('the 3D phone loads near the work, and the words stay without it', async ({ page }) => {
   await page.goto('/');
   await page.locator('#dhan').scrollIntoViewIfNeeded();

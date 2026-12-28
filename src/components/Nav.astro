@@ -6,7 +6,7 @@ import { links, name, sections } from '../content/copy';
 <header>
   <a class="name" href="/"><Logo />{name}</a>
   <nav class="wide" aria-label="Main">
-    {sections.map(({ id, name }) => <a href={`/#${id}`}>{name}</a>)}
+    {sections.map(({ id, name }) => <a href={`/#${id}`}><span class="roll" data-again={name}>{name}</span></a>)}
     <a class="talk" href="/#contact">Let’s talk <span aria-hidden="true">↗</span></a>
   </nav>
   <button class="open" type="button" popovertarget="menu">Menu</button>
@@ -81,6 +81,30 @@ import { links, name, sections } from '../content/copy';
   }
   .talk {
     gap: 0.35em;
+  }
+  /* The word rolls up and the same word follows it, in blue */
+  .roll {
+    position: relative;
+    display: block;
+    line-height: 1.5;
+    clip-path: inset(0 -2px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .roll {
+      transition:
+        transform 320ms cubic-bezier(0.6, 0, 0.2, 1),
+        clip-path 320ms cubic-bezier(0.6, 0, 0.2, 1);
+    }
+    .roll::after {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      content: attr(data-again) / '';
+    }
+    a:is(:hover, :focus-visible) .roll {
+      clip-path: inset(100% -2px -100%);
+      transform: translateY(-100%);
+    }
   }
   .progress {
     position: absolute;
