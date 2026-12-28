@@ -148,9 +148,11 @@ for (const width of [390, 1440]) {
       await product.scrollIntoViewIfNeeded();
       await expect(product.getByRole('link', { name: `Visit ${name}` })).toHaveAttribute('href', /^https:/);
       const pictures = product.locator('img').filter({ visible: true });
-      await expect(pictures).toHaveCount(width < 700 ? 1 : 2);
+      await expect(pictures).toHaveCount(1);
       for (const picture of await pictures.all()) await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     }
+    // All of them together fit in about one screen
+    expect((await page.locator('.playground').boundingBox())!.height).toBeLessThan(width < 700 ? 950 : 850);
     await expect(products.nth(3).getByText('Not live')).toBeVisible();
     await expect(products.nth(3).locator('img, a')).toHaveCount(0);
   });

@@ -1,5 +1,5 @@
 ---
-/** Side projects, each shown as the product it is: real screenshots of the live site, on a computer and on a phone. */
+/** Side projects, each shown as the product it is: real screenshots of the live site, all in about one screen, because Prem found large ones too big. Wide screens show the computer view, phones the phone view. */
 import type { ImageMetadata } from 'astro';
 import Copy from '../components/Copy.astro';
 import Photo from '../components/Photo.astro';
@@ -35,11 +35,8 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
         </div>
         {file && (
           <div class="screens">
-            <div class="wide">
-              <p aria-hidden="true">{link.replace('https://', '')}</p>
-              <Photo src={picture(file)} alt={wide} widths={[720, 1080, 1620, 2160]} sizes="(min-width: 1920px) 1300px, 70vw" quality={60} loading="lazy" />
-            </div>
-            <Photo class="phone" src={picture(`${file}-phone`)} alt={phone} widths={[360, 560, 780]} sizes="(max-width: 699px) 70vw, 18vw" quality={60} loading="lazy" />
+            <Photo class="wide" src={picture(file)} alt={wide} widths={[480, 720, 1080]} sizes="(min-width: 1920px) 560px, 30vw" quality={60} loading="lazy" />
+            <Photo class="phone" src={picture(`${file}-phone`)} alt={phone} widths={[240, 360, 480]} sizes="140px" quality={60} loading="lazy" />
           </div>
         )}
       </article>
@@ -50,22 +47,24 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
 <style is:global>
   .playground {
     display: grid;
-    gap: clamp(16px, 2vw, 28px);
-    padding: var(--space) var(--side);
+    gap: 12px;
+    padding: clamp(56px, 6vw, 88px) var(--side);
   }
   .playground .intro {
     display: grid;
-    gap: 28px;
-    padding-bottom: clamp(24px, 3vw, 44px);
+    gap: 16px;
+    padding-bottom: 20px;
   }
-  .playground .intro p {
-    font-size: var(--lead);
+  .playground h2 {
+    font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.75rem);
   }
   .playground article {
     display: grid;
-    gap: 36px;
-    padding: 32px 24px 0;
+    grid-template-columns: 1fr 104px;
+    gap: 12px;
+    align-items: center;
     overflow: clip;
+    padding-inline: 20px;
     background: var(--lavender);
   }
   .playground .tee {
@@ -76,23 +75,31 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
   }
   .playground .words {
     display: grid;
-    gap: 4px 32px;
     justify-items: start;
+    padding-block: 14px 4px;
   }
   .playground h3 {
-    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
+    font-size: 1.375rem;
     font-weight: 600;
+  }
+  .playground .words p {
+    margin-top: 4px;
+    font-size: 1rem;
+    line-height: 1.4;
   }
   .playground .quiet-link:hover {
     color: inherit;
     text-decoration-thickness: 2px;
   }
   .playground .plain {
-    padding-block: 32px;
+    grid-template-columns: 1fr;
     border: 1px solid rgb(23 23 23 / 0.2);
     background: none;
   }
-  .playground .off {
+  .playground .plain .words {
+    padding-block: 16px;
+  }
+  .playground .words .off {
     color: var(--grey);
   }
   .playground .screens img {
@@ -100,72 +107,66 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
     width: 100%;
     height: auto;
   }
-  /* On a phone the product's own phone view is large, and runs off the panel. */
-  .playground .wide {
-    display: none;
-  }
+  /* The screen runs off the lower edge of its panel. */
   .playground .screens {
-    height: 116vw;
-    max-height: 520px;
+    align-self: end;
+    height: 144px;
   }
   .playground .screens .phone {
-    max-width: 300px;
-    margin-inline: auto;
-    border: 5px solid var(--ink);
-    border-bottom: 0;
-    border-radius: 32px 32px 0 0;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+  }
+  .playground .screens .wide {
+    display: none;
   }
   @media (min-width: 700px) {
+    .playground {
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(12px, 1.4vw, 24px);
+    }
+    .playground article:not(.plain) {
+      grid-template-rows: 1fr auto;
+    }
+    .playground :is(.intro, .plain) {
+      grid-column: 1 / -1;
+    }
     .playground article {
-      gap: clamp(32px, 3.5vw, 56px);
-      padding: clamp(32px, 3.5vw, 56px) clamp(32px, 4vw, 64px) 0;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+      padding-inline: clamp(16px, 1.7vw, 32px);
     }
     .playground .words {
       grid-template-columns: 1fr auto;
+      column-gap: 12px;
+      align-items: center;
+      width: 100%;
+      padding-block: 12px 8px;
     }
     .playground .words p {
       grid-row: 2;
-    }
-    .playground .words :is(.quiet-link, .off) {
-      grid-row: 1 / 3;
-      grid-column: 2;
-      align-self: center;
-    }
-    .playground .plain {
-      padding-block: clamp(32px, 3.5vw, 56px);
+      grid-column: 1 / -1;
+      margin: 0;
     }
     .playground .screens {
-      position: relative;
       height: auto;
-      max-height: none;
-      padding-right: 11%;
-    }
-    .playground .wide {
-      display: block;
-      overflow: hidden;
-      border-radius: 12px 12px 0 0;
-      box-shadow: 0 24px 60px -20px rgb(23 23 23 / 0.4);
-    }
-    .playground .wide p {
-      max-width: none;
-      padding: 9px;
-      background: var(--white);
-      color: var(--grey);
-      font-size: 0.8125rem;
-      line-height: 1.4;
-      text-align: center;
     }
     .playground .screens .phone {
-      position: absolute;
-      right: 0;
-      bottom: -6%;
-      width: 21%;
-      max-width: none;
-      border: clamp(4px, 0.5vw, 8px) solid var(--ink);
-      border-radius: clamp(18px, 2.4vw, 40px);
-      box-shadow:
-        0 0 0 1px rgb(255 255 255 / 0.3),
-        0 24px 50px -16px rgb(23 23 23 / 0.5);
+      display: none;
+    }
+    .playground .screens .wide {
+      display: block;
+      border-radius: 8px 8px 0 0;
+      box-shadow: 0 12px 32px -12px rgb(23 23 23 / 0.4);
+    }
+    .playground .plain .words {
+      grid-template-columns: auto 1fr auto;
+      column-gap: 24px;
+      padding-block: 20px;
+    }
+    .playground .plain :is(h3, .words p) {
+      grid-row: 1;
+      grid-column: auto;
     }
   }
   @media (min-width: 900px) {
