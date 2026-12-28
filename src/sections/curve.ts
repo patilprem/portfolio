@@ -1,13 +1,19 @@
-/** The curve behind Prem on the opening screen: a smooth line through five points, drawn 1000 by 1000. */
+/** The curve behind Prem on the opening screen: a smooth line that rises from the table, drawn 1000 by 1000. */
 export type Point = readonly [x: number, y: number];
 
 export const points: Point[] = [
-  [-80, 640],
-  [205, 350],
+  [30, 1100],
+  [70, 640],
+  [235, 350],
   [500, 480],
   [800, 235],
-  [1100, 420],
+  [1120, 420],
+  [1500, 260],
+  [1900, 480],
 ];
+
+/** The points that can be pulled, one on each side of Prem. */
+export const loose = [2, 4];
 
 const lean = (all: Point[], i: number): Point => {
   const [before, after] = [all[Math.max(0, i - 1)]!, all[Math.min(all.length - 1, i + 1)]!];

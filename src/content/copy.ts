@@ -28,7 +28,7 @@ export const copy = {
     ),
     story: confirmed('Explore my story'),
     work: confirmed('View selected work'),
-    picture: check('Prem Patil at a table with folded hands, smiling, in a striped shirt.'),
+    picture: check('Prem Patil at a wooden table with folded hands, smiling, in a striped shirt.'),
   },
   started: {
     headline: confirmed('Before interfaces,\nthere were *visuals.*'),

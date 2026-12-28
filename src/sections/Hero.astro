@@ -1,15 +1,16 @@
 ---
 /**
- * The opening screen: Prem's portrait and headline, and a lot of space. Two details give it character:
- * a frame around "how they work.", as if the words were selected in a design tool, and one curve
- * behind Prem whose points can be pulled. It springs back.
- * The portrait is made by art/portrait.py.
+ * The opening screen, as one scene: Prem sits at a wooden table that runs across the page, beside the
+ * headline. Two details give it character: a frame around "how they work.", as if the words were selected
+ * in a design tool, and one curve that rises from behind the table, whose points can be pulled.
+ * The two pictures are made by art/portrait.py.
  */
 import { Image } from 'astro:assets';
 import Copy from '../components/Copy.astro';
 import { copy } from '../content/copy';
 import portrait from './portrait.webp';
-import { ends, path, points } from './curve';
+import table from './table.webp';
+import { ends, loose, path, points } from './curve';
 
 const { hero } = copy;
 ---
@@ -17,10 +18,10 @@ const { hero } = copy;
 <section class="hero" aria-labelledby="hero-title">
   <h1 id="hero-title"><Copy item={hero.headline} /></h1>
   <div class="person">
-    <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" fill="none">
+    <svg viewBox="0 0 1000 1000" fill="none">
       <path class="curve" d={path(points)}></path>
       {
-        [1, 3].map((i) => (
+        loose.map((i) => (
           <g class="point" data-point={i} role="button" tabindex="0" aria-label="Pull the curve">
             <path class="arm" d={ends(points, i)} />
             <circle class="reach" r="60" cx={points[i]![0]} cy={points[i]![1]} />
@@ -29,7 +30,8 @@ const { hero } = copy;
         ))
       }
     </svg>
-    <Image src={portrait} alt={hero.picture.text} widths={[500, 750, 1000]} sizes="(max-width: 899px) 90vw, 44vw" quality={84} loading="eager" fetchpriority="high" />
+    <div class="table" style={`background-image: url(${table.src})`}></div>
+    <Image src={portrait} alt={hero.picture.text} widths={[540, 800, 1086]} sizes="(max-width: 899px) 76vw, 44vw" quality={84} loading="eager" fetchpriority="high" />
   </div>
   <div class="words">
     <p><Copy item={hero.lead} /></p>
@@ -42,7 +44,7 @@ const { hero } = copy;
 
 <script>
   import gsap from 'gsap';
-  import { ends, path, points, type Point } from './curve';
+  import { ends, loose, path, points, type Point } from './curve';
 
   const person = document.querySelector<HTMLElement>('.person')!;
   const svg = person.querySelector('svg')!;
@@ -88,7 +90,7 @@ const { hero } = copy;
     /** A press without a pull plucks the curve. */
     const pluck = () => {
       if (calm.matches) return;
-      gsap.to(spot, { y: i === 1 ? -90 : 110, duration: 0.16, ease: 'power2.out', overwrite: true, onUpdate: draw, onComplete: () => void release(i) });
+      gsap.to(spot, { y: i === loose[0] ? -90 : 110, duration: 0.16, ease: 'power2.out', overwrite: true, onUpdate: draw, onComplete: () => void release(i) });
     };
     const drop = () => {
       if (!from) return;
@@ -105,22 +107,15 @@ const { hero } = copy;
     });
   }
 
-  // The curve and Prem drift apart a little as the cursor moves, which gives depth.
+  // The curve drifts a little as the cursor moves, which gives depth.
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 900px)', () => {
-    const image = person.querySelector('img')!;
     const settings = { duration: 1, ease: 'power3' };
-    const drift = [
-      { target: svg, by: -34 },
-      { target: image, by: 12 },
-    ].map(({ target, by }) => ({ by, x: gsap.quickTo(target, 'x', settings), y: gsap.quickTo(target, 'y', settings) }));
-    const follow = (event: PointerEvent) => {
-      const [x, y] = [event.clientX / innerWidth - 0.5, event.clientY / innerHeight - 0.5];
-      for (const mover of drift) {
-        mover.x(x * mover.by);
-        mover.y(Math.max(0, y * mover.by * 0.6));
-      }
-    };
+    const [x, y] = [gsap.quickTo(svg, 'x', settings), gsap.quickTo(svg, 'y', settings)];
     const hero = document.querySelector<HTMLElement>('.hero')!;
+    const follow = (event: PointerEvent) => {
+      x((event.clientX / innerWidth - 0.5) * -36);
+      y((event.clientY / innerHeight - 0.5) * -20);
+    };
     hero.addEventListener('pointermove', follow);
     return () => hero.removeEventListener('pointermove', follow);
   });
@@ -129,9 +124,9 @@ const { hero } = copy;
 <style is:global>
   .hero {
     display: grid;
-    gap: 28px;
-    padding: 20px var(--side) 56px;
+    padding: 20px var(--side) 0;
     overflow: clip;
+    background: var(--powder);
   }
   .hero h1 {
     font-size: clamp(2.375rem, 11.2vw, 5rem);
@@ -139,6 +134,7 @@ const { hero } = copy;
     line-height: 1.04;
     letter-spacing: -0.05em;
     white-space: nowrap;
+    margin-bottom: 10px;
   }
   .hero h1 em {
     position: relative;
@@ -161,6 +157,11 @@ const { hero } = copy;
     content: '';
     pointer-events: none;
   }
+  .hero .words {
+    margin-inline: calc(-1 * var(--side));
+    padding: 32px var(--side) 56px;
+    background: var(--ivory);
+  }
   .hero .words p {
     max-width: 32ch;
     font-size: var(--lead);
@@ -173,21 +174,38 @@ const { hero } = copy;
     align-items: center;
     margin-top: clamp(24px, 4svh, 44px);
   }
-  /* The photo ends at the folded hands, so they rest on the edge of the panel. */
+  /* --wide is the width of the photo, and everything in the scene is measured by it. */
   .hero .person {
-    display: grid;
+    --high: clamp(290px, calc(100svh - var(--bar) - 47vw - 32px), 120vw);
+    --wide: calc(var(--high) / 1.142);
     position: relative;
-    height: clamp(300px, calc(100svh - var(--bar) - 54vw - 24px), 110vw);
+    height: var(--high);
     margin-inline: calc(-1 * var(--side));
-    overflow: hidden;
-    background: var(--powder);
   }
-  /* Larger than the panel, so that drifting never shows its end */
-  .hero .person svg {
+  .hero .person > * {
     position: absolute;
-    inset: 0 -5%;
-    width: 110%;
-    height: 100%;
+    bottom: 0;
+  }
+  .hero .person svg {
+    bottom: calc(var(--wide) * 0.138);
+    left: calc(50% - var(--wide) * 0.6);
+    width: calc(var(--wide) * 1.2);
+    aspect-ratio: 1;
+    overflow: visible;
+  }
+  .hero .table {
+    right: -100vw;
+    left: -100vw;
+    height: calc(var(--wide) * 0.2311);
+    background-position: center;
+    background-size: calc(var(--wide) * 2) 100%;
+  }
+  .hero .person img {
+    left: calc(50% - var(--wide) / 2);
+    width: var(--wide);
+    max-width: none;
+    height: auto;
+    pointer-events: none;
   }
   .hero .curve {
     stroke: var(--cobalt);
@@ -218,48 +236,31 @@ const { hero } = copy;
     stroke: var(--ink);
     stroke-width: 2.5;
   }
-  .hero .person img {
-    position: relative;
-    pointer-events: none;
-    align-self: end;
-    justify-self: center;
-    width: auto;
-    height: min(calc(clamp(300px, calc(100svh - var(--bar) - 54vw - 24px), 110vw) * 0.98), 102vw);
-    margin-bottom: -5%;
-  }
   @media (min-width: 900px) {
     .hero {
-      grid-template-rows: 1fr auto auto 1fr;
+      --wide: min(47vw, calc((100svh - var(--bar)) * 0.78), 800px);
+      grid-template-rows: 1fr auto auto 1fr calc(var(--wide) * 0.2311);
       grid-template-columns: 1fr 41vw;
-      gap: clamp(28px, 5svh, 52px) 0;
       min-height: min(calc(100svh - var(--bar)), 1000px);
       padding-block: 0;
     }
     .hero h1 {
       grid-row: 2;
-      font-size: min(5.9vw, 12.4svh, 7.5rem);
+      font-size: min(5.7vw, 9.7svh, 7.5rem);
+      margin: 0;
     }
     .hero .words {
       grid-row: 3;
+      margin: clamp(24px, 4.4svh, 48px) 0 0;
+      padding: 0;
+      background: none;
     }
     .hero .person {
+      --wide: inherit;
       grid-row: 1 / -1;
       grid-column: 2;
       height: auto;
       margin-inline: 0 calc(-1 * var(--side));
-    }
-    .hero .person svg {
-      inset: auto -5% 0;
-      height: auto;
-      aspect-ratio: 1;
-    }
-    .hero .person img {
-      position: absolute;
-      --wide: min(37vw, 76svh, 760px);
-      inset: auto 0 calc(var(--wide) * -0.058);
-      width: var(--wide);
-      height: auto;
-      margin: 0 auto;
     }
   }
 
@@ -281,7 +282,7 @@ const { hero } = copy;
       animation-delay: 210ms;
     }
     .hero .person img {
-      animation: rise 900ms 100ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      animation: appear 500ms backwards;
     }
     .hero .curve {
       animation: sweep 1100ms 300ms cubic-bezier(0.6, 0, 0.2, 1) backwards;
@@ -299,18 +300,12 @@ const { hero } = copy;
       transform: translateY(0.6em) rotate(1.5deg);
     }
   }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(4%);
-    }
-  }
   @keyframes sweep {
     from {
-      clip-path: inset(-10% 100% -10% 0);
+      clip-path: inset(-10% 100% -10% -10%);
     }
     to {
-      clip-path: inset(-10% 0);
+      clip-path: inset(-10%);
     }
   }
   @keyframes appear {
