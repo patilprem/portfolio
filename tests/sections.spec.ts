@@ -138,38 +138,20 @@ test('the envelope opens and the email can be copied', async ({ page, context })
 });
 
 for (const width of [390, 1440]) {
-  test(`the playground can be played with at ${width}px`, async ({ page }) => {
+  test(`each live side project shows its real screens and a link at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
-    const playground = page.locator('.playground.live');
-    await playground.scrollIntoViewIfNeeded();
-
-    await playground.getByRole('button', { name: 'Grey T-shirt' }).click();
-    await expect(playground.getByRole('img', { name: /Take a hike/ })).toHaveCSS('opacity', '1');
-
-    await playground.getByRole('button', { name: 'Slack' }).click();
-    await expect(playground.getByRole('img', { name: /style of Slack/ })).toHaveAttribute('data-at', '0');
-
-    const card = playground.getByRole('button', { name: /(Open|Close) the invitation/ });
-    await card.scrollIntoViewIfNeeded();
-    await expect(card).toHaveAttribute('aria-expanded', 'true'); // It opens by itself once
-    await card.click();
-    await expect(card).toHaveAttribute('aria-expanded', 'false');
-
-    await playground.getByRole('button', { name: 'தமிழ்' }).click();
-    await expect(card).toHaveAttribute('aria-expanded', 'true');
-    await expect(playground.getByRole('img', { name: /in Tamil/ })).toHaveCSS('opacity', '1');
-
-    // A spread bought at 95 and sold at 110 for 6: at 120 it makes 9, at 80 it loses 6
-    const price = playground.getByRole('slider');
-    await price.fill('120');
-    await expect(playground.locator('output')).toHaveText('Profit of 9');
-    await price.fill('80');
-    await expect(playground.locator('output')).toHaveText('Loss of 6');
-    await playground.getByRole('button', { name: 'Straddle' }).click();
-    await expect(playground.locator('output')).toHaveText('Profit of 11');
-
-    await page.waitForTimeout(700); // Let the pictures settle
-    expect((await new AxeBuilder({ page }).include('.playground').analyze()).violations).toEqual([]);
+    const products = page.locator('.playground article');
+    await expect(products).toHaveCount(4);
+    for (const [i, name] of ['Inviyo', 'Free Tee Mockup', 'Easy Chat Maker'].entries()) {
+      const product = products.nth(i);
+      await product.scrollIntoViewIfNeeded();
+      await expect(product.getByRole('link', { name: `Visit ${name}` })).toHaveAttribute('href', /^https:/);
+      const pictures = product.locator('img').filter({ visible: true });
+      await expect(pictures).toHaveCount(width < 700 ? 1 : 2);
+      for (const picture of await pictures.all()) await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    }
+    await expect(products.nth(3).getByText('Not live')).toBeVisible();
+    await expect(products.nth(3).locator('img, a')).toHaveCount(0);
   });
 }
