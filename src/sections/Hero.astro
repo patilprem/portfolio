@@ -5,14 +5,16 @@
  * in a design tool, and one curve that rises from behind the table, whose points can be pulled.
  * The two pictures are made by art/portrait.py.
  */
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import Copy from '../components/Copy.astro';
+import Photo from '../components/Photo.astro';
 import { copy } from '../content/copy';
 import portrait from './portrait.webp';
 import table from './table.webp';
 import { ends, loose, path, points } from './curve';
 
 const { hero } = copy;
+const wood = await getImage({ src: table, format: 'avif', width: 1448, quality: 50 });
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -30,8 +32,8 @@ const { hero } = copy;
         ))
       }
     </svg>
-    <div class="table" style={`background-image: url(${table.src})`}></div>
-    <Image src={portrait} alt={hero.picture.text} widths={[540, 800, 1086]} sizes="(max-width: 899px) 76vw, 44vw" quality={84} loading="eager" fetchpriority="high" />
+    <div class="table" style={`background-image: url(${wood.src})`}></div>
+    <Photo blurred={false} src={portrait} alt={hero.picture.text} widths={[540, 760, 1086]} sizes="(max-width: 899px) 76vw, 44vw" quality={60} loading="eager" fetchpriority="high" />
   </div>
   <div class="words">
     <p><Copy item={hero.lead} /></p>
@@ -182,7 +184,7 @@ const { hero } = copy;
     height: var(--high);
     margin-inline: calc(-1 * var(--side));
   }
-  .hero .person > * {
+  .hero .person :is(svg, .table, img) {
     position: absolute;
     bottom: 0;
   }

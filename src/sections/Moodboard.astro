@@ -88,8 +88,9 @@ const prints = started.prints.map((print) => ({ ...print, image: image(print.fil
     const item = items[open]!;
     const print = item.querySelector('.print')!.cloneNode(true) as HTMLElement;
     const image = print.querySelector('img')!;
-    image.sizes = '90vw';
+    for (const one of print.querySelectorAll<HTMLImageElement | HTMLSourceElement>('source, img')) one.sizes = '90vw';
     if (item.dataset.moving && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      print.querySelectorAll('source').forEach((source) => source.remove());
       image.removeAttribute('srcset');
       image.src = item.dataset.moving;
     }
@@ -131,6 +132,8 @@ const prints = started.prints.map((print) => ({ ...print, image: image(print.fil
     const paint = () => {
       for (const tile of [item, tiles[i + count]!]) tile.style.setProperty('--picture', `url("${image.currentSrc}")`);
     };
+    // Until the picture arrives, its small blurred copy stands in
+    for (const tile of [item, tiles[i + count]!]) tile.style.setProperty('--picture', image.style.backgroundImage);
     if (image.complete && image.currentSrc) paint();
     image.addEventListener('load', paint);
   });

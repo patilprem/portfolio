@@ -127,3 +127,8 @@ a {
 .copy-missing {
   outline: 2px dashed #e5177b;
 }
+
+/* Only a wrapper that offers two file types */
+picture {
+  display: contents;
+}

@@ -1,7 +1,7 @@
 ---
 /** Side projects, shown with the products' own pictures. The words under each one say what it is. */
 import type { ImageMetadata } from 'astro';
-import { Image } from 'astro:assets';
+import Photo from '../components/Photo.astro';
 import Copy from '../components/Copy.astro';
 import { copy } from '../content/copy';
 import doorLeft from './playground/door-l.webp';
@@ -30,11 +30,11 @@ const spread = payoffs.Spread!;
         <div class="invite">
           {
             playground.invitations.map(({ file, alt }, i) => (
-              <Image class:list={['page', { shown: !i }]} src={picture(file)} alt={alt} loading="lazy" aria-hidden={i ? 'true' : undefined} />
+              <Photo class:list={['page', { shown: !i }]} src={picture(file)} alt={alt} loading="lazy" aria-hidden={i ? 'true' : undefined} />
             ))
           }
-          <Image class="door left" src={doorLeft} alt="" loading="lazy" />
-          <Image class="door right" src={doorRight} alt="" loading="lazy" />
+          <Photo blurred={false} class="door left" src={doorLeft} alt="" loading="lazy" />
+          <Photo blurred={false} class="door right" src={doorRight} alt="" loading="lazy" />
         </div>
         <button class="flip" type="button" aria-expanded="false" aria-label="Open the invitation"></button>
         <div class="controls">
@@ -57,7 +57,7 @@ const spread = payoffs.Spread!;
         <div class="photos">
           {
             playground.mockups.map(({ file, alt }, i) => (
-              <Image class:list={['page', { shown: !i }]} src={picture(file)} alt={alt} loading="lazy" aria-hidden={i ? 'true' : undefined} />
+              <Photo class:list={['page', { shown: !i }]} src={picture(file)} alt={alt} loading="lazy" aria-hidden={i ? 'true' : undefined} />
             ))
           }
         </div>
@@ -65,7 +65,7 @@ const spread = payoffs.Spread!;
           {
             playground.mockups.map(({ file, label }, i) => (
               <button type="button" class="thumb" aria-label={label} aria-pressed={i ? 'false' : 'true'}>
-                <Image src={picture(file)} width={128} height={128} alt="" loading="lazy" />
+                <Photo src={picture(file)} width={128} height={128} alt="" loading="lazy" />
               </button>
             ))
           }
@@ -81,7 +81,7 @@ const spread = payoffs.Spread!;
         <div class="phones">
           {
             playground.chats.map(({ file, alt }, i) => (
-              <Image data-at={i} src={picture(file)} alt={alt} loading="lazy" aria-hidden={i ? 'true' : undefined} />
+              <Photo data-at={i} src={picture(file)} alt={alt} loading="lazy" aria-hidden={i ? 'true' : undefined} />
             ))
           }
         </div>
