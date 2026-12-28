@@ -80,7 +80,7 @@ test('the curve behind the portrait can be pulled, and springs back', async ({ p
 
 test('the graphic design work leads straight to the product work', async ({ page }) => {
   await page.goto('/');
-  expect(await page.$$eval('main > section', (all) => all.map(({ id }) => id))).toEqual(['', 'journey', 'work', 'playground', 'about', 'contact']);
+  expect(await page.$$eval('main > section', (all) => all.map(({ id }) => id))).toEqual(['', 'journey', 'work', 'playground', 'about', 'experience', 'tools', 'contact']);
 });
 
 test('projects without a case study say so, and link nowhere', async ({ page }) => {
@@ -166,3 +166,19 @@ test('a link and its arrow share one unbroken underline', async ({ page }) => {
   expect(displays.length).toBeGreaterThan(0);
   for (const display of displays) expect(display).not.toContain('flex');
 });
+
+for (const width of [390, 1440]) {
+  test(`work experience runs along one line, oldest first, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const jobs = page.locator('.experience li');
+    await expect(jobs).toHaveCount(4);
+    await expect(jobs.first()).toContainText('Oct 2018');
+    await expect(jobs.last()).toContainText('to now');
+    const places = await jobs.evaluateAll((all) => all.map((job) => job.getBoundingClientRect()).map(({ top, left }) => [Math.round(top), Math.round(left)]));
+    // Across on a wide screen, down on a phone
+    const same = width < 900 ? 1 : 0;
+    expect(new Set(places.map((place) => place[same])).size).toBe(1);
+    expect(new Set(places.map((place) => place[1 - same])).size).toBe(4);
+  });
+}

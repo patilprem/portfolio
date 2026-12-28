@@ -1,0 +1,172 @@
+---
+/** Work experience as a timeline, as Prem asked. It runs across on wide screens and down on phones, and turns blue where graphic design becomes product design. */
+import Copy from '../components/Copy.astro';
+import { copy, links } from '../content/copy';
+
+const { experience } = copy;
+---
+
+<section class="experience" id="experience" aria-labelledby="experience-title">
+  <div class="intro">
+    <h2 id="experience-title"><Copy item={experience.headline} /></h2>
+    <a class="quiet-link" href={links.resume}>Download résumé <span aria-hidden="true">↓</span></a>
+  </div>
+  <ol>
+    {
+      experience.jobs.map(({ craft, when, role, where, did }) => (
+        <li class={craft}>
+          <p class="when">{when}</p>
+          <div>
+            <h3>
+              <Copy item={role} />
+            </h3>
+            <p class="where">
+              <Copy item={where} />
+            </p>
+            <p>
+              <Copy item={did} />
+            </p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style is:global>
+  .experience {
+    padding: clamp(72px, 8vw, 120px) var(--side);
+    background: var(--powder);
+  }
+  .experience .intro {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: clamp(40px, 5vw, 72px);
+  }
+  .experience ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .experience li {
+    --line: var(--ink);
+    position: relative;
+    padding: 0 0 40px 36px;
+  }
+  .experience .product {
+    --line: var(--cobalt);
+  }
+  .experience li:last-child {
+    padding-bottom: 0;
+  }
+  /* The line, then the point on it */
+  .experience li::before {
+    position: absolute;
+    top: 14px;
+    bottom: -14px;
+    left: 7px;
+    width: 2px;
+    background: var(--line);
+    content: '';
+    transform-origin: 0 0;
+  }
+  .experience li:last-child::before {
+    bottom: 0;
+  }
+  .experience li::after {
+    position: absolute;
+    top: 5px;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: var(--powder);
+    content: '';
+  }
+  /* The job Prem has now is a filled point */
+  .experience li:last-child::after {
+    background: var(--line);
+    box-shadow: 0 0 0 5px rgb(48 79 254 / 0.2);
+  }
+  .experience h3 {
+    margin-block: 4px;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .experience .where {
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  @media (min-width: 900px) {
+    .experience ol {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.25fr;
+    }
+    .experience li {
+      padding: 0 28px 0 0;
+    }
+    .experience li:last-child {
+      padding-right: 0;
+    }
+    .experience .when {
+      margin-bottom: 52px;
+    }
+    .experience li::before {
+      top: 52px;
+      right: 0;
+      bottom: auto;
+      left: 0;
+      width: auto;
+      height: 2px;
+    }
+    .experience li:last-child::before {
+      right: calc(-1 * var(--side));
+    }
+    .experience li::after {
+      top: 45px;
+    }
+  }
+  /* The line draws itself while the section scrolls into view, one job after the other */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .experience li::before {
+        animation: draw-down linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+      @media (min-width: 900px) {
+        .experience li::before {
+          animation-name: draw-across;
+          animation-range: cover calc(var(--at) * 9%) cover calc(var(--at) * 9% + 9%);
+        }
+      }
+    }
+  }
+  .experience li:nth-child(1) {
+    --at: 1;
+  }
+  .experience li:nth-child(2) {
+    --at: 2;
+  }
+  .experience li:nth-child(3) {
+    --at: 3;
+  }
+  .experience li:nth-child(4) {
+    --at: 4;
+  }
+  @keyframes draw-down {
+    from {
+      transform: scaleY(0);
+    }
+  }
+  @keyframes draw-across {
+    from {
+      transform: scaleX(0);
+    }
+  }
+</style>

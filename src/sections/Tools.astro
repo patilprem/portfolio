@@ -1,0 +1,88 @@
+---
+/** The software Prem knows, as Prem asked. The icons are from Simple Icons (CC0), except the cube. */
+import Copy from '../components/Copy.astro';
+import { copy } from '../content/copy';
+
+const { tools } = copy;
+const icons = import.meta.glob<string>('./tools/*.svg', { eager: true, query: '?raw', import: 'default' });
+---
+
+<section class="software" id="tools" aria-labelledby="tools-title">
+  <h2 id="tools-title"><Copy item={tools.headline} /></h2>
+  <div class="groups">
+    {
+      tools.groups.map(({ name, items }) => (
+        <div>
+          <h3>{name}</h3>
+          <ul>
+            {items.map((item) => (
+              <li>
+                <Fragment set:html={icons[`./tools/${item.icon}.svg`]} />
+                <Copy item={item.name} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style is:global>
+  .software {
+    --item: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+    display: grid;
+    gap: 40px 7%;
+    padding: clamp(72px, 8vw, 120px) var(--side);
+  }
+  .software .groups > div {
+    display: grid;
+    gap: 16px 24px;
+    padding-block: 28px;
+    border-top: 1px solid rgb(23 23 23 / 0.2);
+  }
+  .software h3 {
+    color: var(--grey);
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.5;
+  }
+  .software ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .software li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: var(--item);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .software svg {
+    flex: none;
+    width: 1.1em;
+    fill: currentColor;
+  }
+  @media (min-width: 900px) {
+    .software {
+      grid-template-columns: 5fr 7fr;
+    }
+    .software .groups > div {
+      grid-template-columns: 9rem 1fr;
+    }
+    .software h3 {
+      line-height: calc(1.3 * var(--item));
+    }
+    .software .groups > div:first-child {
+      padding-top: 16px;
+      border-top: 0;
+    }
+  }
+</style>

@@ -153,21 +153,40 @@ export const copy = {
       ),
       check('At the end of the day, I’m here to solve problems. I believe digital experiences should feel intuitive.'),
     ],
-    life: check(
-      'When I’m not obsessing over pixels, I cook (known for my biryani and pasta), play outdoor games, travel, and love a good trek.',
-    ),
-    learning: check('Currently learning 3D design and Rive motion design.'),
-    portrait: check('Prem Patil in a striped shirt, smiling, with folded hands.'),
+    away: check('When I’m not obsessing over pixels'),
+    likes: [check('Cooking (biryani and pasta)'), check('Outdoor games'), check('Travel'), check('A good trek')],
+    portrait: check('Prem Patil at a wooden table in a garden, in a striped shirt, smiling.'),
     photos: [
       { file: 'scooter', alt: check('Prem in a patterned shirt, sitting on a yellow scooter at night.') },
       { file: 'fort-door', alt: check('Prem standing between two tall, carved wooden doors.') },
     ],
-    // From the résumé.
-    timeline: [
-      { when: 'Jul 2021 to now', what: check('Raise Financial Services (Dhan)'), role: check(role) },
-      { when: 'May to Jul 2021', what: check('Recreate AI, Bangalore'), role: check('UI/UX Design Intern') },
-      { when: 'Dec 2019 to May 2021', what: check('Wizspk Communication & PR, Mumbai'), role: check('Graphic Designer') },
-      { when: 'Oct 2018 to Nov 2019', what: check('Sperto Travel Experiences, Mumbai'), role: check('Graphic Designer') },
+  },
+  // Everything here is from the résumé, oldest first. `craft` colours the line: it turns blue where graphic design becomes product design.
+  experience: {
+    headline: check('From visuals\nto *experiences.*'),
+    jobs: [
+      { craft: 'graphic', when: 'Oct 2018 to Nov 2019', role: check('Graphic Designer'), where: check('Sperto Travel Experiences, Mumbai'), did: check('Made social media posts, emailers and newsletters.') },
+      { craft: 'graphic', when: 'Dec 2019 to May 2021', role: check('Graphic Designer'), where: check('Wizspk Communication & PR, Mumbai'), did: check('Made social media posts and motion graphics for clients.') },
+      { craft: 'product', when: 'May to Jul 2021', role: check('UI/UX Design Intern'), where: check('Recreate AI, Bangalore'), did: check('Planned the website structure, made the style guide and designed the site.') },
+      { craft: 'product', when: 'Jul 2021 to now', role: check(role), where: check('Raise Financial Services (Dhan), Mumbai'), did: check('Designed the Millions app from idea to launch, and managed a team of 6 product designers.') },
+    ],
+  },
+  // From the résumé, except the last group, which is from Prem's earlier portfolio. Icons are in src/sections/tools.
+  tools: {
+    headline: check('Tools I\n*work with.*'),
+    groups: [
+      { name: 'Design', items: [{ icon: 'figma', name: check('Figma') }, { icon: 'adobe', name: check('Adobe Creative Suite') }] },
+      {
+        name: 'AI and building',
+        items: [
+          { icon: 'claudecode', name: check('Claude Code') },
+          { icon: 'elevenlabs', name: check('ElevenLabs') },
+          { icon: 'react', name: check('React') },
+          { icon: 'fastapi', name: check('FastAPI') },
+          { icon: 'html5', name: check('HTML and CSS') },
+        ],
+      },
+      { name: 'Learning now', items: [{ icon: 'cube', name: check('3D design') }, { icon: 'rive', name: check('Rive') }] },
     ],
   },
   contact: {
