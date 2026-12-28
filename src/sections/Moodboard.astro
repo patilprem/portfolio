@@ -14,7 +14,7 @@ const image = (file: string) => files[`./moodboard/${file}.webp`]!.default;
 const prints = started.prints.map((print) => ({ ...print, image: image(print.file) }));
 ---
 
-<section class="started" id="started" aria-labelledby="started-title">
+<section class="started" id="journey" aria-labelledby="started-title">
   <div class="intro">
     <h2 id="started-title"><Copy item={started.headline} /></h2>
     <div>
@@ -233,7 +233,7 @@ const prints = started.prints.map((print) => ({ ...print, image: image(print.fil
   .started {
     display: grid;
     gap: clamp(32px, 4vw, 64px);
-    padding: var(--space) var(--side);
+    padding: var(--space) var(--side) clamp(48px, 7vw, 112px);
     overflow: clip;
   }
   .started .intro {

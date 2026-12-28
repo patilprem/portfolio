@@ -56,22 +56,9 @@ export const copy = {
       { file: 'consulting', title: check('Logo for C3 Consulting Group'), alt: check('C3 Consulting Group: a blue C and 3 joined by four leaves and a square.') },
     ],
   },
-  change: {
-    headline: confirmed('Looking good was\nonly the beginning.'),
-    lead: confirmed('I became curious about what happens next.'),
-    questions: [
-      confirmed('Where do people click?'),
-      confirmed('What makes them hesitate?'),
-      confirmed('How can design make their decisions easier?'),
-    ],
-    closing: confirmed("That's how I went from designing visuals to *designing experiences.*"),
-    picture: check(
-      'A printed poster comes apart, and its circle, curve, block and lettering become the chart, graph, button and balance of a finance app.',
-    ),
-    note: check('An invented app with sample figures'),
-  },
   work: {
     headline: confirmed("Products I've\nhelped build."),
+    lead: confirmed('Looking good was only the beginning.'),
     projects: [
       {
         id: 'millions',
@@ -179,8 +166,8 @@ export const links = {
 };
 
 export const sections = [
-  { id: 'work', name: 'Work' },
   { id: 'journey', name: 'Journey' },
+  { id: 'work', name: 'Work' },
   { id: 'playground', name: 'Playground' },
   { id: 'about', name: 'About' },
 ];

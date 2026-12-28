@@ -9,11 +9,10 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 - Prem cleared the Dhan T-shirts, newspaper ad, bus, app ads, Diwali piece and stickers in `src/sections/dhan/` for the public site. They are cut from an 800px collage, so keep them small until Prem sends larger files. Nothing else from Dhan or Millions is cleared.
 - Inviyo, Free Tee Mockup, Easy Chat Maker and OptionsLab are side projects. OptionsLab is not live.
 - As a graphic designer, Prem mostly designed **social media creatives and a few logos**. Lead the moodboard with those, and do not claim more print, poster or brand work than that. The Dhan pieces above are the exception.
-- The poster that becomes an app is the heart of the site. The app in it is invented, and says so.
+- Selected work comes straight after the graphic design ring. Prem asked for this and took out the scroll scene in between, where a poster became an app. Two versions of that scene are kept on the local branches `option/poster-to-app` and `option/post-becomes-app`.
 
 ## Where things are
 
-- `src/transformation/`: the poster that becomes an app. `letters.ts` is written by `scripts/letter-shapes.py`.
 - `src/sections/`: the other sections. The opening screen is one scene: Prem's colour portrait at the wooden table from the same photo, which runs across the page (Prem asked for the table), a large headline and one blue curve whose points can be pulled (`curve.ts`). Prem asked for their photo and a "designer vibe", then "simple & elegant", then "don't make it too simple". Keep it to that one playful detail. The photo and the table are prepared by `art/portrait.py`; it must not change Prem's face or body.
 - `src/components/Photo.astro`: use it for every picture. It writes AVIF in several sizes and a blurred stand-in, because Prem found photos slow on a phone.
 - `src/sections/playground/`: one playable tile per side project, with the products' own pictures, because Prem asked for the actual products: invitations from inviyo.in, mockups from freeteemockup.com, chats from the easychatmaker.com editor. OptionsLab is still a sketch, until Prem sends a screen.
@@ -25,7 +24,7 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 1. **Never invent facts.** No made-up numbers, quotes, dates, clients or lessons. Use only the copy in `src/content/copy.ts`.
 2. **Respect copy status.** Every string is `confirmed`, `check` or `missing`. Only Prem can change one to `confirmed`.
 3. **Do not imitate Millions or Dhan.** No recreated screens, logos or internal details. Use only images Prem supplies and clears.
-4. **No scroll-jacking.** Native scroll speed always. The only pinned scene is the transformation.
+4. **No scroll-jacking.** Native scroll speed always. The only pinned scene is Selected work, on wide screens.
 5. **Content first.** Every word is in the HTML and readable with JavaScript off.
 6. **Commit at the end of each phase.** Do not push or deploy without asking.
 
@@ -52,4 +51,4 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 | Lighthouse performance, mobile | 90 or more |
 | Touch targets | at least 44 by 44px |
 
-Meet WCAG 2.2 AA. Animate only `transform`, `opacity` and `clip-path`, except the shapes inside the transformation. Test at 360, 390, 430, 768, 1024, 1440 and 1920px wide.
+Meet WCAG 2.2 AA. Animate only `transform`, `opacity` and `clip-path`. Test at 360, 390, 430, 768, 1024, 1440 and 1920px wide.

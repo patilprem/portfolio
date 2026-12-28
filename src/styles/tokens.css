@@ -10,8 +10,6 @@
   --charcoal: #101114;
   --grey: #686868;
   --white: #fff;
-  /* The muted grey is too light for small text on powder blue. */
-  --quiet-on-powder: #55565c;
 
   --headline: clamp(2.625rem, 12.2vw, 4.25rem);
   --section: clamp(2.5rem, 1.6rem + 4.4vw, 6rem);

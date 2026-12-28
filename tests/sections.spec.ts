@@ -78,6 +78,11 @@ test('the curve behind the portrait can be pulled, and springs back', async ({ p
   await expect(curve).toHaveAttribute('d', shape!, { timeout: 4000 });
 });
 
+test('the graphic design work leads straight to the product work', async ({ page }) => {
+  await page.goto('/');
+  expect(await page.$$eval('main > section', (all) => all.map(({ id }) => id))).toEqual(['', 'journey', 'work', 'playground', 'about', 'contact']);
+});
+
 test('the 3D phone loads near the work, and the words stay without it', async ({ page }) => {
   await page.goto('/');
   await page.locator('#dhan').scrollIntoViewIfNeeded();
