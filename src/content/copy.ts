@@ -164,7 +164,6 @@ export const copy = {
     ],
     away: check('When I’m not obsessing over pixels'),
     likes: [check('Cooking (biryani and pasta)'), check('Outdoor games'), check('Travel'), check('A good trek')],
-    portrait: check('Prem Patil at a wooden table in a garden, in a striped shirt, smiling.'),
     photos: [
       { file: 'scooter', alt: check('Prem in a patterned shirt, sitting on a yellow scooter at night.') },
       { file: 'fort-door', alt: check('Prem standing between two tall, carved wooden doors.') },
