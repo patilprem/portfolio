@@ -40,18 +40,12 @@ test('prints can be paged through on a phone', async ({ page }) => {
 });
 
 for (const [width, height] of [[384, 612], [1440, 810]] as const) {
-  test(`the opening screen shows the portrait at ${width}px, and it can be dragged`, async ({ page }) => {
+  test(`the opening screen shows the portrait at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');
-    const board = page.getByRole('img', { name: /A portrait of Prem Patil/ }).first();
-    const box = (await board.boundingBox())!;
+    const box = (await page.locator('.hero .person').boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(height); // All of it, before any scrolling
-    expect(await page.locator('.hero .side img').evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
-
-    const slider = page.getByRole('slider', { name: /how it looks/ });
-    await slider.focus();
-    await slider.press('End');
-    await expect(page.locator('.easel')).toHaveAttribute('style', /--at: 100%/);
+    expect(await page.locator('.hero img').evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   });
 }
 
