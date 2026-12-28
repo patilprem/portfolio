@@ -36,8 +36,9 @@ for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       const small = await page.$$eval('a:not(.skip), button', (els) =>
         els
-          .filter((el) => el.checkVisibility())
+          .filter((el) => el.checkVisibility() && !el.closest('.away'))
           .map((el) => ({ text: el.textContent?.trim(), box: el.getBoundingClientRect() }))
+          .filter(({ box }) => box.right > 0 && box.left < innerWidth) // Pieces of the ring that are out of sight
           .filter(({ box }) => box.width < 44 || box.height < 44)
           .map(({ text, box }) => `${text} ${box.width}x${box.height}`),
       );

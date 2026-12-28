@@ -36,7 +36,7 @@ export const copy = {
       'My journey began with graphic design. I learned how typography creates hierarchy, how colour communicates emotion and how composition guides attention.',
     ),
     pieces: check('Mostly social media creatives, and a few logos.'),
-    hint: check('Drag them around, or press one to look closer.'),
+    hint: check('Drag to turn it, or press a piece to look closer.'),
     // From Prem's own design folder. Clients are named only where the folder names them.
     prints: [
       { file: 'watch', title: check('Social post'), alt: check('Wear your time: a brown leather chronograph on blue and yellow, for Dalvey Watches.') },

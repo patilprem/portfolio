@@ -1,42 +1,55 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('prints can be dragged, and opened with the keyboard', async ({ page }) => {
+test('the ring of prints turns by itself, and can be paused, dragged and opened', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await expect(page.locator('.started.live')).toBeAttached();
-  const item = page.locator('.started .board li').first();
-  await item.scrollIntoViewIfNeeded();
-  await page.evaluate(() => document.querySelector('.board')!.scrollIntoView({ block: 'center' }));
-  const before = (await item.boundingBox())!;
-  await page.mouse.move(before.x + 90, before.y + 120);
-  await page.mouse.down();
-  await page.mouse.move(before.x + 240, before.y + 190, { steps: 6 });
-  await page.mouse.up();
-  const after = (await item.boundingBox())!;
-  expect(after.x - before.x).toBeGreaterThan(80);
-  await expect(page.getByRole('dialog')).toBeHidden();
+  const board = page.locator('.started .board');
+  const turn = () => board.evaluate((el) => Number(/rotateY\((.+?)deg/.exec((el as HTMLElement).style.transform)![1]));
+  await page.locator('.started .stage').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect.poll(turn).toBeLessThan(-1);
 
-  await page.waitForTimeout(100); // GSAP ignores clicks for 50ms after a drag
-  await item.locator('button').focus();
+  await page.getByRole('button', { name: 'Pause the ring' }).click();
+  await page.waitForTimeout(2500); // It slows down first
+  const rest = await turn();
+  await page.waitForTimeout(400);
+  expect(await turn()).toBeCloseTo(rest, 1);
+
+  await page.mouse.move(720, 450);
+  await page.mouse.down();
+  await page.mouse.move(420, 460, { steps: 6 });
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  expect(await turn()).toBeLessThan(rest - 8);
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.mouse.click(720, 450);
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  const first = board.getByRole('button').first();
+  await page.getByRole('button', { name: 'Previous piece' }).focus();
+  for (let i = 0; i < 10; i++) await page.keyboard.press('Shift+Tab'); // Back through the ten pieces
+  await expect(first).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog').getByText('Social post', { exact: true })).toBeVisible();
   expect((await new AxeBuilder({ page }).include('.started dialog').analyze()).violations).toEqual([]);
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('dialog').getByText('Logo for Paratha Paradise')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(item.getByRole('button')).toBeFocused();
+  await expect(first).toBeFocused();
 });
 
-test('prints can be paged through on a phone', async ({ page }) => {
+test('with reduced motion the ring waits for its buttons', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  const next = page.getByRole('button', { name: 'Next piece' });
-  await next.click();
-  await expect(page.getByText('2 / 10')).toBeVisible();
-  await next.click();
-  await expect(page.getByText('3 / 10')).toBeVisible();
+  const board = page.locator('.started .board');
+  await page.locator('.started .stage').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  await expect(board).toHaveAttribute('style', /rotateY\(0deg\)/);
+  await page.getByRole('button', { name: 'Next piece' }).click();
+  await expect(board).toHaveAttribute('style', /rotateY\(-18deg\)/);
 });
 
 for (const [width, height] of [[384, 612], [1440, 810]] as const) {
