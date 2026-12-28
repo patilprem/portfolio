@@ -14,7 +14,7 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 ## Where things are
 
 - `src/transformation/`: the poster that becomes an app. `letters.ts` is written by `scripts/letter-shapes.py`.
-- `src/sections/`: the other sections. The hero's still life is rendered by `art/still-life.py` with Blender, then trimmed by `art/prepare.py`.
+- `src/sections/`: the other sections. The opening screen is Prem's portrait (Prem asked for their photo and a "designer vibe"), half screen print and half design tool, made by `art/portrait.py`. The objects around it are rendered by `art/still-life.py` with Blender, then trimmed by `art/prepare.py`.
 - `src/sections/playground/`: one playable tile per side project, with the products' own pictures, because Prem asked for the actual products: invitations from inviyo.in, mockups from freeteemockup.com, chats from the easychatmaker.com editor. OptionsLab is still a sketch, until Prem sends a screen.
 - `src/sections/device.ts`: the live 3D phone in Selected work, and the laptop for Dhan's Options Trader on the web. On wide screens they are pinned beside the words. On phones nothing is pinned, and each project has its devices in one view (Dhan's phone stands beside the laptop, as Prem asked), because Prem found the pinned version cut the text. A screen shows a placeholder unless `src/sections/screens/<project>.webp` (phone) or `<project>-web.webp` (laptop) exists. That folder is ignored by git until Prem clears the screens.
 - `src/sections/moodboard/`: Prem's graphic design pieces. Add an image there, its words in `copy.started.prints` and its place in `src/content/moodboard.ts`.

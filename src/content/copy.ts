@@ -28,9 +28,10 @@ export const copy = {
     ),
     story: confirmed('Explore my story'),
     work: confirmed('View selected work'),
-    picture: check(
-      'A blue printed poster on a table, with a phone, colour swatches, a chrome ball, a glossy asterisk and a pencil.',
-    ),
+    picture: check('A portrait of Prem Patil in a striped shirt, half screen-printed poster, half photo opened in a design tool.'),
+    looks: check('Looks'),
+    works: check('Works'),
+    slider: check('Drag from how it looks to how it works'),
   },
   started: {
     headline: confirmed('Before interfaces,\nthere were *visuals.*'),

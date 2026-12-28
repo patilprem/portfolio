@@ -39,6 +39,22 @@ test('prints can be paged through on a phone', async ({ page }) => {
   await expect(page.getByText('3 / 10')).toBeVisible();
 });
 
+for (const [width, height] of [[384, 612], [1440, 810]] as const) {
+  test(`the opening screen shows the portrait at ${width}px, and it can be dragged`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const board = page.getByRole('img', { name: /A portrait of Prem Patil/ }).first();
+    const box = (await board.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(height); // All of it, before any scrolling
+    expect(await page.locator('.hero .side img').evaluateAll((images) => images.every((image) => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
+
+    const slider = page.getByRole('slider', { name: /how it looks/ });
+    await slider.focus();
+    await slider.press('End');
+    await expect(page.locator('.easel')).toHaveAttribute('style', /--at: 100%/);
+  });
+}
+
 test('the 3D phone loads near the work, and the words stay without it', async ({ page }) => {
   await page.goto('/');
   await page.locator('#dhan').scrollIntoViewIfNeeded();
