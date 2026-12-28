@@ -7,6 +7,13 @@ import Beyond from './Beyond.astro';
 
 const { work } = copy;
 // Real app screens, named after the project. They are not in the repository until Prem clears them, and a placeholder shows instead.
+/** What each piece of work was made for, drawn on a 24px grid. */
+const icons: Record<string, string> = {
+  app: 'M7 2.5h10v19H7zM10.5 18.5h3',
+  start: 'M11 3.5h8.5v17H11M3 12h11M10.5 8.5 14 12l-3.5 3.5',
+  web: 'M4.5 5h15v11h-15zM2 19h20',
+  site: 'M2.5 4h19v16h-19zM2.5 8.5h19M5.5 6.25h.01',
+};
 const screens = import.meta.glob<{ default: ImageMetadata }>('./screens/*.webp', { eager: true });
 ---
 
@@ -18,19 +25,31 @@ const screens = import.meta.glob<{ default: ImageMetadata }>('./screens/*.webp',
   <div class="showcase">
     <div class="stage" aria-hidden="true"><canvas></canvas></div>
     {
-      work.projects.map(({ id, name, role, headline, lead, hook, study }) => (
+      work.projects.map(({ id, name, role, headline, lead, made, study }) => (
         <article id={id} data-name={name} data-screen={screens[`./screens/${id}.webp`]?.default.src} data-web={screens[`./screens/${id}-web.webp`]?.default.src}>
           <div>
-            <p class="name">{name} <span>{role}</span></p>
+            <p class="name">{name}</p>
             <h3>
               <Copy item={headline} />
             </h3>
             <p class="lead">
               <Copy item={lead} />
             </p>
-            <p class="hook">
-              <Copy item={hook} />
-            </p>
+            <dl class="part">
+              <div>
+                <dt>{work.labels.role}</dt>
+                <dd class="role">{role}</dd>
+              </div>
+              <div>
+                <dt>{work.labels.made}</dt>
+                {made.map(({ on, what }) => (
+                  <dd>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[on]} /></svg>
+                    <Copy item={what} />
+                  </dd>
+                ))}
+              </div>
+            </dl>
             {study.ready ? (
               <a class="study" href={`/work/${id}/`} aria-label={`${study.button.text}: ${name}`}>
                 <Copy item={study.button} /> <span aria-hidden="true">→</span>
@@ -200,14 +219,39 @@ const screens = import.meta.glob<{ default: ImageMetadata }>('./screens/*.webp',
     max-width: 34ch;
     font-size: var(--lead);
   }
-  .showcase .name span {
-    margin-left: 0.6em;
-    font-weight: 400;
-    opacity: 0.72;
+  .showcase .part {
+    display: grid;
+    gap: 20px;
+    max-width: 480px;
+    margin: 8px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid rgb(255 255 255 / 0.3);
   }
-  .showcase .hook {
-    max-width: 40ch;
-    opacity: 0.8;
+  .showcase dt {
+    margin-bottom: 4px;
+    font-size: 1rem;
+    opacity: 0.75;
+  }
+  .showcase dd {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin: 0;
+    padding-block: 5px;
+    font-size: 1.125rem;
+    line-height: 1.35;
+  }
+  .showcase .role {
+    padding: 0;
+    color: var(--butter);
+    font: italic 400 clamp(2.375rem, 1.9rem + 1.6vw, 3.25rem) / 1.1 'Instrument Serif', Georgia, serif;
+  }
+  .showcase dd svg {
+    flex: none;
+    width: 24px;
+    fill: none;
+    stroke: var(--butter);
+    stroke-width: 1.5;
   }
   .showcase .study {
     display: flex;
@@ -262,9 +306,17 @@ const screens = import.meta.glob<{ default: ImageMetadata }>('./screens/*.webp',
   @media (min-width: 900px) {
     .showcase article > div {
       width: 42%;
+      gap: 18px;
     }
     .showcase article + article > div {
       margin-left: auto;
+    }
+    .showcase h3 {
+      font-size: clamp(2.375rem, 0.6rem + 3.4vw, 4.75rem);
+    }
+    .showcase .part {
+      gap: 14px;
+      margin-top: 4px;
     }
     /* The phone shares both rows with the words, so it stops where they do. */
     .showcase.live {
