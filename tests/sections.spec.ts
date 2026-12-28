@@ -62,21 +62,25 @@ for (const [width, height] of [[384, 612], [1440, 810]] as const) {
   });
 }
 
-test('the curve behind the portrait can be pulled, and springs back', async ({ page }) => {
-  await page.goto('/');
-  await page.waitForTimeout(1800); // The curve draws itself first
-  const curve = page.locator('.hero .curve');
-  const shape = await curve.getAttribute('d');
-  const box = (await page.locator('.hero .point rect').first().boundingBox())!;
-  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 20, y - 80, { steps: 4 });
-  await expect(curve).not.toHaveAttribute('d', shape!);
-  await page.screenshot({ path: 'test-results/pull.png' });
-  await page.mouse.up();
-  await expect(curve).toHaveAttribute('d', shape!, { timeout: 4000 });
-});
+for (const width of [384, 1440]) {
+  test(`a colour card paints the wall, and brings the first colour back, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 810 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const hero = page.locator('.hero');
+    const first = await hero.evaluate((element) => getComputedStyle(element).backgroundColor);
+    for (const name of ['black', 'blue', 'lavender', 'ivory', 'yellow', 'green']) {
+      const card = page.getByRole('button', { name: `Paint the wall ${name}` });
+      await card.press('Enter');
+      await expect(card).toHaveAttribute('aria-pressed', 'true');
+      await expect(hero).not.toHaveCSS('background-color', first);
+      await page.waitForTimeout(250); // The main button changes colour more slowly
+      expect((await new AxeBuilder({ page }).include('.hero').analyze()).violations).toEqual([]);
+      await card.press('Enter');
+      await expect(hero).toHaveCSS('background-color', first);
+    }
+  });
+}
 
 test('the graphic design work leads straight to the product work', async ({ page }) => {
   await page.goto('/');

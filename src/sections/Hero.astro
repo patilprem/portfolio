@@ -2,7 +2,8 @@
 /**
  * The opening screen, as one scene: Prem sits at a wooden table that runs across the page, beside the
  * headline. Two details give it character: a frame around "how they work.", as if the words were selected
- * in a design tool, and one curve that rises from behind the table, whose points can be pulled.
+ * in a design tool, and a fan of colour cards behind Prem. Pressing a card paints the wall in its colour, and
+ * pressing it again brings the first colour back.
  * The two pictures are made by art/portrait.py.
  */
 import { getImage } from 'astro:assets';
@@ -11,7 +12,6 @@ import Photo from '../components/Photo.astro';
 import { copy } from '../content/copy';
 import portrait from './portrait.webp';
 import table from './table.webp';
-import { ends, loose, path, points } from './curve';
 
 const { hero } = copy;
 const wood = await getImage({ src: table, format: 'avif', width: 1448, quality: 50 });
@@ -20,18 +20,13 @@ const wood = await getImage({ src: table, format: 'avif', width: 1448, quality: 
 <section class="hero" aria-labelledby="hero-title">
   <h1 id="hero-title"><Copy item={hero.headline} /></h1>
   <div class="person">
-    <svg viewBox="0 0 1000 1000" fill="none">
-      <path class="curve" d={path(points)}></path>
+    <div class="fan">
       {
-        loose.map((i) => (
-          <g class="point" data-point={i} role="button" tabindex="0" aria-label="Pull the curve">
-            <path class="arm" d={ends(points, i)} />
-            <circle class="reach" r="60" cx={points[i]![0]} cy={points[i]![1]} />
-            <rect width="22" height="22" x={points[i]![0] - 11} y={points[i]![1] - 11} />
-          </g>
+        hero.colours.map(({ name, colour, dark }, i, { length }) => (
+          <button type="button" aria-pressed="false" aria-label={`Paint the wall ${name}`} data-dark={dark} style={`--c: ${colour}; --turn: ${(i - (length - 1) / 2) * 21}deg`} />
         ))
       }
-    </svg>
+    </div>
     <div class="table" style={`background-image: url(${wood.src})`}></div>
     <Photo blurred={false} src={portrait} alt={hero.picture.text} widths={[540, 760, 1086]} sizes="(max-width: 899px) 76vw, 44vw" quality={60} loading="eager" fetchpriority="high" />
   </div>
@@ -45,90 +40,62 @@ const wood = await getImage({ src: table, format: 'avif', width: 1448, quality: 
 </section>
 
 <script>
-  import gsap from 'gsap';
-  import { ends, loose, path, points, type Point } from './curve';
-
-  const person = document.querySelector<HTMLElement>('.person')!;
-  const svg = person.querySelector('svg')!;
-  const curve = svg.querySelector('.curve')!;
-  const handles = [...svg.querySelectorAll<SVGGElement>('.point')];
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const cards = [...hero.querySelectorAll<HTMLButtonElement>('.fan button')];
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  /** How far each point is from its place. */
-  const pull = points.map(() => ({ x: 0, y: 0 }));
 
-  const draw = () => {
-    const now = points.map(([x, y], i): Point => [x + pull[i]!.x, y + pull[i]!.y]);
-    curve.setAttribute('d', path(now));
-    for (const handle of handles) {
-      const i = Number(handle.dataset.point);
-      const [x, y] = now[i]!;
-      handle.querySelector('.arm')!.setAttribute('d', ends(now, i));
-      gsap.set(handle.querySelectorAll('rect, circle'), { attr: { transform: `translate(${pull[i]!.x} ${pull[i]!.y})` } });
-      handle.dataset.at = `${Math.round(x)} ${Math.round(y)}`;
-    }
-  };
-  const release = (i: number) => gsap.to(pull[i]!, { x: 0, y: 0, duration: calm.matches ? 0 : 1.6, ease: 'elastic.out(1.1, 0.28)', overwrite: true, onUpdate: draw });
-
-  for (const handle of handles) {
-    const i = Number(handle.dataset.point);
-    const spot = pull[i]!;
-    let from: { x: number; y: number } | undefined;
-    let moved = false;
-    const place = (event: PointerEvent) => new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
-    handle.addEventListener('pointerdown', (event) => {
-      gsap.killTweensOf(spot);
-      const { x, y } = place(event);
-      from = { x: x - spot.x, y: y - spot.y };
-      moved = false;
-      handle.setPointerCapture(event.pointerId);
-    });
-    handle.addEventListener('pointermove', (event) => {
-      if (!from) return;
-      const { x, y } = place(event);
-      [spot.x, spot.y] = [x - from.x, y - from.y];
-      moved ||= Math.hypot(spot.x, spot.y) > 6;
-      draw();
-    });
-    /** A press without a pull plucks the curve. */
-    const pluck = () => {
+  for (const card of cards) {
+    card.addEventListener('click', (event) => {
+      const chosen = card.getAttribute('aria-pressed') !== 'true';
+      cards.forEach((other) => other.setAttribute('aria-pressed', String(chosen && other === card)));
+      const before = getComputedStyle(hero).backgroundColor;
+      hero.style.backgroundColor = chosen ? card.style.getPropertyValue('--c') : '';
+      hero.classList.toggle('dark', chosen && 'dark' in card.dataset);
       if (calm.matches) return;
-      gsap.to(spot, { y: i === loose[0] ? -90 : 110, duration: 0.16, ease: 'power2.out', overwrite: true, onUpdate: draw, onComplete: () => void release(i) });
-    };
-    const drop = () => {
-      if (!from) return;
-      from = undefined;
-      if (moved) release(i);
-      else pluck();
-    };
-    handle.addEventListener('pointerup', drop);
-    handle.addEventListener('pointercancel', drop);
-    handle.addEventListener('keydown', (event) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      pluck();
+      // The new colour spreads from the press over a copy of the old one.
+      const box = hero.getBoundingClientRect();
+      const from = card.getBoundingClientRect();
+      const [x, y] = event.detail ? [event.clientX, event.clientY] : [from.left + from.width / 2, from.top + from.height / 2];
+      const [left, top] = [x - box.left, y - box.top];
+      hero.querySelectorAll('.paint').forEach((old) => old.remove());
+      const paint = document.createElement('span');
+      paint.className = 'paint';
+      paint.style.background = getComputedStyle(hero).backgroundColor;
+      const ground = document.createElement('span');
+      ground.className = 'paint';
+      ground.style.background = before;
+      hero.prepend(ground, paint);
+      const reach = Math.hypot(Math.max(left, box.width - left), Math.max(top, box.height - top));
+      const spread = paint.animate({ clipPath: [`circle(0 at ${left}px ${top}px)`, `circle(${reach}px at ${left}px ${top}px)`] }, { duration: 700, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+      spread.onfinish = () => [ground, paint].forEach((layer) => layer.remove());
     });
   }
-
-  // The curve drifts a little as the cursor moves, which gives depth.
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 900px)', () => {
-    const settings = { duration: 1, ease: 'power3' };
-    const [x, y] = [gsap.quickTo(svg, 'x', settings), gsap.quickTo(svg, 'y', settings)];
-    const hero = document.querySelector<HTMLElement>('.hero')!;
-    const follow = (event: PointerEvent) => {
-      x((event.clientX / innerWidth - 0.5) * -36);
-      y((event.clientY / innerHeight - 0.5) * -20);
-    };
-    hero.addEventListener('pointermove', follow);
-    return () => hero.removeEventListener('pointermove', follow);
-  });
 </script>
 
 <style is:global>
   .hero {
+    position: relative;
+    isolation: isolate;
     display: grid;
     padding: 20px var(--side) 0;
     overflow: clip;
     background: var(--powder);
+  }
+  .hero .paint {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+  }
+  /* On a dark wall */
+  .hero.dark {
+    --cobalt: var(--butter);
+  }
+  /* On phones the words below stand on ivory, whatever the wall */
+  .hero.dark .words {
+    --cobalt: #304ffe;
+  }
+  .hero.dark h1 {
+    color: var(--white);
   }
   .hero h1 {
     font-size: clamp(2.375rem, 11.2vw, 5rem);
@@ -184,16 +151,16 @@ const wood = await getImage({ src: table, format: 'avif', width: 1448, quality: 
     height: var(--high);
     margin-inline: calc(-1 * var(--side));
   }
-  .hero .person :is(svg, .table, img) {
+  .hero .person :is(.fan, .table, img) {
     position: absolute;
     bottom: 0;
   }
-  .hero .person svg {
+  .hero .person .fan {
     bottom: calc(var(--wide) * 0.138);
     left: calc(50% - var(--wide) * 0.6);
     width: calc(var(--wide) * 1.2);
     aspect-ratio: 1;
-    overflow: visible;
+    container-type: inline-size;
   }
   .hero .table {
     right: -100vw;
@@ -209,34 +176,27 @@ const wood = await getImage({ src: table, format: 'avif', width: 1448, quality: 
     height: auto;
     pointer-events: none;
   }
-  .hero .curve {
-    stroke: var(--cobalt);
-    stroke-width: 58;
+  .hero .fan button {
+    position: absolute;
+    bottom: 14%;
+    left: 42%;
+    width: 16%;
+    height: 72%;
+    padding: 0;
+    border: 0.9cqw solid var(--white);
+    border-bottom-width: 12cqw;
+    border-radius: 1.8cqw;
+    background: var(--c);
+    box-shadow: 0 0.4cqw 1.6cqw rgb(16 17 40 / 0.22);
+    transform: rotate(var(--turn));
+    transform-origin: 50% 100%;
+    cursor: pointer;
   }
-  .hero .point {
-    cursor: grab;
-    outline: none;
-    touch-action: none;
+  .hero .fan button[aria-pressed='true'] {
+    transform: rotate(var(--turn)) translateY(-5%);
   }
-  .hero .point:active {
-    cursor: grabbing;
-  }
-  .hero .arm {
-    stroke: var(--ink);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-  }
-  .hero .reach {
-    fill: transparent;
-  }
-  .hero .point:focus-visible .reach {
-    stroke: var(--ink);
-    stroke-width: 5;
-  }
-  .hero .point rect {
-    fill: var(--white);
-    stroke: var(--ink);
-    stroke-width: 2.5;
+  .hero .fan button:focus-visible {
+    outline-color: var(--ink);
   }
   @media (min-width: 900px) {
     .hero {
@@ -257,6 +217,16 @@ const wood = await getImage({ src: table, format: 'avif', width: 1448, quality: 
       padding: 0;
       background: none;
     }
+    .hero.dark .words {
+      --cobalt: var(--butter);
+      color: var(--white);
+    }
+    .hero.dark .button {
+      color: var(--ink);
+    }
+    .hero.dark .button:hover {
+      background: var(--white);
+    }
     .hero .person {
       --wide: inherit;
       grid-row: 1 / -1;
@@ -266,6 +236,11 @@ const wood = await getImage({ src: table, format: 'avif', width: 1448, quality: 
     }
   }
 
+  @media (hover: hover) {
+    .hero .fan button:hover {
+      transform: rotate(var(--turn)) translateY(-5%);
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .hero .line {
       transform-origin: 0 100%;
@@ -286,11 +261,9 @@ const wood = await getImage({ src: table, format: 'avif', width: 1448, quality: 
     .hero .person img {
       animation: appear 500ms backwards;
     }
-    .hero .curve {
-      animation: sweep 1100ms 300ms cubic-bezier(0.6, 0, 0.2, 1) backwards;
-    }
-    .hero .point {
-      animation: appear 400ms 1300ms backwards;
+    .hero .fan button {
+      transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      animation: fan-out 900ms 300ms cubic-bezier(0.3, 1.2, 0.4, 1) backwards;
     }
     .hero h1 em::after {
       animation: select 600ms 900ms cubic-bezier(0.6, 0, 0.2, 1) backwards;
@@ -302,12 +275,9 @@ const wood = await getImage({ src: table, format: 'avif', width: 1448, quality: 
       transform: translateY(0.6em) rotate(1.5deg);
     }
   }
-  @keyframes sweep {
+  @keyframes fan-out {
     from {
-      clip-path: inset(-10% 100% -10% -10%);
-    }
-    to {
-      clip-path: inset(-10%);
+      transform: rotate(0) translateY(20%);
     }
   }
   @keyframes appear {

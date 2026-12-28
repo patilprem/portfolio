@@ -28,6 +28,15 @@ export const copy = {
     ),
     story: confirmed('Explore my story'),
     work: confirmed('View selected work'),
+    // The cards behind Prem, in the site's own colours
+    colours: [
+      { name: 'black', colour: '#171717', dark: true },
+      { name: 'blue', colour: '#304ffe', dark: true },
+      { name: 'lavender', colour: '#d6ceff' },
+      { name: 'ivory', colour: '#f8f7f4' },
+      { name: 'yellow', colour: '#f5e69b' },
+      { name: 'green', colour: '#0b3b2e', dark: true },
+    ],
     picture: check('Prem Patil at a wooden table with folded hands, smiling, in a striped shirt.'),
   },
   started: {
