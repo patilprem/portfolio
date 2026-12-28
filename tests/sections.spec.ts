@@ -83,6 +83,12 @@ test('the graphic design work leads straight to the product work', async ({ page
   expect(await page.$$eval('main > section', (all) => all.map(({ id }) => id))).toEqual(['', 'journey', 'work', 'playground', 'about', 'contact']);
 });
 
+test('projects without a case study say so, and link nowhere', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('Case study coming soon')).toHaveCount(2);
+  await expect(page.locator('a[href^="/work/"]')).toHaveCount(0);
+});
+
 test('the 3D phone loads near the work, and the words stay without it', async ({ page }) => {
   await page.goto('/');
   await page.locator('#dhan').scrollIntoViewIfNeeded();

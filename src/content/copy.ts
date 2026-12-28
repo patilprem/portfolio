@@ -59,6 +59,8 @@ export const copy = {
   work: {
     headline: confirmed("Products I've\nhelped build."),
     lead: confirmed('Looking good was only the beginning.'),
+    // Each project is an introduction to its case study. When the page at /work/<id>/ exists, set `ready` to true, and the button becomes a link.
+    soon: check('Case study coming soon'),
     projects: [
       {
         id: 'millions',
@@ -66,7 +68,8 @@ export const copy = {
         role,
         headline: confirmed('Making investing feel less intimidating.'),
         lead: confirmed('Building an investing experience for a new generation of investors.'),
-        facts: [check('Designed end to end, from the first idea to launch'), check('5L+ downloads on Play Store')],
+        hook: check('The hardest stretch is the one from installing the app to making a first investment.'),
+        study: { ready: false, button: confirmed('Explore case study') },
       },
       {
         id: 'dhan',
@@ -74,7 +77,8 @@ export const copy = {
         role,
         headline: confirmed('Helping traders act with clarity.'),
         lead: check('A stock trading and investment platform for India’s traders and investors.'),
-        facts: [check('Some flows in the app'), check('Options Trader on the web'), check('The DhanHQ website'), confirmed('Watchlists'), confirmed('Price alerts'), confirmed('Margin trading features')],
+        hook: check('I worked on flows in the app, Options Trader on the web and the DhanHQ website.'),
+        study: { ready: false, button: confirmed('Explore case study') },
       },
     ],
     // Prem cleared these for the public site on 24 December 2026. App screens are not cleared.
