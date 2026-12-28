@@ -31,8 +31,7 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
         </div>
         <div class="screens">
           <Photo class="wide" src={picture(file)} alt={wide} widths={[480, 720, 1080, 1440]} sizes="40vw" quality={60} loading="lazy" />
-          {/* OptionsLab has no phone version, so its picture is a part of the same screen, without a phone around it. */}
-          <Photo class={link ? 'phone' : 'phone part'} src={picture(link ? `${file}-phone` : `${file}-part`)} alt={phone} widths={[240, 360, 480]} sizes="120px" quality={60} loading="lazy" />
+          <Photo class="phone" src={picture(`${file}-phone`)} alt={phone} widths={[240, 360, 480]} sizes="120px" quality={60} loading="lazy" />
         </div>
       </article>
     ))
@@ -103,10 +102,6 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
   .playground .screens .phone {
     border: 3px solid var(--ink);
     border-radius: 16px;
-  }
-  .playground .screens .part {
-    border: 0;
-    border-radius: 8px 8px 0 0;
   }
   .playground .screens .wide {
     display: none;

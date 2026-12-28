@@ -108,7 +108,7 @@ export const copy = {
     lead: confirmed(
       'A collection of experiments, side projects and things I made simply because I wanted to explore an idea.',
     ),
-    // The pictures are screenshots of the live sites, taken on 28 December 2026, with the sites' own sample content. Prem sent the one of OptionsLab.
+    // The pictures are screenshots of the live sites, taken on 28 December 2026, with the sites' own sample content. Prem sent the ones of OptionsLab.
     projects: [
       {
         name: 'Inviyo',
@@ -140,7 +140,7 @@ export const copy = {
         // It has no public site. The screen shows paper trades on synthetic data, so do not suggest real results.
         line: check('My personal algo trading platform, shown here with paper trades.'),
         wide: 'The OptionsLab dashboard, with capital, open positions and closed positions for paper trades.',
-        phone: 'Part of the OptionsLab dashboard, with its menu.',
+        phone: 'The OptionsLab dashboard on a phone, with paper trading on.',
       },
     ],
   },
