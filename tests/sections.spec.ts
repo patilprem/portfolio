@@ -138,22 +138,22 @@ test('the envelope opens and the email can be copied', async ({ page, context })
 });
 
 for (const width of [390, 1440]) {
-  test(`each live side project shows its real screens and a link at ${width}px`, async ({ page }) => {
+  test(`each side project shows its real screen, and a link if it is live at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     const products = page.locator('.playground article');
     await expect(products).toHaveCount(4);
-    for (const [i, name] of ['Inviyo', 'Free Tee Mockup', 'Easy Chat Maker'].entries()) {
+    for (const [i, name] of ['Inviyo', 'Free Tee Mockup', 'Easy Chat Maker', 'OptionsLab'].entries()) {
       const product = products.nth(i);
       await product.scrollIntoViewIfNeeded();
-      await expect(product.getByRole('link', { name: `Visit ${name}` })).toHaveAttribute('href', /^https:/);
-      const pictures = product.locator('img').filter({ visible: true });
-      await expect(pictures).toHaveCount(1);
-      for (const picture of await pictures.all()) await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+      const links = product.getByRole('link', { name: `Visit ${name}` });
+      if (name === 'OptionsLab') await expect(links).toHaveCount(0);
+      else await expect(links).toHaveAttribute('href', /^https:/);
+      const picture = product.locator('img').filter({ visible: true });
+      await expect(picture).toHaveCount(1);
+      await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
     }
     // All of them together fit in about one screen
-    expect((await page.locator('.playground').boundingBox())!.height).toBeLessThan(width < 700 ? 950 : 850);
-    await expect(products.nth(3).getByText('Not live')).toBeVisible();
-    await expect(products.nth(3).locator('img, a')).toHaveCount(0);
+    expect((await page.locator('.playground').boundingBox())!.height).toBeLessThan(width < 700 ? 1000 : 850);
   });
 }

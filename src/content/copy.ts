@@ -108,8 +108,7 @@ export const copy = {
     lead: confirmed(
       'A collection of experiments, side projects and things I made simply because I wanted to explore an idea.',
     ),
-    soon: check('Not live. Screenshots to come.'),
-    // The pictures are screenshots of the live sites, taken on 28 December 2026, with the sites' own sample content.
+    // The pictures are screenshots of the live sites, taken on 28 December 2026, with the sites' own sample content. Prem sent the one of OptionsLab.
     projects: [
       {
         name: 'Inviyo',
@@ -135,7 +134,14 @@ export const copy = {
         wide: 'The Easy Chat Maker editor. A sample chat about coffee stands between the script and the choice of chat apps, theme and wallpaper.',
         phone: 'Easy Chat Maker on a phone, previewing the sample chat.',
       },
-      { name: 'OptionsLab', line: check('An options strategy platform for Indian markets.') },
+      {
+        name: 'OptionsLab',
+        file: 'options',
+        // It has no public site. The screen shows paper trades on synthetic data, so do not suggest real results.
+        line: check('My personal algo trading platform, shown here with paper trades.'),
+        wide: 'The OptionsLab dashboard, with capital, open positions and closed positions for paper trades.',
+        phone: 'Part of the OptionsLab dashboard, with its menu.',
+      },
     ],
   },
   about: {

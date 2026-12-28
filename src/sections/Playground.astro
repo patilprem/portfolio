@@ -17,28 +17,23 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
   </div>
   {
     playground.projects.map(({ name, file, link, line, wide, phone }) => (
-      <article class={file ?? 'plain'}>
+      <article class={file}>
         <div class="words">
           <h3>{name}</h3>
           <p>
             <Copy item={line} />
           </p>
-          {link ? (
+          {link && (
             <a class="quiet-link" href={link}>
               Visit <span class="unseen">{name}</span> <span aria-hidden="true">↗</span>
             </a>
-          ) : (
-            <p class="off">
-              <Copy item={playground.soon} />
-            </p>
           )}
         </div>
-        {file && (
-          <div class="screens">
-            <Photo class="wide" src={picture(file)} alt={wide} widths={[480, 720, 1080]} sizes="(min-width: 1920px) 560px, 30vw" quality={60} loading="lazy" />
-            <Photo class="phone" src={picture(`${file}-phone`)} alt={phone} widths={[240, 360, 480]} sizes="140px" quality={60} loading="lazy" />
-          </div>
-        )}
+        <div class="screens">
+          <Photo class="wide" src={picture(file)} alt={wide} widths={[480, 720, 1080]} sizes="(min-width: 1920px) 400px, (min-width: 1100px) 21vw, 42vw" quality={60} loading="lazy" />
+          {/* OptionsLab has no phone version, so its picture is a part of the same screen, without a phone around it. */}
+          <Photo class={link ? 'phone' : 'phone part'} src={picture(link ? `${file}-phone` : `${file}-part`)} alt={phone} widths={[240, 360, 480]} sizes="120px" quality={60} loading="lazy" />
+        </div>
       </article>
     ))
   }
@@ -73,6 +68,9 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
   .playground .chat {
     background: var(--butter);
   }
+  .playground .options {
+    background: #e8e6df;
+  }
   .playground .words {
     display: grid;
     justify-items: start;
@@ -91,17 +89,6 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
     color: inherit;
     text-decoration-thickness: 2px;
   }
-  .playground .plain {
-    grid-template-columns: 1fr;
-    border: 1px solid rgb(23 23 23 / 0.2);
-    background: none;
-  }
-  .playground .plain .words {
-    padding-block: 16px;
-  }
-  .playground .words .off {
-    color: var(--grey);
-  }
   .playground .screens img {
     display: block;
     width: 100%;
@@ -117,28 +104,29 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
     border: 3px solid var(--ink);
     border-radius: 16px;
   }
+  .playground .screens .part {
+    border: 0;
+    border-radius: 8px 8px 0 0;
+  }
   .playground .screens .wide {
     display: none;
   }
   @media (min-width: 700px) {
     .playground {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: clamp(12px, 1.4vw, 24px);
     }
-    .playground article:not(.plain) {
-      grid-template-rows: 1fr auto;
-    }
-    .playground :is(.intro, .plain) {
+    .playground .intro {
       grid-column: 1 / -1;
     }
     .playground article {
-      grid-template-columns: 1fr;
+      grid-template: 1fr auto / 1fr;
       gap: 12px;
       align-items: start;
-      padding-inline: clamp(16px, 1.7vw, 32px);
+      padding-inline: clamp(16px, 1.4vw, 28px);
     }
     .playground .words {
-      grid-template-columns: 1fr auto;
+      grid-template: minmax(48px, auto) auto / 1fr auto;
       column-gap: 12px;
       align-items: center;
       width: 100%;
@@ -161,14 +149,10 @@ const picture = (file: string) => files[`./products/${file}.webp`]!.default;
       border-radius: 8px 8px 0 0;
       box-shadow: 0 12px 32px -12px rgb(23 23 23 / 0.4);
     }
-    .playground .plain .words {
-      grid-template-columns: auto 1fr auto;
-      column-gap: 24px;
-      padding-block: 20px;
-    }
-    .playground .plain :is(h3, .words p) {
-      grid-row: 1;
-      grid-column: auto;
+  }
+  @media (min-width: 1100px) {
+    .playground {
+      grid-template-columns: repeat(4, 1fr);
     }
   }
   @media (min-width: 900px) {
