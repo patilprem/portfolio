@@ -10,6 +10,7 @@ function* walk(node: unknown): Generator<Copy> {
 /** Descriptions of pictures, and a hint that only makes sense with scripts on. */
 const unseen = new Set([
   copy.hero.picture,
+  ...Object.values(copy.hero.puzzle),
   ...copy.about.photos.map(({ alt }) => alt),
   copy.started.hint,
   ...copy.started.prints.flatMap(({ title, alt }) => [title, alt]),

@@ -56,29 +56,35 @@ for (const [width, height] of [[384, 612], [1440, 810]] as const) {
   test(`the opening screen shows the portrait at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');
-    const box = (await page.locator('.hero .person').boundingBox())!;
+    const box = (await page.locator('.hero .board').boundingBox())!;
     expect(box.y + box.height).toBeLessThanOrEqual(height); // All of it, before any scrolling
-    expect(await page.locator('.hero img').evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    expect(await page.locator('.hero picture img').evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   });
 }
 
 for (const width of [384, 1440]) {
-  test(`a colour card paints the wall, and brings the first colour back, at ${width}px`, async ({ page }) => {
+  test(`the photo puzzle is solved in three moves and can be shuffled, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 810 });
-    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    const hero = page.locator('.hero');
-    const first = await hero.evaluate((element) => getComputedStyle(element).backgroundColor);
-    for (const name of ['black', 'blue', 'lavender', 'ivory', 'yellow', 'green']) {
-      const card = page.getByRole('button', { name: `Paint the wall ${name}` });
-      await card.press('Enter');
-      await expect(card).toHaveAttribute('aria-pressed', 'true');
-      await expect(hero).not.toHaveCSS('background-color', first);
-      await page.waitForTimeout(250); // The main button changes colour more slowly
-      expect((await new AxeBuilder({ page }).include('.hero').analyze()).violations).toEqual([]);
-      await card.press('Enter');
-      await expect(hero).toHaveCSS('background-color', first);
-    }
+    const puzzle = page.locator('.hero .puzzle');
+    const status = page.locator('.hero [role=status]');
+    await expect(puzzle).toHaveClass(/ready/);
+    await expect(page.locator('.hero picture img')).toHaveCSS('opacity', '0'); // Only the pieces show, with a gap
+    expect((await new AxeBuilder({ page }).include('.hero').analyze()).violations).toEqual([]);
+    await page.getByRole('button', { name: 'Move piece 2' }).click({ force: true }); // Not beside the gap
+    await expect(status).toHaveText('Three moves will fix it.');
+    await page.getByRole('button', { name: 'Move piece 4' }).click();
+    await page.getByRole('button', { name: 'Move piece 7' }).press('Enter');
+    await expect(status).toHaveText('Moves: 2');
+    await page.getByRole('button', { name: 'Move piece 8' }).press('Enter');
+    await expect(status).toHaveText('Solved. Moves: 3');
+    await expect(puzzle).toHaveClass(/whole/);
+    await expect(page.locator('.hero picture img')).toHaveCSS('opacity', '1');
+    const shuffle = page.getByRole('button', { name: 'Shuffle' });
+    await expect(shuffle).toBeFocused();
+    await shuffle.press('Enter');
+    await expect(puzzle).not.toHaveClass(/whole/);
+    await expect(status).toHaveText('Moves: 0');
   });
 }
 

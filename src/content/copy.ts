@@ -22,22 +22,23 @@ export const name = 'Prem Patil';
 
 export const copy = {
   hero: {
-    headline: confirmed('I started with\nhow things look.\nI fell in love with\n*how they work.*'),
+    // Prem asked for "something like I love to solve problems using design"
+    headline: check('I love solving\nproblems with\n*design.*'),
     lead: confirmed(
       `I'm ${name}, a graphic designer turned product designer, currently building investing experiences at Millions.`,
     ),
     story: confirmed('Explore my story'),
     work: confirmed('View selected work'),
-    // The cards behind Prem, in the site's own colours
-    colours: [
-      { name: 'black', colour: '#171717', dark: true },
-      { name: 'blue', colour: '#304ffe', dark: true },
-      { name: 'lavender', colour: '#d6ceff' },
-      { name: 'ivory', colour: '#f8f7f4' },
-      { name: 'yellow', colour: '#f5e69b' },
-      { name: 'green', colour: '#0b3b2e', dark: true },
-    ],
-    picture: check('Prem Patil at a wooden table with folded hands, smiling, in a striped shirt.'),
+    picture: check('Prem Patil at a wooden table in a garden, with folded hands, smiling, in a striped shirt.'),
+    // # stands for a number
+    puzzle: {
+      name: check('Sliding puzzle of the photo'),
+      hint: check('Three moves will fix it.'),
+      moves: check('Moves: #'),
+      solved: check('Solved. Moves: #'),
+      shuffle: check('Shuffle'),
+      piece: check('Move piece #'),
+    },
   },
   started: {
     headline: confirmed('Before interfaces,\nthere were *visuals.*'),
