@@ -33,7 +33,7 @@ const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file
   .beyond {
     display: grid;
     gap: 40px;
-    padding: 64px var(--side) var(--space);
+    padding: 64px var(--side) clamp(32px, 5vw, 72px);
     background: #0b3b2e;
     color: var(--white);
   }

@@ -18,7 +18,7 @@
 
   --bar: 64px;
   --side: clamp(20px, 6.4vw, 112px);
-  --space: clamp(96px, 13vw, 200px);
+  --space: clamp(56px, 7vw, 112px);
 }
 
 /* From here on the headline shares its row with the still life. */

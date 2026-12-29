@@ -33,7 +33,7 @@ const icons = import.meta.glob<string>('./tools/*.svg', { eager: true, query: '?
     --item: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
     display: grid;
     gap: 40px 7%;
-    padding: clamp(72px, 8vw, 120px) var(--side);
+    padding: var(--space) var(--side);
   }
   .software .groups > div {
     display: grid;
