@@ -158,14 +158,21 @@ const screens = import.meta.glob<{ default: ImageMetadata }>('./screens/*.webp',
 </script>
 
 <style is:global>
+  /* The title stands on the first project's ground, in line with its words, so they read as one section. */
   .work .opening {
     display: grid;
     gap: 16px;
-    padding: clamp(40px, 5vw, 72px) var(--side) clamp(48px, 6vw, 88px);
-    text-align: center;
+    padding: var(--space) var(--side) 0;
+    background: var(--charcoal);
+    color: var(--white);
+  }
+  .work .opening::after {
+    height: 1px;
+    margin-top: clamp(20px, 3vw, 40px);
+    background: rgb(255 255 255 / 0.25);
+    content: '';
   }
   .work .opening p {
-    justify-self: center;
     font-size: var(--lead);
   }
   .showcase {
@@ -267,6 +274,13 @@ const screens = import.meta.glob<{ default: ImageMetadata }>('./screens/*.webp',
     .showcase article {
       padding-block: 64px 40px;
     }
+    .showcase article:first-of-type {
+      padding-top: 32px;
+    }
+    /* Smaller than the section's title */
+    .showcase h3 {
+      font-size: 2rem;
+    }
     .showcase.live .own {
       display: block;
       width: calc(100% + 2 * var(--side));
@@ -303,6 +317,10 @@ const screens = import.meta.glob<{ default: ImageMetadata }>('./screens/*.webp',
       background: none;
       grid-area: 1 / 1;
       min-height: 130svh;
+    }
+    /* In the middle of the first screen, not of the whole article, so the title above is near. */
+    .showcase.live article:first-of-type {
+      padding-block: 0 30svh;
     }
     .showcase.live article + article {
       grid-row: 2;
