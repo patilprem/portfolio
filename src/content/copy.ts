@@ -24,9 +24,8 @@ export const copy = {
   hero: {
     // Prem asked for "something like I love to solve problems using design"
     line: check('I love solving problems with *design.*'),
-    lead: confirmed(
-      `I'm ${name}, a graphic designer turned product designer, currently building investing experiences at Millions.`,
-    ),
+    // Prem: "no need to mention name here", because the poster shows it
+    lead: check('I started out making things look good. Now I make them work too, designing investing products at Millions.'),
     story: confirmed('Explore my story'),
     work: confirmed('View selected work'),
     picture: check('Prem Patil in black and white, leaning on folded arms and smiling, in a striped shirt.'),
