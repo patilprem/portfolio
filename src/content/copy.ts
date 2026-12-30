@@ -147,7 +147,7 @@ export const copy = {
   about: {
     headline: confirmed("What I do when\nI'm not pushing\n*pixels.*"),
     // From Prem's answers of 30 December 2026. The pictures are drawn by art/pixels.py until Prem sends photos.
-    lead: check('I trek to forts, cook biryani, travel and play cricket. All of it gives me ideas.'),
+    lead: check('The part my résumé leaves out.'),
     life: [
       { file: 'forts', name: check('Treks') },
       { file: 'cooking', name: check('Food') },
