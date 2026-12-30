@@ -2,6 +2,7 @@
 /**
  * The opening screen, a poster: Prem's name as large as the screen allows, Prem in front of it in
  * black and white, and "I love solving problems with design" on the strip they lean on.
+ * The dots behind are in halftone.ts, because Prem found the flat blue "very plain".
  * The strip glides in and then follows the scroll, so nothing moves for long by itself.
  */
 import Copy from '../components/Copy.astro';
@@ -14,6 +15,7 @@ const [first, last] = name.split(' ');
 ---
 
 <section class="hero" aria-labelledby="hero-title">
+  <canvas aria-hidden="true"></canvas>
   <h1 id="hero-title"><span>{first}</span> <span>{last}</span></h1>
   <Photo blurred={false} src={portrait} alt={hero.picture.text} widths={[540, 760, 1086]} sizes="(max-width: 899px) 125vw, 48vw" quality={60} loading="eager" fetchpriority="high" />
   <div class="strip">
@@ -34,6 +36,12 @@ const [first, last] = name.split(' ');
   </div>
 </section>
 
+<script>
+  import { halftone } from './halftone';
+
+  halftone(document.querySelector<HTMLCanvasElement>('.hero canvas')!, document.querySelector<HTMLElement>('.hero picture img')!);
+</script>
+
 <style is:global>
   .hero {
     --strip: 60px;
@@ -41,10 +49,20 @@ const [first, last] = name.split(' ');
     --stage: clamp(400px, 100svh - var(--bar) - var(--strip), 165vw);
     position: relative;
     padding-bottom: 8px;
-    background: linear-gradient(var(--cobalt) var(--stage), transparent 0);
+    --light: 75% 48%;
+    background: radial-gradient(circle at var(--light), #7a91ff, #4562ff 32%, var(--cobalt) 58%, #2540e6) 0 0 / 100% var(--stage) no-repeat;
     overflow: clip;
   }
+  .hero canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--stage);
+    color: #152bbd;
+  }
   .hero h1 {
+    position: relative;
     height: var(--stage);
     color: var(--ivory);
     font-size: min(28.5vw, var(--stage) * 0.27);
@@ -75,6 +93,7 @@ const [first, last] = name.split(' ');
     display: flex;
     align-items: center;
     height: var(--strip);
+    margin-top: -1px; /* Hides a seam where the height above is not a whole number */
     background: var(--butter);
     overflow: clip;
   }
@@ -113,6 +132,7 @@ const [first, last] = name.split(' ');
   }
   @media (min-width: 900px) {
     .hero {
+      --light: 50% 34%;
       --strip: clamp(68px, 5.4vw, 96px);
       --stage: clamp(400px, 100svh - var(--bar) - var(--strip), 900px);
       padding: 0;

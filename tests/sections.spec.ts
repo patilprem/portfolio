@@ -67,6 +67,18 @@ for (const [width, height] of [[384, 612], [1440, 810]] as const) {
   });
 }
 
+test('the dots on the opening screen answer a press, then rest', async ({ page }) => {
+  await page.goto('/');
+  const dots = page.locator('.hero canvas');
+  const picture = () => dots.evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
+  await page.waitForTimeout(3500); // The first wave has passed
+  const rest = await picture();
+  expect(await picture()).toBe(rest);
+  await dots.dispatchEvent('pointerdown', { clientX: 200, clientY: 300, bubbles: true });
+  await expect.poll(picture).not.toBe(rest);
+  await expect.poll(picture, { timeout: 8000 }).toBe(rest);
+});
+
 test('the home page leads to the page about Prem, and back to the work', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'More about me' }).click();
