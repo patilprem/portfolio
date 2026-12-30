@@ -5,6 +5,7 @@ import { copy, links, name, role } from '../content/copy';
 ---
 
 <footer class="contact" id="contact">
+  <canvas aria-hidden="true"></canvas>
   <h2><Copy item={copy.contact.headline} /></h2>
   <div class="middle">
     <div class="write">
@@ -34,7 +35,13 @@ import { copy, links, name, role } from '../content/copy';
 </footer>
 
 <script>
+  import { halftone } from '../sections/halftone';
+
   const footer = document.querySelector<HTMLElement>('.contact')!;
+  const dots = footer.querySelector('canvas')!;
+  // The light is on the headline, so the dots grow towards the bottom right
+  halftone(dots, () => ({ x: dots.clientWidth * 0.2, y: dots.clientHeight * 0.2 }));
+
   const button = footer.querySelector<HTMLButtonElement>('.copy')!;
   const email = footer.querySelector('.email')!;
   const label = button.textContent!;
@@ -54,9 +61,20 @@ import { copy, links, name, role } from '../content/copy';
 
 <style is:global>
   .contact {
+    position: relative;
+    isolation: isolate;
     padding: clamp(64px, 8vw, 144px) var(--side) 20px;
     background: var(--ink);
     color: var(--ivory);
+  }
+  /* The dots of the opening screen, in a blue that is close to the black */
+  .contact canvas {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: #202f8c;
   }
   .contact h2 {
     font-size: clamp(3.25rem, 9vw, 11rem);

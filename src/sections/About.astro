@@ -41,8 +41,8 @@ const { about } = copy;
   }
   .about ul {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: clamp(8px, 1.4vw, 20px);
+    grid-template-columns: 1fr 1fr;
+    gap: 16px clamp(12px, 1.4vw, 20px);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -57,9 +57,15 @@ const { about } = copy;
   .about .quiet-link {
     justify-self: start;
   }
+  @media (min-width: 600px) {
+    .about ul {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
   @media (min-width: 900px) {
     .about {
-      grid-template: auto 1fr / 5fr 6fr;
+      grid-template: auto 1fr / 1fr 2fr;
+      column-gap: 5%;
     }
     .about h2 {
       font-size: clamp(2.5rem, 4.4vw, 5rem);

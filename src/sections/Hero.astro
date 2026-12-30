@@ -39,7 +39,12 @@ const [first, last] = name.split(' ');
 <script>
   import { halftone } from './halftone';
 
-  halftone(document.querySelector<HTMLCanvasElement>('.hero canvas')!, document.querySelector<HTMLElement>('.hero picture img')!);
+  const portrait = document.querySelector<HTMLElement>('.hero picture img')!;
+  // The face is a quarter of the way down the picture. offsetLeft leaves out the centring.
+  halftone(document.querySelector<HTMLCanvasElement>('.hero canvas')!, () => ({
+    x: portrait.offsetLeft,
+    y: portrait.offsetTop + portrait.offsetHeight * 0.25,
+  }));
 </script>
 
 <style is:global>

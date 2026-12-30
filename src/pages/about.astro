@@ -99,9 +99,6 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
   .me .near .pixels {
     aspect-ratio: 80 / 72;
   }
-  .me .view img {
-    object-fit: cover;
-  }
   .me .route {
     display: block;
     width: 100%;
@@ -135,12 +132,6 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
   }
   .me .four .pixels {
     aspect-ratio: 1;
-  }
-  .me .picture img {
-    object-fit: cover;
-  }
-  .me .four .pixels:nth-child(n + 3) img {
-    object-position: bottom;
   }
   /* The page turns into the sky above the fort, in steps like the pictures */
   .me .end {

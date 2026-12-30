@@ -1,9 +1,9 @@
 /**
- * The printed dots behind Prem on the opening screen. They are small around the head, which reads as light,
- * and grow towards the edges. A wave runs through them once at the start and wherever someone presses,
+ * Printed dots, behind Prem on the opening screen and behind the words in the footer. They are small around the light
+ * and grow towards the edges. A wave runs through them once when they first show and wherever someone presses,
  * and they swell under the cursor. Nothing is drawn while nothing changes.
  */
-export function halftone(canvas: HTMLCanvasElement, portrait: HTMLElement) {
+export function halftone(canvas: HTMLCanvasElement, place: () => { x: number; y: number }) {
   const context = canvas.getContext('2d')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const area = canvas.parentElement!;
@@ -47,7 +47,7 @@ export function halftone(canvas: HTMLCanvasElement, portrait: HTMLElement) {
     frame ||= requestAnimationFrame(draw);
   };
 
-  const place = (event: PointerEvent) => {
+  const point = (event: PointerEvent) => {
     const box = canvas.getBoundingClientRect();
     return { x: event.clientX - box.left, y: event.clientY - box.top };
   };
@@ -57,7 +57,6 @@ export function halftone(canvas: HTMLCanvasElement, portrait: HTMLElement) {
     ask();
   };
 
-  let first = true;
   new ResizeObserver(() => {
     const sharp = Math.min(devicePixelRatio, 2);
     width = canvas.clientWidth;
@@ -66,19 +65,24 @@ export function halftone(canvas: HTMLCanvasElement, portrait: HTMLElement) {
     canvas.height = height * sharp;
     context.scale(sharp, sharp);
     context.fillStyle = getComputedStyle(canvas).color;
-    // The face is a quarter of the way down the picture. offsetLeft leaves out the centring.
-    light = { x: portrait.offsetLeft, y: portrait.offsetTop + portrait.offsetHeight * 0.25 };
-    if (first) wave(light);
-    first = false;
+    light = place();
     cancelAnimationFrame(frame);
     draw(performance.now());
   }).observe(canvas);
+  new IntersectionObserver(
+    ([entry], observer) => {
+      if (!entry!.isIntersecting) return;
+      observer.disconnect();
+      wave(light);
+    },
+    { rootMargin: '-20%' },
+  ).observe(canvas);
 
   if (calm) return;
-  area.addEventListener('pointerdown', (event) => wave(place(event)));
+  area.addEventListener('pointerdown', (event) => wave(point(event)));
   area.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse') return;
-    cursor = place(event);
+    cursor = point(event);
     ask();
   });
   area.addEventListener('pointerleave', () => {

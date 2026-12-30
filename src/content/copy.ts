@@ -145,12 +145,12 @@ export const copy = {
     ],
   },
   about: {
-    headline: confirmed("There's a person\nbehind the *pixels.*"),
+    headline: check("Zoom out.\nThere's a\nperson *here.*"),
     // From Prem's answers of 30 December 2026. The pictures are drawn by art/pixels.py until Prem sends photos.
     lead: check('You’ve seen the work. The rest is forts, food and a business that failed.'),
     life: [
       { file: 'forts', name: check('Treks') },
-      { file: 'pasta', name: check('Food') },
+      { file: 'cooking', name: check('Food') },
       { file: 'travel', name: check('Travel') },
       { file: 'games', name: check('Games') },
     ],
@@ -170,7 +170,7 @@ export const copy = {
         ],
       },
       {
-        files: ['cooking'],
+        files: ['pasta'],
         headline: check('I love to eat.\n*And to cook.*'),
         text: [check('I’m a foodie. Biryani and pasta are what I make, and what I’m known for.')],
       },
