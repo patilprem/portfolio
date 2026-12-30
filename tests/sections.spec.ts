@@ -168,6 +168,20 @@ test('the email can be copied from the footer', async ({ page, context }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('@');
 });
 
+test('the last word of the footer changes, and can be stopped', async ({ page }) => {
+  await page.goto('/');
+  const word = page.locator('.contact h2 em').first();
+  const seen = () => word.evaluate((em) => Number(getComputedStyle(em).opacity));
+  await word.scrollIntoViewIfNeeded();
+  await expect.poll(seen).toBe(0);
+  const others = () => page.$$eval('.contact h2 em', (ems) => ems.map((em) => getComputedStyle(em).opacity).join());
+  await page.getByRole('button', { name: 'Stop the changing word' }).click();
+  await page.waitForTimeout(700);
+  const before = await others();
+  await page.waitForTimeout(2800);
+  expect(await others()).toBe(before);
+});
+
 for (const width of [390, 1440]) {
   test(`each side project shows its real screen, and a link if it is live at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });

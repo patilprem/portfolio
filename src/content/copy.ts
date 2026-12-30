@@ -145,9 +145,9 @@ export const copy = {
     ],
   },
   about: {
-    headline: check("Zoom out.\nThere's a\nperson *here.*"),
+    headline: confirmed("What I do when\nI'm not pushing\n*pixels.*"),
     // From Prem's answers of 30 December 2026. The pictures are drawn by art/pixels.py until Prem sends photos.
-    lead: check('You’ve seen the work. The rest is forts, food and a business that failed.'),
+    lead: check('I trek to forts, cook biryani, travel and play cricket. All of it gives me ideas.'),
     life: [
       { file: 'forts', name: check('Treks') },
       { file: 'cooking', name: check('Food') },
@@ -231,6 +231,8 @@ export const copy = {
   },
   contact: {
     headline: confirmed("Let's make something\n*meaningful.*"),
+    // The last word changes to these in turn, as Prem asked. "Beautiful" and "impactful" are Prem's.
+    words: [confirmed('*beautiful.*'), check('*useful.*'), confirmed('*impactful.*'), check('*memorable.*')],
   },
 };
 

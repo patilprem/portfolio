@@ -33,7 +33,7 @@ const { about } = copy;
   }
   .about .words {
     display: grid;
-    gap: 16px;
+    gap: 24px;
   }
   .about .words p {
     font-size: var(--lead);
@@ -64,11 +64,11 @@ const { about } = copy;
   }
   @media (min-width: 900px) {
     .about {
-      grid-template: auto 1fr / 1fr 2fr;
+      grid-template: auto 1fr / 4fr 7.4fr;
       column-gap: 5%;
     }
     .about h2 {
-      font-size: clamp(2.5rem, 4.4vw, 5rem);
+      font-size: clamp(2.25rem, 3.9vw, 5rem);
     }
     .about ul {
       grid-row: 1 / 3;

@@ -1,12 +1,16 @@
 ---
-/** How every page ends: Prem's own headline in very large words, one address to write to, and the links. */
+/** How every page ends: Prem's own headline in very large words, whose last word changes, one address to write to, and the links. */
 import Copy from './Copy.astro';
 import { copy, links, name, role } from '../content/copy';
 ---
 
 <footer class="contact" id="contact">
   <canvas aria-hidden="true"></canvas>
-  <h2><Copy item={copy.contact.headline} /></h2>
+  <h2>
+    <Copy item={copy.contact.headline} />
+    <span class="others" aria-hidden="true">{copy.contact.words.map((word) => <span><Copy item={word} /></span>)}</span>
+  </h2>
+  <button class="pause" type="button" hidden aria-label="Stop the changing word"><span></span></button>
   <div class="middle">
     <div class="write">
       <p>Write to me</p>
@@ -39,13 +43,54 @@ import { copy, links, name, role } from '../content/copy';
 
   const footer = document.querySelector<HTMLElement>('.contact')!;
   const dots = footer.querySelector('canvas')!;
-  // The light is on the headline, so the dots grow towards the bottom right
-  halftone(dots, () => ({ x: dots.clientWidth * 0.2, y: dots.clientHeight * 0.2 }));
-
   const button = footer.querySelector<HTMLButtonElement>('.copy')!;
   const email = footer.querySelector('.email')!;
   const label = button.textContent!;
   button.hidden = false;
+
+  // The last word changes in place while the headline is in view. It has a line of its own, so nothing else moves.
+  const words = [...footer.querySelectorAll<HTMLElement>('h2 em')];
+  const pause = footer.querySelector<HTMLButtonElement>('.pause')!;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let now = 0;
+    let seen = false;
+    let stopped = false;
+    let timer = 0;
+    const move = (word: HTMLElement, from: number, to: number) =>
+      word.animate(
+        [
+          { opacity: from ? 0 : 1, transform: `translateY(${from}em)` },
+          { opacity: to ? 0 : 1, transform: `translateY(${to}em)` },
+        ],
+        { duration: 450, delay: from ? 150 : 0, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'both' },
+      );
+    const next = () => {
+      move(words[now]!, 0, -0.25);
+      now = (now + 1) % words.length;
+      move(words[now]!, 0.25, 0);
+    };
+    const play = () => {
+      clearInterval(timer);
+      if (seen && !stopped) timer = window.setInterval(next, 2400);
+    };
+    new IntersectionObserver(([entry]) => {
+      seen = entry!.isIntersecting;
+      play();
+    }).observe(words[0]!);
+    pause.hidden = false;
+    pause.addEventListener('click', () => {
+      stopped = !stopped;
+      pause.classList.toggle('stopped', stopped);
+      pause.setAttribute('aria-label', stopped ? 'Start the changing word' : 'Stop the changing word');
+      play();
+    });
+  }
+
+  // The light is on the headline, so the dots grow towards the bottom right
+  halftone(dots, () => ({ x: dots.clientWidth * 0.2, y: dots.clientHeight * 0.2 }), [
+    ...footer.querySelectorAll('h2 em, h2 .line:first-child, p, a, button, .small span'),
+  ]);
+
   button.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(email.textContent!);
@@ -81,7 +126,49 @@ import { copy, links, name, role } from '../content/copy';
     line-height: 0.93;
     letter-spacing: -0.065em;
   }
+  .contact h2 {
+    position: relative;
+  }
+  .contact .line:first-child {
+    width: fit-content;
+  }
+  .contact .others > span {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+  }
+  .contact .others em {
+    opacity: 0;
+  }
+  .contact .pause {
+    position: relative; /* In front of the headline, which is as wide as the page */
+    float: right;
+    width: 48px;
+    height: 48px;
+    margin-top: -48px;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .contact .pause[hidden] {
+    display: none;
+  }
+  .contact .pause span {
+    display: block;
+    width: 12px;
+    height: 14px;
+    margin: auto;
+    border-inline: 4px solid;
+  }
+  .contact .pause.stopped span {
+    width: 0;
+    border-block: 7px solid transparent;
+    border-inline: 12px solid;
+    border-right: 0;
+  }
   .contact em {
+    display: inline-block;
     color: var(--butter);
   }
   .contact :focus-visible {
@@ -121,7 +208,7 @@ import { copy, links, name, role } from '../content/copy';
   .contact .copy[hidden] {
     display: none;
   }
-  .contact :is(a, .copy):hover {
+  .contact :is(a, button):hover {
     color: var(--butter);
   }
   .contact nav {

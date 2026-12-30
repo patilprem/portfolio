@@ -11,6 +11,7 @@ function* walk(node: unknown): Generator<Copy> {
 const unseen = new Set([
   copy.hero.picture,
   copy.started.hint,
+  ...copy.contact.words,
   ...copy.started.prints.flatMap(({ title, alt }) => [title, alt]),
   ...Object.values(copy.work.beyond.images),
   ...copy.work.projects.map(({ study }) => study.button),
