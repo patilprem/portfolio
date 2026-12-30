@@ -156,14 +156,15 @@ export const copy = {
   },
   about: {
     headline: confirmed("There's a person\nbehind the *pixels.*"),
-    lead: check('When I’m not obsessing over pixels, this is where you’ll find me.'),
-    // The four things are from Prem's earlier portfolio. The lines are samples until Prem gives their own words. The pictures are drawn by art/pixels.py until Prem sends photos.
+    // From Prem's answers of 30 December 2026, shortened. The pictures are drawn by art/pixels.py until Prem sends photos.
+    lead: check('I take inspiration from everything I observe.'),
     life: [
-      { file: 'cooking', name: check('Biryani and pasta'), line: check('You can’t rush the layers.') },
-      { file: 'trek', name: check('A good trek'), line: check('Read the ground before the next step.') },
-      { file: 'travel', name: check('Travel'), line: check('Being new somewhere shows you what the signs forgot.') },
-      { file: 'games', name: check('Outdoor games'), line: check('Everyone plays better when the rules are clear.') },
+      { file: 'forts', name: check('Treks in Maharashtra, and Brahmatal'), line: check('Mostly forts, and forts are designed with strategy.') },
+      { file: 'cooking', name: check('In the kitchen'), line: check('I make biryani and pasta.') },
+      { file: 'travel', name: check('Travel'), line: check('I go to see different cultures.') },
+      { file: 'games', name: check('Outdoor games'), line: check('Cricket and volleyball.') },
     ],
+    friends: check('Friends say I’m good at my craft, and at paying attention to detail.'),
   },
   // Everything here is from the résumé, oldest first. `craft` colours the line: it turns blue where graphic design becomes product design.
   experience: {
