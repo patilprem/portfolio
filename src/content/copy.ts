@@ -177,12 +177,26 @@ export const copy = {
         check('You could see old walls. I see design, because every fort was planned with a strategy. Good products are, too.'),
       ],
     },
-    visuals: {
+    paper: {
       headline: check('On paper, I’m *an engineer.*'),
       text: [
-        check('My degree is in instrumentation, from Mumbai University. My career has been in design.'),
+        check('My degree is in instrumentation, from Mumbai University.'),
+        check('It took a business of my own, and the end of it, to make me a designer.'),
+      ],
+    },
+    business: {
+      headline: check('The business failed.\n*The design stayed.*'),
+      text: [
+        check('I started a dropshipping business and did all the design work for it myself: the logo, the ad creatives, everything.'),
+        check('I had enjoyed the design part, so when the business ended, I kept designing.'),
+      ],
+    },
+    visuals: {
+      headline: check('So I made it *my job.*'),
+      text: [
+        check('In 2018 I became a graphic designer.'),
         check(
-          'I started as a graphic designer in 2018. First came posts, emailers and newsletters for a travel company, then posts and motion graphics for an agency’s clients. That’s where I learned the ropes of making things look good.',
+          'First came posts, emailers and newsletters for a travel company, then posts and motion graphics for an agency’s clients. That’s where I learned the ropes of making things look good.',
         ),
       ],
       prints: [
@@ -193,7 +207,8 @@ export const copy = {
     products: {
       headline: check('Then looking good *wasn’t enough.*'),
       text: [
-        check('Before long, I wanted to go beyond aesthetics and help shape the way people actually use products. In 2021 I took an internship in UI and UX design. By July I was at Dhan.'),
+        check('Graphic design was mostly about the visual. I wanted to do something that could create a good impact.'),
+        check('That meant shaping the way people actually use products. In 2021 I took an internship in UI and UX design, and by July I was at Dhan.'),
         check('There I designed the Millions app, from the first idea to launch, working directly with the CEO, the product manager and the engineers. I also managed a team of six product designers.'),
       ],
     },
@@ -217,7 +232,7 @@ export const copy = {
       headline: check('And then *I log off.*'),
       text: [
         check('My hobbies are how I break through creative blocks.'),
-        check('I cook, and I’m known for my biryani and pasta. I play cricket and volleyball. I travel to see different cultures. And I trek, once all the way to Brahmatal, my one long trek so far.'),
+        check('I’m a foodie. I love to eat and I love to cook, and I’m known for my biryani and pasta. I play cricket and volleyball. I travel to see different cultures. And I trek, once all the way to Brahmatal, my one long trek so far.'),
         check('Friends say I’m good at my craft, and that I pay attention to detail.'),
       ],
       files: ['cooking', 'cricket', 'cultures', 'pasta', 'volleyball', 'brahmatal'],

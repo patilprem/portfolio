@@ -12,7 +12,7 @@ import Base from '../layouts/Base.astro';
 
 const { aboutPage: page } = copy;
 const prints = import.meta.glob<{ default: ImageMetadata }>('../sections/moodboard/*.webp', { eager: true });
-const { forts, visuals, products, form, making, life, end } = page;
+const { forts, paper, business, visuals, products, form, making, life, end } = page;
 ---
 
 <Base title={`About ${name}`} description={page.intro.text}>
@@ -27,6 +27,16 @@ const { forts, visuals, products, form, making, life, end } = page;
       <section>
         <h2><Copy item={forts.headline} /></h2>
         <div class="text">{forts.text.map((item) => <p><Copy item={item} /></p>)}</div>
+      </section>
+
+      <section>
+        <h2><Copy item={paper.headline} /></h2>
+        <div class="text">{paper.text.map((item) => <p><Copy item={item} /></p>)}</div>
+      </section>
+
+      <section class="band business">
+        <h2><Copy item={business.headline} /></h2>
+        <div class="text">{business.text.map((item) => <p><Copy item={item} /></p>)}</div>
       </section>
 
       <section>
@@ -53,7 +63,7 @@ const { forts, visuals, products, form, making, life, end } = page;
         <div class="text">{products.text.map((item) => <p><Copy item={item} /></p>)}</div>
       </section>
 
-      <section class="form">
+      <section class="band form">
         <h2><Copy item={form.headline} /></h2>
         <div class="text">{form.text.map((item) => <p><Copy item={item} /></p>)}</div>
       </section>
@@ -72,7 +82,7 @@ const { forts, visuals, products, form, making, life, end } = page;
         <div class="album">{life.files.map((file) => <Pixels file={file} />)}</div>
       </section>
 
-      <section class="end">
+      <section class="band end">
         <h2><Copy item={end.headline} /></h2>
         <div class="text">
           <p><Copy item={end.text} /></p>
@@ -115,7 +125,7 @@ const { forts, visuals, products, form, making, life, end } = page;
     gap: 20px 7%;
     padding: var(--space) var(--side);
   }
-  .me section + section:not(.form, .end, .form + section) {
+  .me section + section:not(.band, .band + section) {
     padding-top: 0;
   }
   .me h2 {
@@ -151,6 +161,9 @@ const { forts, visuals, products, form, making, life, end } = page;
     margin-top: 10px;
     font-size: 0.9375rem;
     line-height: 1.35;
+  }
+  .me .business {
+    background: var(--butter);
   }
   .me .form {
     background: var(--charcoal);
