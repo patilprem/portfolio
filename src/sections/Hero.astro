@@ -47,28 +47,24 @@ const [first, last] = name.split(' ');
   .hero h1 {
     height: var(--stage);
     color: var(--ivory);
-    font-size: 40vw;
+    font-size: min(28.5vw, var(--stage) * 0.27);
     line-height: 0.8;
     letter-spacing: -0.065em;
   }
   .hero h1 span {
     position: absolute;
-    top: 4.5vw;
-    left: 4vw;
+    top: 5vw;
+    left: 4.4vw;
   }
-  /* On phones the last name stands in front, below the face */
+  /* On phones the names are stacked, and Prem stands to the right so both can be read */
   .hero h1 span + span {
-    z-index: 1;
-    top: calc(var(--stage) - 0.86em);
-    right: 7vw;
-    left: auto;
-    color: var(--butter);
+    top: calc(5vw + 0.83em);
   }
   .hero picture img {
     position: absolute;
     top: calc(var(--stage) - var(--tall));
-    left: 50%;
-    --tall: min(var(--stage) * 0.84, 122vw);
+    left: 75%;
+    --tall: min(max(var(--stage) - 22vw, var(--stage) * 0.7), 122vw);
     width: auto;
     max-width: none;
     height: var(--tall);
@@ -129,12 +125,12 @@ const [first, last] = name.split(' ');
       left: calc(var(--side) - 0.06em);
     }
     .hero h1 span + span {
-      z-index: auto;
-      color: inherit;
       top: clamp(20px, 5svh, 64px);
       right: calc(var(--side) + 0.03em);
+      left: auto;
     }
     .hero picture img {
+      left: 50%;
       --tall: min(var(--stage) * 0.92, 43vw);
     }
     .hero .strip p {
