@@ -18,7 +18,7 @@ export function halftone(canvas: HTMLCanvasElement, portrait: HTMLElement) {
 
   const draw = (now: number) => {
     frame = 0;
-    const gap = width < 900 ? 13 : 17;
+    const gap = width < 900 ? 10 : 12;
     const reach = Math.hypot(Math.max(light.x, width - light.x), Math.max(light.y, height - light.y));
     waves = waves.filter(({ start }) => (now - start) * speed < reach * 1.6);
     const goal = cursor ? 1 : 0;
@@ -30,12 +30,12 @@ export function halftone(canvas: HTMLCanvasElement, portrait: HTMLElement) {
     for (let row = 0, y = 0; y < height + gap; row += 1, y = (row * gap) / 2)
       for (let x = row % 2 ? gap / 2 : 0; x < width + gap; x += gap) {
         const far = Math.min(1, Math.hypot(x - light.x, y - light.y) / (reach * 0.92));
-        let size = 0.05 + 0.4 * far ** 1.25;
+        let size = 0.06 + 0.24 * far ** 1.25;
         for (const wave of waves) {
           const off = Math.hypot(x - wave.x, y - wave.y) - (now - wave.start) * speed;
-          size += 0.2 * Math.exp(-((off / 46) ** 2));
+          size += 0.07 * Math.exp(-((off / 70) ** 2));
         }
-        if (cursor && swell) size += 0.2 * swell * Math.exp(-((Math.hypot(x - cursor.x, y - cursor.y) / 80) ** 2));
+        if (cursor && swell) size += 0.08 * swell * Math.exp(-((Math.hypot(x - cursor.x, y - cursor.y) / 110) ** 2));
         const radius = Math.min(size, 0.56) * gap * 0.72;
         context.moveTo(x + radius, y);
         context.arc(x, y, radius, 0, Math.PI * 2);
