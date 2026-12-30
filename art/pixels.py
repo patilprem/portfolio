@@ -86,54 +86,6 @@ def forts():
     return image
 
 
-def brahmatal():
-    image, d = canvas('#8E9BFF')
-    d.rectangle((0, 0, 31, 8), fill='#5A6BFF')
-    for x, y in ((4, 3), (11, 6), (17, 2), (24, 5), (29, 3), (8, 10)):
-        d.point((x, y), fill='#FFFFFF')
-    d.polygon(((-10, 27), (8, 9), (24, 27)), fill='#FFFFFF')
-    d.polygon(((8, 9), (24, 27), (12, 27), (9, 18)), fill='#C9D3FF')
-    d.polygon(((10, 27), (25, 13), (42, 27)), fill='#F1F4FF')
-    d.polygon(((25, 13), (42, 27), (28, 27), (27, 20)), fill='#B5C1FA')
-    d.rectangle((0, 27, 31, 39), fill='#FFFFFF')
-    # The lake
-    d.ellipse((3, 27, 28, 33), fill='#304FFE')
-    d.rectangle((8, 29, 14, 29), fill='#8E9BFF')
-    d.rectangle((16, 31, 22, 31), fill='#8E9BFF')
-    # A tent
-    d.polygon(((18, 38), (23, 32), (28, 38)), fill='#F2703A')
-    d.polygon(((21, 38), (23, 34), (25, 38)), fill='#7C3219')
-    d.rectangle((16, 39, 30, 39), fill='#DDE4FA')
-    for x, y in ((3, 38), (6, 37), (9, 37), (12, 36)):
-        d.point((x, y), fill='#B5C1FA')
-    return image
-
-
-def pasta():
-    image, d = canvas('#0B3B2E')
-    d.rectangle((0, 32, 31, 39), fill='#082C22')
-    # A nest of spaghetti
-    rng = random.Random(2)
-    for y in range(13, 23):
-        half = {13: 3, 14: 6, 15: 8, 16: 9, 17: 10, 18: 11, 19: 11, 20: 11, 21: 11, 22: 11}[y]
-        for x in range(16 - half, 16 + half):
-            d.point((x, y), fill='#F5E69B' if (x + y * 2 + rng.randint(0, 1)) % 4 < 2 else '#E5B84C')
-    d.rectangle((12, 13, 19, 15), fill='#D8432B')
-    d.rectangle((10, 15, 21, 17), fill='#D8432B')
-    d.rectangle((13, 14, 15, 14), fill='#F2705A')
-    d.rectangle((15, 11, 17, 12), fill='#35A05F')
-    d.rectangle((17, 10, 19, 11), fill='#5CC27F')
-    for x, y in ((11, 16), (18, 16), (20, 17), (14, 16)):
-        d.point((x, y), fill='#FFFDF4')
-    # Bowl
-    d.rectangle((3, 22, 28, 23), fill='#FFFFFF')
-    for y, inset in ((24, 4), (25, 4), (26, 5), (27, 5), (28, 6), (29, 7), (30, 9), (31, 11)):
-        d.rectangle((inset, y, 31 - inset, y), fill='#D6CEFF')
-        d.rectangle((26 - inset, y, 31 - inset, y), fill='#A99CF0')
-    d.rectangle((11, 32, 20, 32), fill='#A99CF0')
-    return image
-
-
 def travel():
     image, d = canvas('#304FFE')
     # A window seat
@@ -263,7 +215,7 @@ def cultures():
 
 
 def cover():
-    """The wide picture at the top of /about/. On phones only the middle 80 pixels show."""
+    """The fort at the end of /about/. On phones only the middle 80 pixels show."""
     image = Image.new('RGB', (192, 72), '#D6CEFF')
     d = ImageDraw.Draw(image)
     d.rectangle((0, 18, 191, 30), fill='#E6DFFF')
@@ -316,16 +268,106 @@ def cover():
     for bx, by in ((14, 62), (40, 58), (62, 64), (72, 50), (140, 62), (166, 58), (182, 66), (120, 56)):
         d.rectangle((bx, by, bx + 5, by + 2), fill='#0B3B2E')
         d.rectangle((bx + 1, by - 1, bx + 4, by - 1), fill='#0B3B2E')
-    for px, py, shirt, bag in ((89, 54, '#304FFE', '#F2703A'), (101, 46, '#B3261E', '#F5E69B')):
-        d.rectangle((px + 1, py, px + 2, py + 1), fill='#171717')
-        d.rectangle((px, py + 2, px + 3, py + 5), fill=shirt)
-        d.rectangle((px, py + 2, px + 1, py + 4), fill=bag)
-        d.rectangle((px, py + 6, px, py + 8), fill='#171717')
-        d.rectangle((px + 3, py + 6, px + 3, py + 8), fill='#171717')
+    walker(d, 89, 54, '#304FFE', '#F2703A')
+    walker(d, 101, 46, '#B3261E', '#F5E69B')
     return image
 
 
-for draw in (cover, forts, brahmatal, cooking, pasta, travel, cultures, games, cricket, volleyball):
+def walker(d, x, y, shirt, bag):
+    d.rectangle((x + 1, y, x + 2, y + 1), fill='#171717')
+    d.rectangle((x, y + 2, x + 3, y + 5), fill=shirt)
+    d.rectangle((x, y + 2, x + 1, y + 4), fill=bag)
+    d.rectangle((x, y + 6, x, y + 8), fill='#171717')
+    d.rectangle((x + 3, y + 6, x + 3, y + 8), fill='#171717')
+
+
+def start():
+    """The wide picture at the top of /about/: the same fort, still far away. The path leaves at the bottom, in the middle."""
+    image = Image.new('RGB', (192, 56), '#D6CEFF')
+    d = ImageDraw.Draw(image)
+    d.rectangle((0, 12, 191, 22), fill='#E6DFFF')
+    d.rectangle((0, 22, 191, 55), fill='#F3EEFF')
+    d.ellipse((72, 6, 82, 16), fill='#F5E69B')
+    for x, y, w in ((22, 8, 16), (26, 6, 8), (146, 11, 18), (151, 9, 9)):
+        d.rectangle((x, y, x + w, y + 1), fill='#FFFFFF')
+
+    def ridge(points, colour):
+        d.polygon([(0, 56), *points, (192, 56)], fill=colour)
+
+    ridge([(0, 28), (20, 19), (40, 28), (62, 21), (84, 29), (110, 24), (134, 29), (158, 18), (176, 26), (192, 23)], '#A9B3FF')
+    for x, y in ((20, 19), (158, 18)):
+        d.polygon(((x - 5, y + 4), (x, y), (x + 5, y + 5), (x + 1, y + 4), (x - 1, y + 6)), fill='#FFFFFF')
+    ridge([(0, 34), (34, 31), (70, 36), (98, 30), (106, 23), (122, 23), (130, 31), (160, 35), (192, 31)], '#5A6BFF')
+    # The fort, small
+    d.rectangle((107, 18, 121, 23), fill='#6B4A35')
+    for x in (105, 112, 120):
+        d.rectangle((x, 16, x + 3, 23), fill='#855C42')
+        d.rectangle((x + 3, 16, x + 3, 23), fill='#5A3C2A')
+    d.rectangle((113, 10, 113, 15), fill='#171717')
+    d.rectangle((114, 10, 117, 11), fill='#F2703A')
+    ridge([(0, 44), (40, 38), (90, 42), (140, 37), (192, 42)], '#35A05F')
+    ridge([(0, 50), (50, 46), (96, 47), (150, 45), (192, 50)], '#1F7A4D')
+    # The path, wide in front and narrow at the hills
+    for y, x, w in ((41, 106, 2), (42, 104, 2), (43, 102, 3), (44, 100, 3), (45, 99, 3), (46, 98, 4), (47, 97, 4), (48, 96, 4),
+                    (49, 95, 5), (50, 94, 5), (51, 94, 5), (52, 93, 6), (53, 93, 6), (54, 93, 6), (55, 93, 6)):
+        d.rectangle((x, y, x + w - 1, y), fill='#F5E69B' if y % 2 else '#E2C75E')
+    for bx, by in ((20, 50), (64, 50), (128, 50), (170, 51)):
+        d.rectangle((bx, by, bx + 5, by + 2), fill='#0B3B2E')
+        d.rectangle((bx + 1, by - 1, bx + 4, by - 1), fill='#0B3B2E')
+    walker(d, 90, 40, '#304FFE', '#F2703A')
+    walker(d, 102, 35, '#B3261E', '#F5E69B')
+    return image
+
+
+def parcel():
+    """For the dropshipping business: a parcel, with a logo being drawn on it."""
+    image = Image.new('RGB', (40, 32), '#F5E69B')
+    d = ImageDraw.Draw(image)
+    d.rectangle((0, 26, 39, 31), fill='#E2C75E')
+    d.rectangle((7, 11, 28, 28), fill='#C98B52')
+    d.rectangle((25, 11, 28, 28), fill='#A66C39')
+    d.rectangle((7, 11, 28, 13), fill='#DDA468')
+    d.rectangle((15, 11, 19, 17), fill='#F7DCA0')
+    d.rectangle((8, 29, 30, 29), fill='#C4A63F')
+    # The logo: a star, half coloured in
+    for y, x, w in ((18, 14, 1), (19, 13, 3), (20, 11, 7), (21, 12, 5), (22, 12, 5), (23, 11, 7), (24, 11, 2), (24, 16, 2)):
+        d.rectangle((x, y, x + w - 1, y), fill='#304FFE')
+    # Pencil
+    for step in range(12):
+        x, y = 19 + step, 19 - step
+        d.rectangle((x, y - 1, x + 2, y + 1), fill='#F2703A' if step > 2 else '#F7DCA0')
+        if step > 2:
+            d.point((x + 2, y + 1), fill='#B84A1E')
+    d.rectangle((18, 20, 19, 20), fill='#171717')
+    d.rectangle((30, 5, 33, 7), fill='#FFFFFF')
+    d.rectangle((32, 4, 34, 5), fill='#D6CEFF')
+    return image
+
+
+def product():
+    """For the move to product design: a plain phone and a pointer. It is nobody's real screen."""
+    image = Image.new('RGB', (40, 32), '#304FFE')
+    d = ImageDraw.Draw(image)
+    d.rectangle((0, 27, 39, 31), fill='#1E36C9')
+    d.rounded_rectangle((12, 2, 27, 29), 2, fill='#171717')
+    d.rectangle((13, 4, 26, 27), fill='#F8F7F4')
+    d.rectangle((15, 6, 21, 7), fill='#171717')
+    for y in (10, 14, 18):
+        d.rectangle((15, y, 24, y + 2), fill='#DFE8FF')
+        d.rectangle((16, y + 1, 16 + (22 - y) // 3 + 2, y + 1), fill='#8E9BFF')
+    d.rectangle((15, 23, 24, 25), fill='#F2703A')
+    d.rectangle((18, 24, 21, 24), fill='#FFFFFF')
+    # Pointer, with a white edge
+    arrow = ('X', 'XX', 'XXX', 'XXXX', 'XXXXX', 'XXX', 'X XX')
+    for edge, colour in ((1, '#FFFFFF'), (0, '#171717')):
+        for row, line in enumerate(arrow):
+            for column, mark in enumerate(line):
+                if mark == 'X':
+                    d.rectangle((25 + column - edge, 22 + row - edge, 25 + column + edge, 22 + row + edge), fill=colour)
+    return image
+
+
+for draw in (start, cover, parcel, product, forts, cooking, travel, cultures, games, cricket, volleyball):
     picture = draw()
     picture.save(f'{OUT}{draw.__name__}.webp', lossless=True)
     picture.resize((picture.width // 8, picture.height // 8), Image.Resampling.BOX).save(f'{OUT}{draw.__name__}-rough.webp', lossless=True)

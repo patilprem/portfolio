@@ -170,76 +170,40 @@ export const copy = {
   aboutPage: {
     title: check('I notice how things are *designed.*'),
     intro: check('I’m Prem, a product designer from Mumbai. I take inspiration from everything I observe: an unusual street sign, a pattern in nature, a fort on a hill.'),
-    forts: {
-      headline: check('A fort is a strategy *you can walk through.*'),
-      text: [
-        check('I’ve done several treks in Maharashtra, and most of them lead to forts.'),
-        check('You could see old walls. I see design, because every fort was planned with a strategy. Good products are, too.'),
-      ],
-    },
-    paper: {
-      headline: check('On paper, I’m *an engineer.*'),
-      text: [
-        check('My degree is in instrumentation, from Mumbai University.'),
-        check('It took a business of my own, and the end of it, to make me a designer.'),
-      ],
-    },
-    business: {
-      headline: check('The business failed.\n*The design stayed.*'),
-      text: [
-        check('I started a dropshipping business and did all the design work for it myself: the logo, the ad creatives, everything.'),
-        check('I had enjoyed the design part, so when the business ended, I kept designing.'),
-      ],
-    },
-    visuals: {
-      headline: check('So I made it *my job.*'),
-      text: [
-        check('In 2018 I became a graphic designer.'),
-        check(
-          'First came posts, emailers and newsletters for a travel company, then posts and motion graphics for an agency’s clients. That’s where I learned the ropes of making things look good.',
-        ),
-      ],
-      prints: [
-        { file: 'dubai', alt: check('Dubai Adventure: a white car throws up sand in front of the lettering.'), note: check('For Sperto, the travel company') },
-        { file: 'wfh', alt: check('Work from home: the letters W, F and H become a desk with a laptop, a person and a stove.'), note: check('For Wizspk, the agency') },
-      ],
-    },
-    products: {
-      headline: check('Then looking good *wasn’t enough.*'),
-      text: [
-        check('Graphic design was mostly about the visual. I wanted to do something that could create a good impact.'),
-        check('That meant shaping the way people actually use products. In 2021 I took an internship in UI and UX design, and by July I was at Dhan.'),
-        check('There I designed the Millions app, from the first idea to launch, working directly with the CEO, the product manager and the engineers. I also managed a team of six product designers.'),
-      ],
-    },
-    form: {
-      headline: check('The job *nobody picked up.*'),
-      text: [
-        check('If you want to know how I work, ask me about a form.'),
-        check('The account opening form at Dhan was important, and no one else had picked it up. So I did. I set up its fields and kept it updated with every new regulatory circular.'),
-        check('It isn’t the glamorous kind of design. It’s the kind that has to be right.'),
-      ],
-    },
-    making: {
-      headline: check('After work, *I make more.*'),
-      text: [
-        check('In my own time I build products with Claude Code, and I do all of it: the design, the code, the launch and the marketing.'),
-        check('One makes wedding invitations. One puts designs on T-shirts. One turns made-up chats into videos. And one is a trading platform I built just for myself. Right now I’m learning 3D design and Rive.'),
-      ],
-      link: check('See what I’ve made'),
-    },
-    life: {
-      headline: check('And then *I log off.*'),
-      text: [
-        check('My hobbies are how I break through creative blocks.'),
-        check('I’m a foodie. I love to eat and I love to cook, and I’m known for my biryani and pasta. I play cricket and volleyball. I travel to see different cultures. And I trek, once all the way to Brahmatal, my one long trek so far.'),
-        check('Friends say I’m good at my craft, and that I pay attention to detail.'),
-      ],
-      files: ['cooking', 'cricket', 'cultures', 'pasta', 'volleyball', 'brahmatal'],
-    },
+    chapters: [
+      {
+        file: 'parcel',
+        headline: check('The business failed.\n*The design stayed.*'),
+        text: [
+          check('On paper, I’m an engineer. What made me a designer was a dropshipping business. I did all the design work for it: the logo, the ad creatives, everything.'),
+          check('The business didn’t last, but I had enjoyed designing for it. So I kept designing, and it became my job.'),
+        ],
+      },
+      {
+        file: 'product',
+        headline: check('Looking good\n*wasn’t enough.*'),
+        text: [
+          check('Those first jobs were in graphic design, and the work was mostly visual. I wanted to do something that could create a good impact, so I moved to product design.'),
+          check('In 2021 I joined Dhan. There I designed the Millions app from the first idea to launch, and managed a team of six product designers. I also took on the account opening form, an important job that no one else had picked up.'),
+        ],
+      },
+      {
+        file: 'cooking',
+        more: ['cricket', 'volleyball', 'cultures'],
+        headline: check('After work,\n*I keep making.*'),
+        text: [
+          check('Sometimes it’s a product of my own, where I do everything from the design to the marketing. Sometimes it’s biryani or pasta. I’m a foodie, and I love to cook as much as I love to eat.'),
+          check('The rest of the time, I’m playing cricket or volleyball, or travelling to see a different culture. Friends say I’m good at my craft, and that I pay attention to detail.'),
+        ],
+        link: check('See the products I’ve made'),
+      },
+    ],
     end: {
-      headline: check('I’m here to *solve problems.*'),
-      text: check('I believe digital experiences should feel intuitive, with no need for a manual the size of a novel. If you’re working on one, or just want to talk design, let’s connect.'),
+      headline: check('And I walk\n*to forts.*'),
+      text: [
+        check('I’ve done several treks in Maharashtra, and most of them lead to forts. You could see old walls. I see design, because every fort was planned with a strategy.'),
+        check('Good products are, too. If you’re working on one, let’s talk.'),
+      ],
       talk: check('Let’s talk'),
       work: check('See my work'),
     },

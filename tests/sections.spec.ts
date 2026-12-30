@@ -111,6 +111,15 @@ test('scrolling clears up the pictures of life outside work, and draws the work 
   await expect(rough).toHaveCSS('opacity', '0');
 });
 
+test('a route leads through the page about Prem, and draws itself on the way', async ({ page }) => {
+  await page.goto('/about/');
+  const paths = page.locator('.me .route path');
+  await expect(paths).toHaveCount(4);
+  expect(await paths.first().evaluate((path) => getComputedStyle(path).getPropertyValue('animation-timeline'))).toBe('view()');
+  await page.getByRole('heading', { name: 'to forts' }).scrollIntoViewIfNeeded();
+  await expect(paths.nth(2)).toHaveCSS('clip-path', 'inset(-10%)');
+});
+
 test('the graphic design work leads straight to the product work', async ({ page }) => {
   await page.goto('/');
   expect(await page.$$eval('main > section', (all) => all.map(({ id }) => id))).toEqual(['', 'journey', 'work', 'playground', 'about', 'experience', 'tools', 'contact']);
