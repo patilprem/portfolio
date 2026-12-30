@@ -166,29 +166,68 @@ export const copy = {
     ],
     more: check('More about me'),
   },
-  // The page at /about/, from the same answers. The story is from Prem's earlier portfolio, shortened.
+  // The page at /about/, one story in Prem's voice. Facts come only from Prem's answers of 30 December 2026, the public résumé and the earlier portfolio.
   aboutPage: {
-    title: check('About *me.*'),
-    story: [
-      check(
-        'My design journey started in graphic design, where I learned the ropes of making things visually appealing. Before long, I realised I wanted to go beyond aesthetics. I wanted to help shape the way people actually use products.',
-      ),
-      check('At the end of the day, I’m here to solve problems. I believe digital experiences should feel intuitive.'),
-    ],
-    inspiration: check('I take inspiration from *everything I observe.*'),
-    chapters: [
-      {
-        files: ['forts', 'brahmatal'],
-        headline: check('Forts are designed *with strategy.*'),
-        text: check('I’ve done several treks in Maharashtra, and most of them are about forts. My one long trek was Brahmatal.'),
-      },
-      { files: ['travel', 'cultures'], headline: check('I travel to see *different cultures.*') },
-      { files: ['cooking', 'pasta'], headline: check('I make biryani *and pasta.*') },
-      { files: ['cricket', 'volleyball'], headline: check('Outdoors, it’s cricket *and volleyball.*') },
-    ],
-    friends: check('Friends say I’m good at my craft, and at *paying attention to detail.*'),
-    work: check('See my work'),
-    talk: check('Let’s talk'),
+    title: check('I notice how things are *designed.*'),
+    intro: check('I’m Prem, a product designer from Mumbai. I take inspiration from everything I observe: an unusual street sign, a pattern in nature, a fort on a hill.'),
+    forts: {
+      headline: check('A fort is a strategy *you can walk through.*'),
+      text: [
+        check('I’ve done several treks in Maharashtra, and most of them lead to forts.'),
+        check('You could see old walls. I see design, because every fort was planned with a strategy. Good products are, too.'),
+      ],
+    },
+    visuals: {
+      headline: check('On paper, I’m *an engineer.*'),
+      text: [
+        check('My degree is in instrumentation, from Mumbai University. My career has been in design.'),
+        check(
+          'I started as a graphic designer in 2018. First came posts, emailers and newsletters for a travel company, then posts and motion graphics for an agency’s clients. That’s where I learned the ropes of making things look good.',
+        ),
+      ],
+      prints: [
+        { file: 'dubai', alt: check('Dubai Adventure: a white car throws up sand in front of the lettering.'), note: check('For Sperto, the travel company') },
+        { file: 'wfh', alt: check('Work from home: the letters W, F and H become a desk with a laptop, a person and a stove.'), note: check('For Wizspk, the agency') },
+      ],
+    },
+    products: {
+      headline: check('Then looking good *wasn’t enough.*'),
+      text: [
+        check('Before long, I wanted to go beyond aesthetics and help shape the way people actually use products. In 2021 I took an internship in UI and UX design. By July I was at Dhan.'),
+        check('There I designed the Millions app, from the first idea to launch, working directly with the CEO, the product manager and the engineers. I also managed a team of six product designers.'),
+      ],
+    },
+    form: {
+      headline: check('The job *nobody picked up.*'),
+      text: [
+        check('If you want to know how I work, ask me about a form.'),
+        check('The account opening form at Dhan was important, and no one else had picked it up. So I did. I set up its fields and kept it updated with every new regulatory circular.'),
+        check('It isn’t the glamorous kind of design. It’s the kind that has to be right.'),
+      ],
+    },
+    making: {
+      headline: check('After work, *I make more.*'),
+      text: [
+        check('In my own time I build products with Claude Code, and I do all of it: the design, the code, the launch and the marketing.'),
+        check('One makes wedding invitations. One puts designs on T-shirts. One turns made-up chats into videos. And one is a trading platform I built just for myself. Right now I’m learning 3D design and Rive.'),
+      ],
+      link: check('See what I’ve made'),
+    },
+    life: {
+      headline: check('And then *I log off.*'),
+      text: [
+        check('My hobbies are how I break through creative blocks.'),
+        check('I cook, and I’m known for my biryani and pasta. I play cricket and volleyball. I travel to see different cultures. And I trek, once all the way to Brahmatal, my one long trek so far.'),
+        check('Friends say I’m good at my craft, and that I pay attention to detail.'),
+      ],
+      files: ['cooking', 'cricket', 'cultures', 'pasta', 'volleyball', 'brahmatal'],
+    },
+    end: {
+      headline: check('I’m here to *solve problems.*'),
+      text: check('I believe digital experiences should feel intuitive, with no need for a manual the size of a novel. If you’re working on one, or just want to talk design, let’s connect.'),
+      talk: check('Let’s talk'),
+      work: check('See my work'),
+    },
   },
   // Everything here is from the résumé, oldest first. `craft` colours the line: it turns blue where graphic design becomes product design.
   experience: {

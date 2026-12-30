@@ -262,7 +262,70 @@ def cultures():
     return image
 
 
-for draw in (forts, brahmatal, cooking, pasta, travel, cultures, games, cricket, volleyball):
+def cover():
+    """The wide picture at the top of /about/. On phones only the middle 80 pixels show."""
+    image = Image.new('RGB', (192, 72), '#D6CEFF')
+    d = ImageDraw.Draw(image)
+    d.rectangle((0, 18, 191, 30), fill='#E6DFFF')
+    d.rectangle((0, 30, 191, 71), fill='#F3EEFF')
+    d.ellipse((116, 7, 130, 21), fill='#F5E69B')
+    for x, y, w in ((20, 10, 16), (24, 8, 8), (150, 14, 18), (155, 12, 9), (63, 15, 12), (67, 13, 5)):
+        d.rectangle((x, y, x + w, y + 1), fill='#FFFFFF')
+
+    def ridge(points, colour):
+        d.polygon([(0, 72), *points, (192, 72)], fill=colour)
+
+    ridge([(0, 36), (18, 26), (30, 33), (48, 21), (66, 35), (88, 28), (112, 38), (140, 24), (160, 34), (178, 27), (192, 35)], '#A9B3FF')
+    for x, y in ((48, 21), (18, 26), (140, 24)):
+        d.polygon(((x - 5, y + 4), (x, y), (x + 5, y + 5), (x + 1, y + 4), (x - 1, y + 6)), fill='#FFFFFF')
+    ridge([(0, 46), (24, 38), (52, 45), (70, 40), (130, 42), (158, 36), (192, 46)], '#5A6BFF')
+    ridge([(0, 58), (30, 52), (58, 49), (68, 36), (122, 36), (134, 50), (160, 50), (192, 57)], '#1F7A4D')
+    d.polygon(((96, 72), (100, 36), (122, 36), (134, 50), (160, 50), (192, 57), (192, 72)), fill='#14613B')
+
+    # The fort: a long wall with round towers, a gate, a hall and a flag
+    d.rectangle((86, 20, 104, 30), fill='#855C42')
+    d.rectangle((84, 18, 106, 19), fill='#5A3C2A')
+    for x in range(88, 104, 4):
+        d.rectangle((x, 23, x + 1, 26), fill='#171717')
+    d.rectangle((68, 29, 122, 38), fill='#6B4A35')
+    for x in range(68, 122, 3):
+        d.rectangle((x, 28, x + 1, 28), fill='#6B4A35')
+    for x in range(72, 120, 9):
+        d.point((x, 33), fill='#171717')
+    for x in (64, 80, 104, 119):
+        d.rectangle((x, 25, x + 7, 40), fill='#855C42')
+        d.rectangle((x + 6, 25, x + 7, 40), fill='#5A3C2A')
+        for step in (0, 3, 6):
+            d.rectangle((x + step, 24, x + step + 1, 24), fill='#855C42')
+        d.rectangle((x + 3, 30, x + 3, 32), fill='#171717')
+    d.rectangle((91, 29, 100, 38), fill='#855C42')
+    d.rectangle((93, 32, 98, 38), fill='#171717')
+    d.rectangle((94, 31, 97, 31), fill='#171717')
+    d.rectangle((95, 7, 95, 18), fill='#171717')
+    d.rectangle((96, 7, 102, 9), fill='#F2703A')
+    d.rectangle((96, 10, 99, 11), fill='#F2703A')
+
+    # Steps from the gate down the hill
+    x = 93.0
+    for y in range(39, 72):
+        x += (-0.9 if (y // 6) % 2 else 0.9) * (1 + (y - 39) / 30)
+        width = 4 + (y - 39) // 5
+        d.rectangle((round(x), y, round(x) + width, y), fill='#F5E69B' if y % 2 else '#E2C75E')
+
+    # Bushes, and two people on the way up
+    for bx, by in ((14, 62), (40, 58), (62, 64), (72, 50), (140, 62), (166, 58), (182, 66), (120, 56)):
+        d.rectangle((bx, by, bx + 5, by + 2), fill='#0B3B2E')
+        d.rectangle((bx + 1, by - 1, bx + 4, by - 1), fill='#0B3B2E')
+    for px, py, shirt, bag in ((89, 54, '#304FFE', '#F2703A'), (101, 46, '#B3261E', '#F5E69B')):
+        d.rectangle((px + 1, py, px + 2, py + 1), fill='#171717')
+        d.rectangle((px, py + 2, px + 3, py + 5), fill=shirt)
+        d.rectangle((px, py + 2, px + 1, py + 4), fill=bag)
+        d.rectangle((px, py + 6, px, py + 8), fill='#171717')
+        d.rectangle((px + 3, py + 6, px + 3, py + 8), fill='#171717')
+    return image
+
+
+for draw in (cover, forts, brahmatal, cooking, pasta, travel, cultures, games, cricket, volleyball):
     picture = draw()
     picture.save(f'{OUT}{draw.__name__}.webp', lossless=True)
-    picture.resize((4, 5), Image.Resampling.BOX).save(f'{OUT}{draw.__name__}-rough.webp', lossless=True)
+    picture.resize((picture.width // 8, picture.height // 8), Image.Resampling.BOX).save(f'{OUT}{draw.__name__}-rough.webp', lossless=True)

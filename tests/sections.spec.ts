@@ -92,7 +92,7 @@ test('the home page leads to the page about Prem, and back to the work', async (
   await page.goto('/');
   await page.getByRole('link', { name: 'More about me' }).click();
   await expect(page).toHaveURL(/\/about\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('About me.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('I notice how things are designed.');
   await page.getByRole('link', { name: 'See my work' }).click();
   await expect(page.locator('#work')).toBeInViewport();
 });
