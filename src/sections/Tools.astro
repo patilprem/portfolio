@@ -8,7 +8,10 @@ const icons = import.meta.glob<string>('./tools/*.svg', { eager: true, query: '?
 ---
 
 <section class="software" id="tools" aria-labelledby="tools-title">
-  <h2 id="tools-title"><Copy item={tools.headline} /></h2>
+  <div class="words">
+    <h2 id="tools-title"><Copy item={tools.headline} /></h2>
+    <p><Copy item={tools.lead} /></p>
+  </div>
   <div class="groups">
     {
       tools.groups.map(({ name, items }) => (
@@ -34,6 +37,12 @@ const icons = import.meta.glob<string>('./tools/*.svg', { eager: true, query: '?
     display: grid;
     gap: 40px 7%;
     padding: var(--space) var(--side);
+  }
+  .software .words p {
+    max-width: 22em;
+    margin-top: 20px;
+    font-size: var(--lead);
+    line-height: 1.45;
   }
   .software .groups > div {
     display: grid;

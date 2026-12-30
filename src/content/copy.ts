@@ -24,8 +24,8 @@ export const copy = {
   hero: {
     // Prem asked for "something like I love to solve problems using design"
     line: check('I love solving problems with *design.*'),
-    // Prem: "no need to mention name here", because the poster shows it
-    lead: check('I started out making things look good. Now I make them work too, designing investing products at Millions.'),
+    // Prem: "no need to mention name here", because the poster shows it. The journey is told further down, so this only says what Prem does now.
+    lead: check('Self-taught product designer at Millions, making investing feel simple.'),
     story: confirmed('Explore my story'),
     work: confirmed('View selected work'),
     picture: check('Prem Patil in black and white, leaning on folded arms and smiling, in a striped shirt.'),
@@ -165,7 +165,7 @@ export const copy = {
         files: ['parcel'],
         headline: check('The business failed.\n*The design stayed.*'),
         text: [
-          check('On paper, I’m an engineer. But I started a dropshipping business, and I did all the design for it myself: the logo, the ad creatives, everything.'),
+          check('On paper, I’m an engineer. As a designer, I’m self-taught. I started a dropshipping business and did all the design for it myself: the logo, the ad creatives, everything.'),
           check('The business didn’t last. But designing was the part I enjoyed, so I kept going.'),
         ],
       },
@@ -212,6 +212,8 @@ export const copy = {
   // From the résumé, except the last group, which is from Prem's earlier portfolio. Icons are in src/sections/tools.
   tools: {
     headline: check('Tools I\n*work with.*'),
+    // Prem, 30 December 2026: "self learner & fast adopter"
+    lead: check('I learn on my own, and I pick up new tools fast.'),
     groups: [
       { name: 'Design', items: [{ icon: 'figma', name: check('Figma') }, { icon: 'adobe', name: check('Adobe Creative Suite') }] },
       {
