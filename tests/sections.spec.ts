@@ -122,7 +122,7 @@ test('a route leads through the page about Prem, and draws itself on the way', a
 
 test('the graphic design work leads straight to the product work', async ({ page }) => {
   await page.goto('/');
-  expect(await page.$$eval('main > section', (all) => all.map(({ id }) => id))).toEqual(['', 'journey', 'work', 'playground', 'about', 'experience', 'tools', 'contact']);
+  expect(await page.$$eval('main > section', (all) => all.map(({ id }) => id))).toEqual(['', 'journey', 'work', 'playground', 'about', 'experience', 'tools']);
 });
 
 test('projects without a case study say so, and link nowhere', async ({ page }) => {
@@ -169,11 +169,13 @@ test('works without WebGL', async ({ page }) => {
   await expect(page.locator('#dhan h3')).toBeVisible();
 });
 
-test('the envelope opens and the email can be copied', async ({ page, context }) => {
+test('the last piece completes the logo, and the email can be copied', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Open the envelope' }).click();
-  await expect(page.getByRole('button', { name: 'Close the envelope' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.mark')).toContainText('One move left.');
+  await page.getByRole('button', { name: 'Slide the last piece of the logo' }).click();
+  await expect(page.locator('.mark')).toContainText('Solved. Now send me yours.');
+  await expect(page.locator('.mark button')).toHaveCSS('transform', 'none');
   await page.getByRole('button', { name: 'Copy email' }).click();
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('@');

@@ -1,0 +1,261 @@
+---
+/**
+ * How every page ends: one invitation to write, then the small links. The logo is a puzzle with one
+ * piece left, which closes what the photo puzzle on the opening screen starts.
+ */
+import Copy from './Copy.astro';
+import Logo from './Logo.astro';
+import { copy, links, name, role, sections } from '../content/copy';
+
+const { headline, lead, puzzle } = copy.contact;
+/** The logo, 77 by 32, cut into five by two square pieces of 18 with some room around it. */
+const pieces = Array.from({ length: 10 }, (_, i) => `${-6.5 + (i % 5) * 18} ${-2 + Math.floor(i / 5) * 18} 18 18`);
+const last = 5; // Bottom left, the foot of the first P
+---
+
+<footer class="contact" id="contact">
+  <div class="ask">
+    <div class="words">
+      <h2><Copy item={headline} /></h2>
+      <p><Copy item={lead} /></p>
+      <a class="email" href={`mailto:${links.email}`}>{links.email}</a>
+      <button class="button copy" type="button" hidden>Copy email</button>
+    </div>
+    <div class="mark">
+      {
+        pieces.map((viewBox, i) =>
+          i === last ? (
+            <button type="button" disabled aria-label={puzzle.move.text}>
+              <svg viewBox={viewBox} aria-hidden="true">
+                <use href="#mark" />
+              </svg>
+            </button>
+          ) : (
+            <svg viewBox={viewBox} aria-hidden="true">
+              <use href="#mark" />
+            </svg>
+          ),
+        )
+      }
+      <p aria-live="polite" data-left={puzzle.left.text} data-done={puzzle.done.text}></p>
+    </div>
+  </div>
+  <div class="small">
+    <a class="name" href="/"><Logo />{name}</a>
+    <span>{role}</span>
+    <nav aria-label="Footer">
+      {sections.filter(({ id }) => id !== 'about').map(({ id, name }) => <a href={`/#${id}`}>{name}</a>)}
+      <a href="/about/">About me</a>
+      <a href={links.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a>
+      <a href={links.resume}>Résumé <span aria-hidden="true">↓</span></a>
+    </nav>
+    <a class="top" href="#content">Back to top <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
+
+<script>
+  const footer = document.querySelector<HTMLElement>('.contact')!;
+
+  // Without scripts the logo is whole. With them, one piece waits below its place.
+  const mark = footer.querySelector<HTMLElement>('.mark')!;
+  const piece = mark.querySelector('button')!;
+  const hint = mark.querySelector('p')!;
+  mark.classList.add('loose');
+  piece.disabled = false;
+  hint.textContent = hint.dataset.left!;
+  piece.addEventListener('click', () => {
+    const loose = mark.classList.toggle('loose');
+    hint.textContent = loose ? hint.dataset.left! : hint.dataset.done!;
+  });
+
+  const button = footer.querySelector<HTMLButtonElement>('.copy')!;
+  const email = footer.querySelector('.email')!;
+  const label = button.textContent!;
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(email.textContent!);
+      button.textContent = 'Copied';
+    } catch {
+      // Some browsers refuse. Select the address, so it can be copied by hand.
+      getSelection()?.selectAllChildren(email);
+      button.textContent = 'Press copy now';
+    }
+    setTimeout(() => (button.textContent = label), 2000);
+  });
+</script>
+
+<style is:global>
+  .contact {
+    padding: var(--space) var(--side) 0;
+    background: var(--cobalt);
+    color: var(--white);
+  }
+  .contact em {
+    color: var(--butter);
+  }
+  .contact :focus-visible {
+    outline-color: var(--white);
+  }
+  .contact .ask {
+    display: grid;
+    gap: clamp(48px, 7vw, 96px) 8%;
+    align-items: center;
+  }
+  .contact .words {
+    display: grid;
+    justify-items: start;
+  }
+  .contact h2 {
+    font-size: clamp(3rem, 1.7rem + 5.4vw, 7rem);
+  }
+  .contact .words p {
+    max-width: 30em;
+    margin-top: 28px;
+    font-size: var(--lead);
+    line-height: 1.45;
+  }
+  .contact .email {
+    display: inline-flex;
+    align-items: center;
+    min-height: 56px;
+    margin-block: 20px 16px;
+    font-size: clamp(1.375rem, 0.8rem + 2vw, 2.375rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    text-decoration-thickness: 2px;
+  }
+  .contact .email:hover {
+    color: var(--butter);
+  }
+  .contact .copy {
+    justify-content: center;
+    min-width: 176px;
+    background: var(--butter);
+    color: var(--ink);
+  }
+  .contact .copy:hover {
+    background: var(--white);
+  }
+  .contact .copy[hidden] {
+    display: none;
+  }
+
+  .contact .mark {
+    --gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--gap);
+    color: var(--ivory);
+  }
+  .contact .mark svg {
+    fill: currentColor;
+  }
+  .contact .mark > svg,
+  .contact .mark button {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    background: #1e36c9;
+  }
+  .contact .mark button {
+    padding: 0;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 360ms cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  .contact .mark button:disabled {
+    cursor: auto;
+  }
+  .contact .mark button svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .contact .loose button {
+    background: var(--butter);
+    color: var(--ink);
+    transform: translateY(calc(100% + var(--gap)));
+  }
+  @media (hover: hover) {
+    .contact .loose button:hover {
+      transform: translateY(calc(88% + var(--gap)));
+    }
+  }
+  /* The third row: the loose piece comes down into its first place, and these words stand beside it */
+  .contact .mark p {
+    grid-column: 2 / -1;
+    align-self: center;
+    justify-self: start;
+    display: grid;
+    align-items: center;
+    /* As tall as a piece, so nothing moves when the words change */
+    min-height: calc((min(100vw, 1920px) - 2 * var(--side)) / 5 - 4px);
+    padding-left: 16px;
+    color: var(--white);
+    font-size: var(--lead);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .contact .small {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    align-items: center;
+    margin-top: clamp(48px, 7vw, 104px);
+    padding-block: 20px 28px;
+    border-top: 1px solid rgb(255 255 255 / 0.35);
+    font-size: 1rem;
+  }
+  .contact .small a {
+    display: inline-flex;
+    gap: 0.3em;
+    align-items: center;
+    min-width: 44px;
+    min-height: 48px;
+    text-decoration: none;
+  }
+  .contact .small a:hover {
+    text-decoration: underline;
+  }
+  .contact .small .name {
+    gap: 14px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .contact .small nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    width: 100%;
+  }
+  @media (max-width: 599px) {
+    .contact .small nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin-block: 12px;
+    }
+  }
+  @media (min-width: 900px) {
+    .contact .ask {
+      grid-template-columns: 6fr 5fr;
+    }
+    .contact .mark p {
+      min-height: 7vw;
+    }
+  }
+  @media (min-width: 1200px) {
+    .contact .small nav {
+      width: auto;
+      margin-left: auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .contact .mark button {
+      transition: none;
+    }
+  }
+</style>

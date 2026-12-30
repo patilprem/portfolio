@@ -204,9 +204,8 @@ export const copy = {
     end: {
       headline: check('Good with *details.*'),
       text: [
-        check('That’s what my friends say, and that I’m good at my craft. If you’d like to see for yourself, have a look at my work, or let’s talk.'),
+        check('That’s what my friends say, and that I’m good at my craft. See for yourself.'),
       ],
-      talk: check('Let’s talk'),
       work: check('See my work'),
     },
   },
@@ -240,6 +239,12 @@ export const copy = {
   },
   contact: {
     headline: confirmed("Let's make something\n*meaningful.*"),
+    lead: check('If you have a problem that design could solve, write to me.'),
+    puzzle: {
+      left: check('One move left.'),
+      done: check('Solved. Now send me yours.'),
+      move: check('Slide the last piece of the logo'),
+    },
   },
 };
 

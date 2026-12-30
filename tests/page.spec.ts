@@ -11,13 +11,14 @@ function* walk(node: unknown): Generator<Copy> {
 const unseen = new Set([
   copy.hero.picture,
   ...Object.values(copy.hero.puzzle),
+  ...Object.values(copy.contact.puzzle),
   copy.started.hint,
   ...copy.started.prints.flatMap(({ title, alt }) => [title, alt]),
   ...Object.values(copy.work.beyond.images),
   ...copy.work.projects.map(({ study }) => study.button),
 ]);
 const { aboutPage, ...home } = copy;
-const pages = { '/': [...walk(home)], '/about/': [...walk(aboutPage)] };
+const pages = { '/': [...walk(home)], '/about/': [...walk(aboutPage), ...walk(copy.contact)] };
 
 for (const path of Object.keys(pages))
   for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {

@@ -4,10 +4,10 @@ import { links, name, sections } from '../content/copy';
 ---
 
 <header>
-  <a class="name" href="/"><Logo />{name}</a>
+  <a class="name" href="/"><Logo id="mark" />{name}</a>
   <nav class="wide" aria-label="Main">
     {sections.map(({ id, name }) => <a href={`/#${id}`}><span class="roll" data-again={name}>{name}</span></a>)}
-    <a class="talk" href="/#contact">Let’s talk <span aria-hidden="true">↗</span></a>
+    <a class="talk" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a>
   </nav>
   <button class="open" type="button" popovertarget="menu">Menu</button>
   <div class="progress" aria-hidden="true"></div>
@@ -20,7 +20,7 @@ import { links, name, sections } from '../content/copy';
   </div>
   <nav aria-label="Menu">
     {sections.map(({ id, name }) => <a href={`/#${id}`}>{name}</a>)}
-    <a href="/#contact"><em>Let’s talk</em></a>
+    <a href="#contact"><em>Let’s talk</em></a>
   </nav>
   <p>
     <a href={links.linkedin}>LinkedIn</a>

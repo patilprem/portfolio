@@ -1,6 +1,7 @@
 ---
 import '../styles/tokens.css';
 import '../styles/global.css';
+import Footer from '../components/Footer.astro';
 import Nav from '../components/Nav.astro';
 import { copy, name, role } from '../content/copy';
 
@@ -30,5 +31,6 @@ const {
     <a class="skip" href="#content">Skip to content</a>
     <Nav />
     <slot />
+    <Footer />
   </body>
 </html>
