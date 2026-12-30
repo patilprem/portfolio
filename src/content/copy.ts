@@ -156,15 +156,39 @@ export const copy = {
   },
   about: {
     headline: confirmed("There's a person\nbehind the *pixels.*"),
-    // From Prem's answers of 30 December 2026, shortened. The pictures are drawn by art/pixels.py until Prem sends photos.
+    // From Prem's answers of 30 December 2026. The pictures are drawn by art/pixels.py until Prem sends photos.
     lead: check('I take inspiration from everything I observe.'),
     life: [
-      { file: 'forts', name: check('Treks in Maharashtra, and Brahmatal'), line: check('Mostly forts, and forts are designed with strategy.') },
-      { file: 'cooking', name: check('In the kitchen'), line: check('I make biryani and pasta.') },
-      { file: 'travel', name: check('Travel'), line: check('I go to see different cultures.') },
-      { file: 'games', name: check('Outdoor games'), line: check('Cricket and volleyball.') },
+      { file: 'forts', name: check('Treks') },
+      { file: 'cooking', name: check('Cooking') },
+      { file: 'travel', name: check('Travel') },
+      { file: 'games', name: check('Games') },
     ],
-    friends: check('Friends say I’m good at my craft, and at paying attention to detail.'),
+    more: check('More about me'),
+  },
+  // The page at /about/, from the same answers. The story is from Prem's earlier portfolio, shortened.
+  aboutPage: {
+    title: check('About *me.*'),
+    story: [
+      check(
+        'My design journey started in graphic design, where I learned the ropes of making things visually appealing. Before long, I realised I wanted to go beyond aesthetics. I wanted to help shape the way people actually use products.',
+      ),
+      check('At the end of the day, I’m here to solve problems. I believe digital experiences should feel intuitive.'),
+    ],
+    inspiration: check('I take inspiration from *everything I observe.*'),
+    chapters: [
+      {
+        files: ['forts', 'brahmatal'],
+        headline: check('Forts are designed *with strategy.*'),
+        text: check('I’ve done several treks in Maharashtra, and most of them are about forts. My one long trek was Brahmatal.'),
+      },
+      { files: ['travel', 'cultures'], headline: check('I travel to see *different cultures.*') },
+      { files: ['cooking', 'pasta'], headline: check('I make biryani *and pasta.*') },
+      { files: ['cricket', 'volleyball'], headline: check('Outdoors, it’s cricket *and volleyball.*') },
+    ],
+    friends: check('Friends say I’m good at my craft, and at *paying attention to detail.*'),
+    work: check('See my work'),
+    talk: check('Let’s talk'),
   },
   // Everything here is from the résumé, oldest first. `craft` colours the line: it turns blue where graphic design becomes product design.
   experience: {

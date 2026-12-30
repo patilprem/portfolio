@@ -40,6 +40,18 @@ def cooking():
     return image
 
 
+def volley(d, left, top):
+    """A volleyball, twelve pixels wide."""
+    d.ellipse((14 + left, 5 + top, 25 + left, 16 + top), fill='#FFFFFF')
+    for x, y, w, colour in (
+        (17, 5, 3, '#304FFE'), (16, 6, 3, '#304FFE'), (15, 7, 3, '#304FFE'), (14, 8, 3, '#304FFE'), (14, 9, 2, '#304FFE'),
+        (22, 7, 1, '#F7B733'), (21, 8, 3, '#F7B733'), (20, 9, 4, '#F7B733'), (20, 10, 5, '#F7B733'), (21, 11, 4, '#F7B733'),
+        (17, 13, 4, '#304FFE'), (16, 14, 6, '#304FFE'), (18, 15, 4, '#304FFE'),
+        (15, 11, 2, '#DDE2F0'), (18, 11, 1, '#DDE2F0'), (19, 7, 0, '#DDE2F0'), (18, 9, 0, '#DDE2F0'), (22, 13, 1, '#DDE2F0'),
+    ):
+        d.rectangle((x + left, y + top, min(x + w, 25) + left, y + top), fill=colour)
+
+
 def forts():
     image, d = canvas('#D6CEFF')
     d.rectangle((0, 12, 31, 24), fill='#E6DFFF')
@@ -71,6 +83,54 @@ def forts():
     # Steps up to the gate
     for x, y in ((14, 29), (15, 30), (14, 31), (12, 32), (11, 33), (12, 34), (14, 35), (15, 36), (14, 37), (12, 38), (11, 39)):
         d.rectangle((x, y, x + 3, y), fill='#F5E69B')
+    return image
+
+
+def brahmatal():
+    image, d = canvas('#8E9BFF')
+    d.rectangle((0, 0, 31, 8), fill='#5A6BFF')
+    for x, y in ((4, 3), (11, 6), (17, 2), (24, 5), (29, 3), (8, 10)):
+        d.point((x, y), fill='#FFFFFF')
+    d.polygon(((-10, 27), (8, 9), (24, 27)), fill='#FFFFFF')
+    d.polygon(((8, 9), (24, 27), (12, 27), (9, 18)), fill='#C9D3FF')
+    d.polygon(((10, 27), (25, 13), (42, 27)), fill='#F1F4FF')
+    d.polygon(((25, 13), (42, 27), (28, 27), (27, 20)), fill='#B5C1FA')
+    d.rectangle((0, 27, 31, 39), fill='#FFFFFF')
+    # The lake
+    d.ellipse((3, 27, 28, 33), fill='#304FFE')
+    d.rectangle((8, 29, 14, 29), fill='#8E9BFF')
+    d.rectangle((16, 31, 22, 31), fill='#8E9BFF')
+    # A tent
+    d.polygon(((18, 38), (23, 32), (28, 38)), fill='#F2703A')
+    d.polygon(((21, 38), (23, 34), (25, 38)), fill='#7C3219')
+    d.rectangle((16, 39, 30, 39), fill='#DDE4FA')
+    for x, y in ((3, 38), (6, 37), (9, 37), (12, 36)):
+        d.point((x, y), fill='#B5C1FA')
+    return image
+
+
+def pasta():
+    image, d = canvas('#0B3B2E')
+    d.rectangle((0, 32, 31, 39), fill='#082C22')
+    # A nest of spaghetti
+    rng = random.Random(2)
+    for y in range(13, 23):
+        half = {13: 3, 14: 6, 15: 8, 16: 9, 17: 10, 18: 11, 19: 11, 20: 11, 21: 11, 22: 11}[y]
+        for x in range(16 - half, 16 + half):
+            d.point((x, y), fill='#F5E69B' if (x + y * 2 + rng.randint(0, 1)) % 4 < 2 else '#E5B84C')
+    d.rectangle((12, 13, 19, 15), fill='#D8432B')
+    d.rectangle((10, 15, 21, 17), fill='#D8432B')
+    d.rectangle((13, 14, 15, 14), fill='#F2705A')
+    d.rectangle((15, 11, 17, 12), fill='#35A05F')
+    d.rectangle((17, 10, 19, 11), fill='#5CC27F')
+    for x, y in ((11, 16), (18, 16), (20, 17), (14, 16)):
+        d.point((x, y), fill='#FFFDF4')
+    # Bowl
+    d.rectangle((3, 22, 28, 23), fill='#FFFFFF')
+    for y, inset in ((24, 4), (25, 4), (26, 5), (27, 5), (28, 6), (29, 7), (30, 9), (31, 11)):
+        d.rectangle((inset, y, 31 - inset, y), fill='#D6CEFF')
+        d.rectangle((26 - inset, y, 31 - inset, y), fill='#A99CF0')
+    d.rectangle((11, 32, 20, 32), fill='#A99CF0')
     return image
 
 
@@ -119,18 +179,90 @@ def games():
     d.point((22, 28), fill='#8FD0A5')
     d.point((24, 27), fill='#8FD0A5')
     # A volleyball in the air
-    d.ellipse((14, 5, 25, 16), fill='#FFFFFF')
-    for x, y, w, colour in (
-        (17, 5, 3, '#304FFE'), (16, 6, 3, '#304FFE'), (15, 7, 3, '#304FFE'), (14, 8, 3, '#304FFE'), (14, 9, 2, '#304FFE'),
-        (22, 7, 1, '#F7B733'), (21, 8, 3, '#F7B733'), (20, 9, 4, '#F7B733'), (20, 10, 5, '#F7B733'), (21, 11, 4, '#F7B733'),
-        (17, 13, 4, '#304FFE'), (16, 14, 6, '#304FFE'), (18, 15, 4, '#304FFE'),
-        (15, 11, 2, '#DDE2F0'), (18, 11, 1, '#DDE2F0'), (19, 7, 0, '#DDE2F0'), (18, 9, 0, '#DDE2F0'), (22, 13, 1, '#DDE2F0'),
-    ):
-        d.rectangle((x, y, min(x + w, 25), y), fill=colour)
+    volley(d, 0, 0)
     return image
 
 
-for draw in (forts, cooking, travel, games):
+def cricket():
+    image, d = canvas('#DFE8FF')
+    d.rectangle((3, 6, 11, 7), fill='#FFFFFF')
+    d.rectangle((5, 5, 8, 5), fill='#FFFFFF')
+    for x in range(0, 32, 4):
+        d.rectangle((x, 17 + (x // 4 % 2), x + 3, 21), fill='#14613B')
+    d.rectangle((0, 21, 31, 39), fill='#35A05F')
+    d.polygon(((6, 39), (12, 21), (22, 21), (30, 39)), fill='#CFA76A')
+    d.line((7, 36, 28, 36), fill='#FFFFFF')
+    # Stumps and bails
+    for x in (6, 10, 14):
+        d.rectangle((x, 16, x + 1, 35), fill='#F5E69B')
+        d.rectangle((x + 1, 16, x + 1, 35), fill='#D9B95A')
+    d.rectangle((6, 14, 10, 15), fill='#9E4524')
+    d.rectangle((11, 14, 15, 15), fill='#9E4524')
+    # Bat, leaning, and ball
+    for step in range(20):
+        x = 27 - step // 4
+        d.rectangle((x - 2, 17 + step, x + 1, 17 + step), fill='#F7DCA0')
+        d.point((x + 1, 17 + step), fill='#C99B4B')
+    for step in range(7):
+        d.rectangle((26 + step // 4, 16 - step, 27 + step // 4, 16 - step), fill='#304FFE')
+    d.rectangle((18, 8, 21, 11), fill='#B3261E')
+    d.rectangle((19, 7, 20, 12), fill='#B3261E')
+    d.line((19, 7, 19, 12), fill='#FFFFFF')
+    return image
+
+
+def volleyball():
+    image, d = canvas('#F2705A')
+    d.rectangle((0, 0, 31, 9), fill='#FF9E6B')
+    d.rectangle((0, 28, 31, 39), fill='#F5E69B')
+    d.rectangle((0, 28, 31, 28), fill='#FFF3BF')
+    volley(d, -8, -1)
+    # Net
+    for x in range(0, 29, 3):
+        d.line((x, 19, x, 26), fill='#FFD9CC')
+    for y in (21, 23, 25):
+        d.line((0, y, 28, y), fill='#FFD9CC')
+    d.rectangle((0, 18, 28, 19), fill='#FFFFFF')
+    d.rectangle((0, 26, 28, 26), fill='#FFFFFF')
+    d.rectangle((28, 14, 29, 35), fill='#171717')
+    d.rectangle((26, 36, 31, 36), fill='#D9C46A')
+    d.rectangle((8, 34, 15, 34), fill='#D9C46A')
+    return image
+
+
+def cultures():
+    image, d = canvas('#F5E69B')
+    d.rectangle((0, 35, 31, 39), fill='#171717')
+    # A pagoda
+    for y, inset in ((10, 4), (17, 2), (24, 0)):
+        d.rectangle((inset, y, 12 - inset, y), fill='#B3261E')
+        d.rectangle((inset - 1, y + 1, 13 - inset, y + 1), fill='#B3261E')
+        d.rectangle((inset + 2, y + 2, 10 - inset, y + 6), fill='#FFFDF4')
+    d.rectangle((6, 6, 6, 9), fill='#B3261E')
+    d.rectangle((2, 31, 10, 34), fill='#FFFDF4')
+    d.rectangle((5, 29, 7, 34), fill='#7C3219')
+    # A dome with a tower
+    d.ellipse((14, 15, 23, 25), fill='#304FFE')
+    d.rectangle((18, 12, 19, 15), fill='#304FFE')
+    d.rectangle((14, 21, 23, 34), fill='#D6CEFF')
+    d.rectangle((17, 27, 20, 34), fill='#304FFE')
+    d.rectangle((18, 26, 19, 26), fill='#304FFE')
+    # A tall narrow house with a stepped gable
+    for y, inset in ((14, 3), (15, 3), (16, 2), (17, 2), (18, 1), (19, 1)):
+        d.rectangle((24 + inset, y, 31 - inset, y), fill='#F2703A')
+    d.rectangle((24, 20, 31, 34), fill='#F2703A')
+    for y in (18, 22, 26):
+        for x in (26, 29):
+            d.rectangle((x, y, x, y + 1), fill='#FFFDF4')
+    d.rectangle((27, 30, 28, 34), fill='#14613B')
+    # Lanterns over the street
+    d.line((0, 3, 31, 3), fill='#171717')
+    for x, colour in ((3, '#F2703A'), (10, '#304FFE'), (17, '#B3261E'), (24, '#14613B')):
+        d.rectangle((x, 4, x + 2, 6), fill=colour)
+    return image
+
+
+for draw in (forts, brahmatal, cooking, pasta, travel, cultures, games, cricket, volleyball):
     picture = draw()
     picture.save(f'{OUT}{draw.__name__}.webp', lossless=True)
     picture.resize((4, 5), Image.Resampling.BOX).save(f'{OUT}{draw.__name__}-rough.webp', lossless=True)

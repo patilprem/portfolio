@@ -88,9 +88,18 @@ for (const width of [384, 1440]) {
   });
 }
 
+test('the home page leads to the page about Prem, and back to the work', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'More about me' }).click();
+  await expect(page).toHaveURL(/\/about\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('About me.');
+  await page.getByRole('link', { name: 'See my work' }).click();
+  await expect(page.locator('#work')).toBeInViewport();
+});
+
 test('scrolling clears up the pictures of life outside work, and draws the work line', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.about .life li')).toHaveCount(4);
+  await expect(page.locator('.about li')).toHaveCount(4);
   const timelines = (selector: string, part?: string) =>
     page.locator(selector).first().evaluate((element, pseudo) => getComputedStyle(element, pseudo).getPropertyValue('animation-timeline'), part);
   expect(await timelines('.about .rough')).toBe('view()');

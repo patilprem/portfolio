@@ -16,47 +16,50 @@ const unseen = new Set([
   ...Object.values(copy.work.beyond.images),
   ...copy.work.projects.map(({ study }) => study.button),
 ]);
-const items = [...walk(copy)];
+const { aboutPage, ...home } = copy;
+const pages = { '/': [...walk(home)], '/about/': [...walk(aboutPage)] };
 
-for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {
-  test.describe(`${width}px`, () => {
-    test.use({ viewport: { width, height: 800 } });
+for (const path of Object.keys(pages))
+  for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {
+    test.describe(`${path} at ${width}px`, () => {
+      test.use({ viewport: { width, height: 800 } });
 
-    test('has no accessibility violations', async ({ page }) => {
-      await page.goto('/');
-      await page.waitForTimeout(1300); // The hero's entry, which starts from faint text
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations).toEqual([]);
+      test('has no accessibility violations', async ({ page }) => {
+        await page.goto(path);
+        await page.waitForTimeout(1300); // The hero's entry, which starts from faint text
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations).toEqual([]);
+      });
+
+      test('fits, with full-size touch targets', async ({ page }) => {
+        await page.goto(path);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        const small = await page.$$eval('a:not(.skip), button', (els) =>
+          els
+            .filter((el) => el.checkVisibility() && !el.closest('.away'))
+            .map((el) => ({ text: el.textContent?.trim(), box: el.getBoundingClientRect() }))
+            .filter(({ box }) => box.right > 0 && box.left < innerWidth) // Pieces of the ring that are out of sight
+            .filter(({ box }) => box.width < 44 || box.height < 44)
+            .map(({ text, box }) => `${text} ${box.width}x${box.height}`),
+        );
+        expect(small).toEqual([]);
+      });
     });
-
-    test('fits, with full-size touch targets', async ({ page }) => {
-      await page.goto('/');
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      const small = await page.$$eval('a:not(.skip), button', (els) =>
-        els
-          .filter((el) => el.checkVisibility() && !el.closest('.away'))
-          .map((el) => ({ text: el.textContent?.trim(), box: el.getBoundingClientRect() }))
-          .filter(({ box }) => box.right > 0 && box.left < innerWidth) // Pieces of the ring that are out of sight
-          .filter(({ box }) => box.width < 44 || box.height < 44)
-          .map(({ text, box }) => `${text} ${box.width}x${box.height}`),
-      );
-      expect(small).toEqual([]);
-    });
-  });
-}
+  }
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('shows all supplied copy and hides what is missing', async ({ page }) => {
-    await page.goto('/');
-    for (const item of items) {
-      if (unseen.has(item)) continue;
-      const words = item.text.replaceAll('*', '').replaceAll('\n', ' ');
-      if (words) await expect(page.getByText(words).filter({ visible: true }).first()).toBeVisible();
-      if (item.question) await expect(page.getByText(item.question)).toHaveCount(0);
-    }
-  });
+  for (const [path, items] of Object.entries(pages))
+    test(`shows all supplied copy and hides what is missing on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      for (const item of items) {
+        if (unseen.has(item)) continue;
+        const words = item.text.replaceAll('*', '').replaceAll('\n', ' ');
+        if (words) await expect(page.getByText(words).filter({ visible: true }).first()).toBeVisible();
+        if (item.question) await expect(page.getByText(item.question)).toHaveCount(0);
+      }
+    });
 });
 
 test('starts keyboard use with the skip link', async ({ page }) => {

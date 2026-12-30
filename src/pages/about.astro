@@ -1,0 +1,149 @@
+---
+/** About Prem: the story, then life outside work in Prem's own answers. */
+import Copy from '../components/Copy.astro';
+import Pixels from '../components/Pixels.astro';
+import { copy, name } from '../content/copy';
+import Base from '../layouts/Base.astro';
+
+const { aboutPage: page } = copy;
+---
+
+<Base title={`About ${name}`} description={page.story[1]!.text}>
+  <main id="content" tabindex="-1">
+    <div class="me">
+      <div class="start">
+        <h1><Copy item={page.title} /></h1>
+        <div>
+          {page.story.map((item) => <p><Copy item={item} /></p>)}
+        </div>
+      </div>
+      <p class="inspiration"><Copy item={page.inspiration} /></p>
+      {
+        page.chapters.map(({ files, headline, text }) => (
+          <section>
+            <div class="pictures">
+              {files.map((file) => (
+                <Pixels file={file} />
+              ))}
+            </div>
+            <div>
+              <h2>
+                <Copy item={headline} />
+              </h2>
+              {text && (
+                <p>
+                  <Copy item={text} />
+                </p>
+              )}
+            </div>
+          </section>
+        ))
+      }
+      <div class="end">
+        <p><Copy item={page.friends} /></p>
+        <div>
+          <a class="button" href="/#work"><Copy item={page.work} /> <span aria-hidden="true">→</span></a>
+          <a class="quiet-link" href="/#contact"><Copy item={page.talk} /> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<style is:global>
+  .me {
+    display: grid;
+    gap: var(--space);
+    padding-top: clamp(24px, 5vw, 80px);
+  }
+  .me > :not(.end, .inspiration) {
+    margin-inline: var(--side);
+  }
+  .me .start {
+    display: grid;
+    gap: 24px 7%;
+  }
+  .me h1 {
+    font-size: clamp(3.5rem, 11vw, 11rem);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+  .me p {
+    font-size: var(--lead);
+    line-height: 1.5;
+  }
+  .me p + p {
+    margin-top: 16px;
+  }
+  .me .inspiration {
+    max-width: none;
+    padding: var(--space) var(--side);
+    background: var(--butter);
+    font-size: clamp(2.25rem, 6.4vw, 6.5rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .me section {
+    display: grid;
+    gap: 24px 7%;
+    align-items: center;
+  }
+  .me h2 {
+    font-size: clamp(2.25rem, 5vw, 5.25rem);
+    text-wrap: balance;
+  }
+  .me h2 + p {
+    margin-top: 20px;
+  }
+  .me .pictures {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: clamp(8px, 1.4vw, 20px);
+  }
+  .me .end {
+    display: grid;
+    gap: 32px;
+    padding: var(--space) var(--side);
+    background: var(--powder);
+  }
+  .me .end p {
+    max-width: 24ch;
+    font-size: clamp(1.875rem, 4vw, 4rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .me .end div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .me .start {
+      grid-template-columns: auto 1fr;
+      align-items: end;
+    }
+    .me .start div {
+      justify-self: end;
+    }
+    .me section {
+      grid-template-columns: 1fr 1fr;
+    }
+    .me section:nth-of-type(even) .pictures {
+      order: 1;
+    }
+    .me .pictures :nth-child(2) {
+      margin-top: 72px;
+      margin-bottom: -72px;
+    }
+    .me section {
+      padding-bottom: 72px;
+    }
+  }
+</style>

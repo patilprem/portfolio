@@ -1,0 +1,58 @@
+---
+/**
+ * A placeholder picture in pixel art, drawn by art/pixels.py until Prem sends photos.
+ * It starts in large pixels and clears as it comes into view.
+ */
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  file: string;
+}
+const { file } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../sections/person/*.webp', { eager: true });
+const source = (name: string) => files[`../sections/person/${name}.webp`]!.default.src;
+---
+
+<span class="pixels">
+  <img src={source(file)} alt="" width="32" height="40" loading="lazy" />
+  <img class="rough" src={source(`${file}-rough`)} alt="" width="32" height="40" loading="lazy" />
+</span>
+
+<style is:global>
+  .pixels {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: clip;
+  }
+  .pixels img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+  .pixels .rough {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .pixels .rough {
+        animation: clear linear both;
+      }
+      /* A rule of its own. In the same rule, the build joins it into `animation`, which browsers then ignore. */
+      .pixels > .rough {
+        animation-timeline: view();
+        animation-range: entry 40% cover 45%;
+      }
+    }
+  }
+  @keyframes clear {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+</style>
