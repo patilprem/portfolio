@@ -344,30 +344,77 @@ def parcel():
     return image
 
 
-def product():
-    """For the move to product design: a plain phone and a pointer. It is nobody's real screen."""
-    image = Image.new('RGB', (40, 32), '#304FFE')
-    d = ImageDraw.Draw(image)
-    d.rectangle((0, 27, 39, 31), fill='#1E36C9')
-    d.rounded_rectangle((12, 2, 27, 29), 2, fill='#171717')
-    d.rectangle((13, 4, 26, 27), fill='#F8F7F4')
-    d.rectangle((15, 6, 21, 7), fill='#171717')
-    for y in (10, 14, 18):
-        d.rectangle((15, y, 24, y + 2), fill='#DFE8FF')
-        d.rectangle((16, y + 1, 16 + (22 - y) // 3 + 2, y + 1), fill='#8E9BFF')
-    d.rectangle((15, 23, 24, 25), fill='#F2703A')
-    d.rectangle((18, 24, 21, 24), fill='#FFFFFF')
-    # Pointer, with a white edge
-    arrow = ('X', 'XX', 'XXX', 'XXXX', 'XXXXX', 'XXX', 'X XX')
-    for edge, colour in ((1, '#FFFFFF'), (0, '#171717')):
-        for row, line in enumerate(arrow):
-            for column, mark in enumerate(line):
-                if mark == 'X':
-                    d.rectangle((25 + column - edge, 22 + row - edge, 25 + column + edge, 22 + row + edge), fill=colour)
+def pasta():
+    image, d = canvas('#0B3B2E')
+    d.rectangle((0, 32, 31, 39), fill='#082C22')
+    # A nest of spaghetti
+    rng = random.Random(2)
+    for y in range(13, 23):
+        half = {13: 3, 14: 6, 15: 8, 16: 9, 17: 10, 18: 11, 19: 11, 20: 11, 21: 11, 22: 11}[y]
+        for x in range(16 - half, 16 + half):
+            d.point((x, y), fill='#F5E69B' if (x + y * 2 + rng.randint(0, 1)) % 4 < 2 else '#E5B84C')
+    d.rectangle((12, 13, 19, 15), fill='#D8432B')
+    d.rectangle((10, 15, 21, 17), fill='#D8432B')
+    d.rectangle((13, 14, 15, 14), fill='#F2705A')
+    d.rectangle((15, 11, 17, 12), fill='#35A05F')
+    d.rectangle((17, 10, 19, 11), fill='#5CC27F')
+    for x, y in ((11, 16), (18, 16), (20, 17), (14, 16)):
+        d.point((x, y), fill='#FFFDF4')
+    # Bowl
+    d.rectangle((3, 22, 28, 23), fill='#FFFFFF')
+    for y, inset in ((24, 4), (25, 4), (26, 5), (27, 5), (28, 6), (29, 7), (30, 9), (31, 11)):
+        d.rectangle((inset, y, 31 - inset, y), fill='#D6CEFF')
+        d.rectangle((26 - inset, y, 31 - inset, y), fill='#A99CF0')
+    d.rectangle((11, 32, 20, 32), fill='#A99CF0')
     return image
 
 
-for draw in (start, cover, parcel, product, forts, cooking, travel, cultures, games, cricket, volleyball):
+def suitcase():
+    image, d = canvas('#D6CEFF')
+    d.rectangle((0, 32, 31, 39), fill='#A99CF0')
+    d.rectangle((12, 8, 19, 9), fill='#171717')
+    d.rectangle((12, 8, 13, 13), fill='#171717')
+    d.rectangle((18, 8, 19, 13), fill='#171717')
+    d.rounded_rectangle((3, 13, 28, 33), 2, fill='#F2703A')
+    d.rectangle((3, 30, 28, 31), fill='#C9521F')
+    for x in (7, 23):
+        d.rectangle((x, 13, x + 1, 33), fill='#C9521F')
+    # Stickers from the way
+    d.rectangle((11, 16, 15, 20), fill='#304FFE')
+    d.rectangle((13, 17, 13, 19), fill='#FFFFFF')
+    d.rectangle((12, 18, 14, 18), fill='#FFFFFF')
+    d.ellipse((17, 19, 21, 23), fill='#F5E69B')
+    d.rectangle((11, 24, 16, 27), fill='#1F7A4D')
+    d.rectangle((12, 25, 15, 25), fill='#FFFFFF')
+    for x in (6, 24):
+        d.rectangle((x, 34, x + 2, 35), fill='#171717')
+    return image
+
+
+def brahmatal():
+    """Snow mountains, a lake and a tent at night."""
+    image = Image.new('RGB', (40, 32), '#8E9BFF')
+    d = ImageDraw.Draw(image)
+    d.rectangle((0, 0, 39, 6), fill='#5A6BFF')
+    for x, y in ((4, 2), (12, 4), (19, 1), (31, 3), (36, 6), (8, 8), (23, 5)):
+        d.point((x, y), fill='#FFFFFF')
+    d.polygon(((-8, 21), (11, 5), (27, 21)), fill='#FFFFFF')
+    d.polygon(((11, 5), (27, 21), (15, 21), (12, 13)), fill='#C9D3FF')
+    d.polygon(((14, 21), (30, 9), (48, 21)), fill='#F1F4FF')
+    d.polygon(((30, 9), (48, 21), (33, 21), (32, 15)), fill='#B5C1FA')
+    d.rectangle((0, 21, 39, 31), fill='#FFFFFF')
+    d.ellipse((4, 21, 29, 27), fill='#304FFE')
+    d.rectangle((9, 23, 15, 23), fill='#8E9BFF')
+    d.rectangle((17, 25, 23, 25), fill='#8E9BFF')
+    d.polygon(((26, 30), (31, 24), (36, 30)), fill='#F2703A')
+    d.polygon(((29, 30), (31, 26), (33, 30)), fill='#7C3219')
+    d.rectangle((24, 31, 38, 31), fill='#DDE4FA')
+    for x, y in ((3, 30), (6, 29), (9, 30), (12, 29), (15, 30), (18, 29)):
+        d.point((x, y), fill='#B5C1FA')
+    return image
+
+
+for draw in (start, cover, parcel, brahmatal, forts, cooking, pasta, suitcase, travel, cultures, games, cricket, volleyball):
     picture = draw()
     picture.save(f'{OUT}{draw.__name__}.webp', lossless=True)
     picture.resize((picture.width // 8, picture.height // 8), Image.Resampling.BOX).save(f'{OUT}{draw.__name__}-rough.webp', lossless=True)

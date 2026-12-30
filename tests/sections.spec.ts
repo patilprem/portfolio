@@ -114,9 +114,9 @@ test('scrolling clears up the pictures of life outside work, and draws the work 
 test('a route leads through the page about Prem, and draws itself on the way', async ({ page }) => {
   await page.goto('/about/');
   const paths = page.locator('.me .route path');
-  await expect(paths).toHaveCount(4);
+  await expect(paths).toHaveCount(5);
   expect(await paths.first().evaluate((path) => getComputedStyle(path).getPropertyValue('animation-timeline'))).toBe('view()');
-  await page.getByRole('heading', { name: 'to forts' }).scrollIntoViewIfNeeded();
+  await page.getByRole('heading', { name: 'A fort on a hill.' }).scrollIntoViewIfNeeded();
   await expect(paths.nth(2)).toHaveCSS('clip-path', 'inset(-10%)');
 });
 

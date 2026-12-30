@@ -157,52 +157,52 @@ export const copy = {
   about: {
     headline: confirmed("There's a person\nbehind the *pixels.*"),
     // From Prem's answers of 30 December 2026. The pictures are drawn by art/pixels.py until Prem sends photos.
-    lead: check('I take inspiration from everything I observe.'),
+    lead: check('You’ve seen the work. The rest is forts, food and a business that failed.'),
     life: [
       { file: 'forts', name: check('Treks') },
-      { file: 'cooking', name: check('Cooking') },
+      { file: 'pasta', name: check('Food') },
       { file: 'travel', name: check('Travel') },
       { file: 'games', name: check('Games') },
     ],
     more: check('More about me'),
   },
-  // The page at /about/, one story in Prem's voice. Facts come only from Prem's answers of 30 December 2026, the public résumé and the earlier portfolio.
+  // The page at /about/, one story in Prem's voice. It is about the person only: the home page tells the career. Facts come only from Prem's answers of 30 December 2026, the public résumé and the earlier portfolio.
   aboutPage: {
     title: check('I notice how things are *designed.*'),
-    intro: check('I’m Prem, a product designer from Mumbai. I take inspiration from everything I observe: an unusual street sign, a pattern in nature, a fort on a hill.'),
+    intro: check('I’m Prem, from Mumbai. I take inspiration from everything I observe: an unusual street sign, a pattern in nature, a fort on a hill.'),
     chapters: [
       {
-        file: 'parcel',
+        files: ['parcel'],
         headline: check('The business failed.\n*The design stayed.*'),
         text: [
-          check('On paper, I’m an engineer. What made me a designer was a dropshipping business. I did all the design work for it: the logo, the ad creatives, everything.'),
-          check('The business didn’t last, but I had enjoyed designing for it. So I kept designing, and it became my job.'),
+          check('On paper, I’m an engineer. But I started a dropshipping business, and I did all the design for it myself: the logo, the ad creatives, everything.'),
+          check('The business didn’t last. But designing was the part I enjoyed, so I kept going.'),
         ],
       },
       {
-        file: 'product',
-        headline: check('Looking good\n*wasn’t enough.*'),
+        files: ['cooking'],
+        headline: check('I love to eat.\n*And to cook.*'),
+        text: [check('I’m a foodie. Biryani and pasta are what I make, and what I’m known for.')],
+      },
+      {
+        files: ['cricket', 'volleyball', 'cultures', 'suitcase'],
+        headline: check('My games are\n*outdoors.*'),
         text: [
-          check('Those first jobs were in graphic design, and the work was mostly visual. I wanted to do something that could create a good impact, so I moved to product design.'),
-          check('In 2021 I joined Dhan. There I designed the Millions app from the first idea to launch, and managed a team of six product designers. I also took on the account opening form, an important job that no one else had picked up.'),
+          check('I play cricket and volleyball. I also like to travel, because I like to see how different cultures live.'),
+          check('My hobbies are also how I break through creative blocks.'),
         ],
       },
       {
-        file: 'cooking',
-        more: ['cricket', 'volleyball', 'cultures'],
-        headline: check('After work,\n*I keep making.*'),
-        text: [
-          check('Sometimes it’s a product of my own, where I do everything from the design to the marketing. Sometimes it’s biryani or pasta. I’m a foodie, and I love to cook as much as I love to eat.'),
-          check('The rest of the time, I’m playing cricket or volleyball, or travelling to see a different culture. Friends say I’m good at my craft, and that I pay attention to detail.'),
-        ],
-        link: check('See the products I’ve made'),
+        files: ['brahmatal'],
+        headline: check('Then there’s\n*Brahmatal.*'),
+        text: [check('It’s the one long trek I’ve done so far. The others were in Maharashtra, and most of those lead to the same kind of place.')],
       },
     ],
     end: {
-      headline: check('And I walk\n*to forts.*'),
+      headline: check('A fort *on a hill.*'),
       text: [
-        check('I’ve done several treks in Maharashtra, and most of them lead to forts. You could see old walls. I see design, because every fort was planned with a strategy.'),
-        check('Good products are, too. If you’re working on one, let’s talk.'),
+        check('You could see old walls. I see design, because every fort was planned with a strategy.'),
+        check('Friends say I’m good at my craft, and that I pay attention to detail. If you’d like to see for yourself, have a look at my work, or let’s talk.'),
       ],
       talk: check('Let’s talk'),
       work: check('See my work'),

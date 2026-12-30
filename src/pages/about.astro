@@ -1,6 +1,6 @@
 ---
 /**
- * About Prem, as one walk. The fort is far away at the top and close at the bottom, and a dotted
+ * About Prem, the person: the home page has the work. It is one walk. The fort is far away at the top and close at the bottom, and a dotted
  * route leads from one part of the story to the next.
  */
 import Copy from '../components/Copy.astro';
@@ -16,7 +16,7 @@ const route = (from: number, to: number) => {
   return `M${from} 0V30H${middle}V70H${to}V100`;
 };
 // The middle of the page, then the middle of each chapter's picture, then the middle again
-const stops = [50, 26, 74, 26, 50];
+const stops = [50, 26, 74, 26, 74, 50];
 const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
 ---
 
@@ -30,14 +30,14 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
       <div class="view far"><Pixels file="start" /></div>
 
       {
-        chapters.map(({ file, more, headline, text, link }, index) => (
+        chapters.map(({ files, headline, text }, index) => (
           <>
             <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <path d={routes[index]} />
             </svg>
             <section>
-              <div class:list={['picture', { four: more }]}>
-                {[file, ...(more ?? [])].map((name) => (
+              <div class:list={['picture', { four: files.length > 1 }]}>
+                {files.map((name) => (
                   <Pixels file={name} />
                 ))}
               </div>
@@ -50,11 +50,6 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
                     <Copy item={item} />
                   </p>
                 ))}
-                {link && (
-                  <a class="quiet-link" href="/#playground">
-                    <Copy item={link} /> <span aria-hidden="true">→</span>
-                  </a>
-                )}
               </div>
             </section>
           </>
@@ -133,9 +128,6 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
     display: grid;
     gap: 1.1em;
   }
-  .me .words .quiet-link {
-    justify-self: start;
-  }
   .me .picture .pixels {
     aspect-ratio: 5 / 4;
   }
@@ -147,10 +139,10 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
   .me .four .pixels {
     aspect-ratio: 1;
   }
-  .me .four img {
+  .me .picture img {
     object-fit: cover;
   }
-  .me .four .pixels:last-child img {
+  .me .four .pixels:nth-child(n + 3) img {
     object-position: bottom;
   }
   /* The page turns into the sky above the fort, in steps like the pictures */
