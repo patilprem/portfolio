@@ -156,18 +156,13 @@ export const copy = {
   },
   about: {
     headline: confirmed("There's a person\nbehind the *pixels.*"),
-    // From Prem's earlier portfolio, shortened.
-    story: [
-      check(
-        'My design journey started in graphic design, where I learned the ropes of making things visually appealing. Before long, I realised I wanted to go beyond aesthetics. I wanted to help shape the way people actually use products.',
-      ),
-      check('At the end of the day, I’m here to solve problems. I believe digital experiences should feel intuitive.'),
-    ],
-    away: check('When I’m not obsessing over pixels'),
-    likes: [check('Cooking (biryani and pasta)'), check('Outdoor games'), check('Travel'), check('A good trek')],
-    photos: [
-      { file: 'scooter', alt: check('Prem in a patterned shirt, sitting on a yellow scooter at night.') },
-      { file: 'fort-door', alt: check('Prem standing between two tall, carved wooden doors.') },
+    lead: check('When I’m not obsessing over pixels, this is where you’ll find me.'),
+    // The four things are from Prem's earlier portfolio. The lines are samples until Prem gives their own words. The pictures are drawn by art/pixels.py until Prem sends photos.
+    life: [
+      { file: 'cooking', name: check('Biryani and pasta'), line: check('You can’t rush the layers.') },
+      { file: 'trek', name: check('A good trek'), line: check('Read the ground before the next step.') },
+      { file: 'travel', name: check('Travel'), line: check('Being new somewhere shows you what the signs forgot.') },
+      { file: 'games', name: check('Outdoor games'), line: check('Everyone plays better when the rules are clear.') },
     ],
   },
   // Everything here is from the résumé, oldest first. `craft` colours the line: it turns blue where graphic design becomes product design.

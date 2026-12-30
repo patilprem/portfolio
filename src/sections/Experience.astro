@@ -136,11 +136,14 @@ const { experience } = copy;
     @supports (animation-timeline: view()) {
       .experience li::before {
         animation: draw-down linear both;
+      }
+      /* A rule of its own. In the same rule, the build joins it into `animation`, which browsers then ignore. */
+      .experience ol li::before {
         animation-timeline: view();
         animation-range: entry 0% cover 45%;
       }
       @media (min-width: 900px) {
-        .experience li::before {
+        .experience ol li::before {
           animation-name: draw-across;
           animation-range: cover calc(var(--at) * 9%) cover calc(var(--at) * 9% + 9%);
         }

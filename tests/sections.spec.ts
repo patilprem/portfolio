@@ -88,6 +88,20 @@ for (const width of [384, 1440]) {
   });
 }
 
+test('scrolling clears up the pictures of life outside work, and draws the work line', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.about .life li')).toHaveCount(4);
+  const timelines = (selector: string, part?: string) =>
+    page.locator(selector).first().evaluate((element, pseudo) => getComputedStyle(element, pseudo).getPropertyValue('animation-timeline'), part);
+  expect(await timelines('.about .rough')).toBe('view()');
+  expect(await timelines('.experience li', '::before')).toBe('view()');
+  const rough = page.locator('.about .rough').first();
+  await rough.evaluate((image) => image.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await expect.poll(() => rough.evaluate((image) => Number(getComputedStyle(image).opacity))).toBeGreaterThan(0.1);
+  await rough.evaluate((image) => image.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(rough).toHaveCSS('opacity', '0');
+});
+
 test('the graphic design work leads straight to the product work', async ({ page }) => {
   await page.goto('/');
   expect(await page.$$eval('main > section', (all) => all.map(({ id }) => id))).toEqual(['', 'journey', 'work', 'playground', 'about', 'experience', 'tools', 'contact']);

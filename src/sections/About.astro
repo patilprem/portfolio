@@ -1,94 +1,144 @@
 ---
-/** Who Prem is: two photos from Prem's own life, the story, and life away from the screen. */
+/**
+ * The person behind the pixels: life outside work, and what each part of it says about designing.
+ * The timeline right below tells how Prem became a product designer, so this section does not.
+ * Each picture is a placeholder in pixel art. It starts in large pixels and clears as it comes into view.
+ */
 import type { ImageMetadata } from 'astro';
 import Copy from '../components/Copy.astro';
-import Photo from '../components/Photo.astro';
 import { copy } from '../content/copy';
 
 const { about } = copy;
-const files = import.meta.glob<{ default: ImageMetadata }>('./photos/*.webp', { eager: true });
+const files = import.meta.glob<{ default: ImageMetadata }>('./person/*.webp', { eager: true });
+const source = (name: string) => files[`./person/${name}.webp`]!.default.src;
 ---
 
 <section class="about" id="about" aria-labelledby="about-title">
   <h2 id="about-title"><Copy item={about.headline} /></h2>
-  <div class="snaps">
-    {about.photos.map(({ file, alt }) => <Photo src={files[`./photos/${file}.webp`]!.default} alt={alt.text} loading="lazy" />)}
-  </div>
-  <div class="story">
-    {about.story.map((item) => <p><Copy item={item} /></p>)}
-    <h3><Copy item={about.away} /></h3>
-    <ul>
-      {about.likes.map((item) => <li><Copy item={item} /></li>)}
-    </ul>
-  </div>
+  <p class="lead"><Copy item={about.lead} /></p>
+  <ul class="life">
+    {
+      about.life.map(({ file, name, line }) => (
+        <li>
+          <div class="pixels">
+            <img src={source(file)} alt="" width="32" height="40" loading="lazy" />
+            <img class="rough" src={source(`${file}-rough`)} alt="" width="32" height="40" loading="lazy" />
+          </div>
+          <div>
+            <h3><Copy item={name} /></h3>
+            <p><Copy item={line} /></p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
 </section>
 
 <style is:global>
   .about {
     display: grid;
-    gap: 40px 7%;
+    gap: 16px 7%;
     padding: var(--space) var(--side);
   }
-  /* The photos are only 188px wide, so they stay small. The portrait is on the opening screen, and not again here. */
-  .about .snaps {
-    display: flex;
-    gap: 16px;
-    align-items: start;
-  }
-  .about .snaps picture {
-    display: block;
-    flex: 0 1 188px;
-  }
-  .about .snaps picture:last-child {
-    margin-top: 32px;
-  }
-  .about .snaps img {
-    display: block;
-    width: 100%;
-    height: auto;
-    background-color: var(--white);
-    box-shadow: 0 12px 24px -8px rgb(16 17 20 / 0.45);
-  }
-  .about .snaps picture:first-child img {
-    rotate: -3deg;
-  }
-  .about .snaps picture:last-child img {
-    rotate: 2deg;
-  }
-  .about .story {
-    display: grid;
-    gap: 20px;
-    align-content: start;
-  }
-  .about .story p {
+  .about .lead {
+    max-width: 30ch;
     font-size: var(--lead);
     line-height: 1.45;
   }
-  .about h3 {
-    margin-top: 12px;
-    font-size: 1.125rem;
-    font-weight: 600;
-  }
-  .about ul {
+  .about .life {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 24px;
-    margin: 0;
+    gap: 28px;
+    margin: 24px 0 0;
     padding: 0;
     list-style: none;
   }
   .about li {
-    padding-block: 12px;
-    border-top: 1px solid rgb(23 23 23 / 0.2);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: center;
   }
-  @media (min-width: 900px) {
+  .about .pixels {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: clip;
+  }
+  .about .pixels img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+  .about .rough {
+    opacity: 0;
+  }
+  .about h3 {
+    margin-bottom: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .about li p {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 1.875rem;
+    font-style: italic;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  @media (max-width: 699px) {
+    /* The pictures change sides, like steps */
+    .about li:nth-child(even) .pixels {
+      order: 1;
+    }
+  }
+  @media (min-width: 700px) {
     .about {
-      grid-template-columns: 392px 1fr;
-      row-gap: 64px;
+      grid-template-columns: auto 1fr;
+      align-items: end;
     }
     .about h2 {
-      grid-column: 1 / -1;
       font-size: clamp(2.5rem, 6.4vw, 7rem);
+    }
+    .about .lead {
+      justify-self: end;
+      padding-bottom: 0.5em;
+    }
+    .about .life {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(16px, 2vw, 32px);
+      margin-top: 40px;
+    }
+    .about li {
+      grid-template-columns: 1fr;
+      align-content: start;
+    }
+    .about li:nth-child(even) {
+      margin-top: 64px;
+    }
+    .about li p {
+      font-size: clamp(1.625rem, 2.5vw, 2.875rem);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .about .rough {
+        animation: clear linear both;
+      }
+      /* A rule of its own. In the same rule, the build joins it into `animation`, which browsers then ignore. */
+      .about .pixels .rough {
+        animation-timeline: view();
+        animation-range: entry 40% cover 45%;
+      }
+    }
+  }
+  @keyframes clear {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
     }
   }
 </style>
