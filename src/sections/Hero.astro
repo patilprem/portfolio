@@ -1,283 +1,212 @@
 ---
 /**
- * The opening screen: "I love solving problems with design", beside Prem's photo as a sliding puzzle.
- * The photo is whole at first. Then three pieces slide out of place, and three moves put them back.
- * Without JavaScript it is a plain photo. The rules of the puzzle are in puzzle.ts.
+ * The opening screen, a poster: Prem's name as large as the screen allows, Prem in front of it in
+ * black and white, and "I love solving problems with design" on the strip they lean on.
+ * The strip glides in and then follows the scroll, so nothing moves for long by itself.
  */
 import Copy from '../components/Copy.astro';
 import Photo from '../components/Photo.astro';
-import { copy } from '../content/copy';
-import photo from './puzzle.webp';
+import { copy, name } from '../content/copy';
+import portrait from './portrait.webp';
 
 const { hero } = copy;
-const { puzzle } = hero;
+const [first, last] = name.split(' ');
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title"><Copy item={hero.headline} /></h1>
-  <div class="puzzle" data-moves={puzzle.moves.text} data-solved={puzzle.solved.text} data-piece={puzzle.piece.text}>
-    <div class="board">
-      <Photo src={photo} alt={hero.picture.text} widths={[480, 720, 1086]} sizes="(max-width: 899px) 88vw, 38vw" loading="eager" fetchpriority="high" />
-      <div class="pieces" role="group" aria-label={puzzle.name.text}></div>
-    </div>
-    <div class="caption">
-      <p role="status">{puzzle.hint.text}</p>
-      <button type="button">{puzzle.shuffle.text}</button>
+  <h1 id="hero-title"><span>{first}</span> <span>{last}</span></h1>
+  <Photo blurred={false} src={portrait} alt={hero.picture.text} widths={[540, 760, 1086]} sizes="(max-width: 899px) 125vw, 48vw" quality={60} loading="eager" fetchpriority="high" />
+  <div class="strip">
+    <div>
+      {
+        Array.from({ length: 6 }, (_, i) => (
+          <p aria-hidden={i > 0 ? 'true' : undefined}>
+            <Copy item={hero.line} />
+          </p>
+        ))
+      }
     </div>
   </div>
-  <div class="words">
-    <p><Copy item={hero.lead} /></p>
-    <div class="actions">
-      <a class="button" href="#journey">{hero.story.text} <span aria-hidden="true">↓</span></a>
-      <a class="quiet-link" href="#work">{hero.work.text} <span aria-hidden="true">↗</span></a>
-    </div>
+  <p class="lead"><Copy item={hero.lead} /></p>
+  <div class="actions">
+    <a class="button" href="#journey">{hero.story.text} <span aria-hidden="true">↓</span></a>
+    <a class="quiet-link" href="#work">{hero.work.text} <span aria-hidden="true">↗</span></a>
   </div>
 </section>
 
-<script>
-  import { column, gap, movable, move, opening, row, shuffled, solved, whole } from './puzzle';
-
-  const puzzle = document.querySelector<HTMLElement>('.hero .puzzle')!;
-  const photo = puzzle.querySelector('img')!;
-  const layer = puzzle.querySelector<HTMLElement>('.pieces')!;
-  const caption = puzzle.querySelector<HTMLElement>('.caption')!;
-  const status = caption.querySelector('p')!;
-  const shuffle = caption.querySelector('button')!;
-  const words = puzzle.dataset as Record<'moves' | 'solved' | 'piece', string>;
-
-  let places = whole;
-  let moves = 0;
-
-  const pieces = whole.slice(0, gap).map((piece) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.setAttribute('aria-label', words.piece.replace('#', String(piece + 1)));
-    const part = document.createElement('img');
-    part.alt = '';
-    part.style.left = `${column(piece) * -100}%`;
-    part.style.top = `${row(piece) * -100}%`;
-    button.append(part);
-    button.addEventListener('click', () => {
-      const next = move(places, piece);
-      if (next === places) return;
-      moves += 1;
-      show(next);
-      status.textContent = (solved(next) ? words.solved : words.moves).replace('#', String(moves));
-      if (solved(next)) shuffle.focus({ preventScroll: true });
-    });
-    return button;
-  });
-
-  const show = (next: number[]) => {
-    places = next;
-    const near = movable(next);
-    pieces.forEach((button, piece) => {
-      const place = next.indexOf(piece);
-      button.style.transform = `translate(${column(place) * 100}%, ${row(place) * 100}%)`;
-      button.tabIndex = near.includes(piece) ? 0 : -1;
-      button.setAttribute('aria-disabled', String(!near.includes(piece)));
-    });
-    puzzle.classList.toggle('whole', solved(next));
-    layer.inert = solved(next);
-  };
-
-  shuffle.addEventListener('click', () => {
-    moves = 0;
-    show(shuffled());
-    status.textContent = words.moves.replace('#', '0');
-  });
-
-  const start = async () => {
-    // The pieces use the very file the browser chose for the photo.
-    pieces.forEach((button) => (button.firstElementChild as HTMLImageElement).src = photo.currentSrc);
-    show(whole);
-    layer.append(...pieces);
-    const pause = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420;
-    await new Promise((done) => setTimeout(done, pause * 2));
-    for (const piece of opening) {
-      show(move(places, piece));
-      layer.inert = true;
-      await new Promise((done) => setTimeout(done, pause));
-    }
-    layer.inert = false;
-    puzzle.classList.add('ready');
-  };
-  if (photo.complete) void start();
-  else photo.addEventListener('load', () => void start(), { once: true });
-</script>
-
 <style is:global>
   .hero {
-    display: grid;
-    gap: 14px;
-    padding: 6px var(--side) 0;
+    --strip: 60px;
+    --stage: clamp(400px, 100svh - var(--bar) - var(--strip), 900px);
+    position: relative;
+    padding-bottom: 8px;
+    background: linear-gradient(var(--cobalt) var(--stage), transparent 0);
+    overflow: clip;
   }
   .hero h1 {
-    font-size: clamp(2.375rem, 12vw, 5rem);
-    font-weight: 500;
-    line-height: 0.96;
-    letter-spacing: -0.055em;
+    height: var(--stage);
+    color: var(--ivory);
+    font-size: 40vw;
+    line-height: 0.8;
+    letter-spacing: -0.065em;
+  }
+  .hero h1 span {
+    position: absolute;
+    top: 4.5vw;
+    left: 4vw;
+  }
+  /* On phones the last name stands in front, below the face */
+  .hero h1 span + span {
+    z-index: 1;
+    top: calc(var(--stage) - 0.86em);
+    right: 7vw;
+    left: auto;
+    color: var(--butter);
+  }
+  .hero picture img {
+    position: absolute;
+    top: calc(var(--stage) - var(--tall));
+    left: 50%;
+    --tall: min(var(--stage) * 0.84, 122vw);
+    width: auto;
+    max-width: none;
+    height: var(--tall);
+    translate: -50%;
+  }
+  .hero .strip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: var(--strip);
+    background: var(--butter);
+    overflow: clip;
+  }
+  .hero .strip > div {
+    display: flex;
+  }
+  .hero .strip p {
+    display: flex;
+    flex: none;
+    align-items: center;
+    max-width: none;
+    font-size: clamp(1.25rem, 5.7vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
     white-space: nowrap;
   }
-  .hero h1 em {
-    font-size: 1.15em;
-    line-height: 0.9;
-  }
-  .hero .puzzle {
-    --shape: 1086 / 1112;
-    width: min(100%, max(56svh, 300px));
-  }
-  .hero .board {
-    position: relative;
-    aspect-ratio: var(--shape);
-    border-radius: 14px;
+  .hero .strip p::before {
+    flex: none;
+    width: 0.4em;
+    height: 0.4em;
+    margin-inline: 0.75em 0.6em;
     background: var(--cobalt);
-    overflow: clip;
-  }
-  /* On phones the board is less tall, so a little of the photo is cut off above and below. */
-  .hero .board img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 38%;
-  }
-  .hero .board:has(button) > picture img {
-    opacity: 0;
-  }
-  .hero .whole .board:has(button) > picture img {
-    opacity: 1;
-  }
-  .hero .pieces {
-    position: absolute;
-    inset: 0;
-  }
-  .hero .whole .pieces {
-    opacity: 0;
-  }
-  .hero .pieces button {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: calc(100% / 3);
-    height: calc(100% / 3);
-    padding: 0;
-    border: 0;
-    border-radius: 12px;
-    background: none;
-    overflow: clip;
-    cursor: pointer;
-  }
-  .hero .pieces button[aria-disabled='true'] {
-    cursor: default;
-  }
-  .hero .pieces button::after {
-    position: absolute;
-    inset: 0;
-    border: 2px solid var(--ivory);
-    border-radius: inherit;
     content: '';
   }
-  .hero .pieces button:focus-visible {
-    z-index: 1;
-    outline: none;
-  }
-  .hero .pieces button:focus-visible::after {
-    border: 4px solid var(--ink);
-    box-shadow: inset 0 0 0 3px var(--white);
-  }
-  .hero .pieces img {
-    position: absolute;
-    width: 300%;
-    max-width: none;
-    height: 300%;
-  }
-  .hero .caption {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  /* Until the puzzle is ready. The space is kept, so nothing jumps. */
-  .hero .puzzle:not(.ready) .caption {
-    visibility: hidden;
-  }
-  .hero .caption p {
-    margin: 0;
-  }
-  .hero .caption button {
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-weight: 500;
-    text-decoration: underline;
-    text-underline-offset: 5px;
-    cursor: pointer;
-  }
-  .hero .words p {
-    max-width: 34ch;
+  .hero .lead {
+    margin: 28px var(--side) 0;
     font-size: var(--lead);
-    line-height: 1.5;
+    line-height: 1.45;
   }
   .hero .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px 32px;
+    gap: 12px 28px;
     align-items: center;
-    margin-top: 24px;
+    margin: 22px var(--side) 0;
   }
   @media (min-width: 900px) {
     .hero {
-      --high: min(100svh - var(--bar) - 130px, 46vw, 820px);
-      grid-template: 1fr auto auto 1fr / 1fr auto;
-      gap: clamp(28px, 5svh, 56px) 32px;
-      min-height: min(100svh - var(--bar), 1000px);
-      padding-block: 0 24px;
+      --strip: clamp(68px, 5.4vw, 96px);
+      padding: 0;
     }
     .hero h1 {
-      grid-row: 2;
-      font-size: min(7.4vw, 13.4svh, 9rem);
+      font-size: min(18.6vw, 27rem);
     }
-    .hero h1 em {
-      font-size: 1.45em;
-      line-height: 0.82;
+    .hero h1 span {
+      top: clamp(20px, 5svh, 64px);
+      left: calc(var(--side) - 0.06em);
     }
-    .hero .words {
-      grid-row: 3;
+    .hero h1 span + span {
+      z-index: auto;
+      color: inherit;
+      top: clamp(20px, 5svh, 64px);
+      right: calc(var(--side) + 0.03em);
     }
-    .hero .puzzle {
-      --shape: 1086 / 1299;
-      grid-row: 1 / -1;
-      grid-column: 2;
-      align-self: center;
-      width: calc(var(--high) * 1086 / 1299);
+    .hero picture img {
+      --tall: min(var(--stage) * 0.92, 43vw);
+    }
+    .hero .strip p {
+      font-size: clamp(1.625rem, 2.5vw, 2.5rem);
+    }
+    .hero .lead,
+    .hero .actions {
+      position: absolute;
+      bottom: calc(var(--strip) + clamp(24px, 4svh, 48px));
+      margin: 0;
+      color: var(--white);
+    }
+    .hero .lead {
+      left: var(--side);
+      width: 19.5vw;
+      font-size: clamp(1rem, 1.3vw, 1.5rem);
+    }
+    .hero .actions {
+      right: var(--side);
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .hero .button {
+      background: var(--butter);
+      color: var(--ink);
+    }
+    .hero .button:hover {
+      background: var(--white);
+    }
+    .hero .quiet-link:hover {
+      color: var(--butter);
+    }
+    .hero .actions :focus-visible {
+      outline-color: var(--white);
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .hero .line,
-    .hero .actions {
-      animation: line-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    .hero h1 span {
+      animation: rise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
     }
-    .hero .line:nth-child(2) {
-      animation-delay: 70ms;
+    .hero h1 span + span {
+      animation-delay: 90ms;
     }
-    .hero .line:nth-child(3) {
-      animation-delay: 140ms;
+    .hero picture img {
+      animation: rise 900ms 160ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
     }
-    .hero .pieces button {
-      transition: transform 320ms cubic-bezier(0.3, 0.9, 0.3, 1);
+    .hero .strip p {
+      animation: glide 4.5s cubic-bezier(0.1, 0.6, 0.2, 1) backwards;
     }
-    .hero .whole .pieces {
-      transition: opacity 500ms 320ms;
+    @supports (animation-timeline: scroll()) {
+      .hero .strip > div {
+        animation: follow linear both;
+      }
+      /* A rule of its own, for the reason given in Pixels.astro */
+      .hero > .strip > div {
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
     }
   }
-  @keyframes line-in {
+  @keyframes rise {
     from {
-      opacity: 0;
-      transform: translateY(0.6em) rotate(1.5deg);
+      transform: translateY(18%);
+    }
+  }
+  @keyframes glide {
+    from {
+      transform: translateX(60%);
+    }
+  }
+  @keyframes follow {
+    to {
+      transform: translateX(-30%);
     }
   }
 </style>

@@ -23,22 +23,13 @@ export const name = 'Prem Patil';
 export const copy = {
   hero: {
     // Prem asked for "something like I love to solve problems using design"
-    headline: check('I love solving\nproblems with\n*design.*'),
+    line: check('I love solving problems with *design.*'),
     lead: confirmed(
       `I'm ${name}, a graphic designer turned product designer, currently building investing experiences at Millions.`,
     ),
     story: confirmed('Explore my story'),
     work: confirmed('View selected work'),
-    picture: check('Prem Patil at a wooden table in a garden, with folded hands, smiling, in a striped shirt.'),
-    // # stands for a number
-    puzzle: {
-      name: check('Sliding puzzle of the photo'),
-      hint: check('Three moves will fix it.'),
-      moves: check('Moves: #'),
-      solved: check('Solved. Moves: #'),
-      shuffle: check('Shuffle'),
-      piece: check('Move piece #'),
-    },
+    picture: check('Prem Patil in black and white, leaning on folded arms and smiling, in a striped shirt.'),
   },
   started: {
     headline: confirmed('Before interfaces,\nthere were *visuals.*'),
