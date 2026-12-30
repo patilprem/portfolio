@@ -186,23 +186,25 @@ export const copy = {
       },
       {
         files: ['cricket', 'volleyball', 'cultures', 'suitcase'],
-        headline: check('My games are\n*outdoors.*'),
+        headline: check('I play,\n*and I travel.*'),
         text: [
-          check('I play cricket and volleyball. I also like to travel, because I like to see how different cultures live.'),
+          check('My games are cricket and volleyball, both outdoors. I also like to travel, because I like to see how different cultures live.'),
           check('My hobbies are also how I break through creative blocks.'),
         ],
       },
       {
         files: ['brahmatal'],
-        headline: check('Then there’s\n*Brahmatal.*'),
-        text: [check('It’s the one long trek I’ve done so far. The others were in Maharashtra, and most of those lead to the same kind of place.')],
+        headline: check('And I go\n*trekking.*'),
+        text: [
+          check('I’ve done one long trek so far, to Brahmatal. The others were in Maharashtra, and most of those lead to forts.'),
+          check('You could see old walls. I see design, because every fort was planned with a strategy.'),
+        ],
       },
     ],
     end: {
-      headline: check('A fort *on a hill.*'),
+      headline: check('Good with *details.*'),
       text: [
-        check('You could see old walls. I see design, because every fort was planned with a strategy.'),
-        check('Friends say I’m good at my craft, and that I pay attention to detail. If you’d like to see for yourself, have a look at my work, or let’s talk.'),
+        check('That’s what my friends say, and that I’m good at my craft. If you’d like to see for yourself, have a look at my work, or let’s talk.'),
       ],
       talk: check('Let’s talk'),
       work: check('See my work'),

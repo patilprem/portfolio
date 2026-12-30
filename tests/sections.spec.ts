@@ -116,7 +116,7 @@ test('a route leads through the page about Prem, and draws itself on the way', a
   const paths = page.locator('.me .route path');
   await expect(paths).toHaveCount(5);
   expect(await paths.first().evaluate((path) => getComputedStyle(path).getPropertyValue('animation-timeline'))).toBe('view()');
-  await page.getByRole('heading', { name: 'A fort on a hill.' }).scrollIntoViewIfNeeded();
+  await page.getByRole('heading', { name: 'Good with details.' }).scrollIntoViewIfNeeded();
   await expect(paths.nth(2)).toHaveCSS('clip-path', 'inset(-10%)');
 });
 
