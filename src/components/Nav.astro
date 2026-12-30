@@ -4,7 +4,7 @@ import { links, name, sections } from '../content/copy';
 ---
 
 <header>
-  <a class="name" href="/"><Logo id="mark" />{name}</a>
+  <a class="name" href="/"><Logo />{name}</a>
   <nav class="wide" aria-label="Main">
     {sections.map(({ id, name }) => <a href={`/#${id}`}><span class="roll" data-again={name}>{name}</span></a>)}
     <a class="talk" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a>

@@ -148,13 +148,9 @@ test('works without WebGL', async ({ page }) => {
   await expect(page.locator('#dhan h3')).toBeVisible();
 });
 
-test('the last piece completes the logo, and the email can be copied', async ({ page, context }) => {
+test('the email can be copied from the footer', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
-  await expect(page.locator('.mark')).toContainText('One move left.');
-  await page.getByRole('button', { name: 'Slide the last piece of the logo' }).click();
-  await expect(page.locator('.mark')).toContainText('Solved. Now send me yours.');
-  await expect(page.locator('.mark button')).toHaveCSS('transform', 'none');
   await page.getByRole('button', { name: 'Copy email' }).click();
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('@');

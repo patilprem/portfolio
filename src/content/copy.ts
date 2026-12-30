@@ -230,12 +230,6 @@ export const copy = {
   },
   contact: {
     headline: confirmed("Let's make something\n*meaningful.*"),
-    lead: check('If you have a problem that design could solve, write to me.'),
-    puzzle: {
-      left: check('One move left.'),
-      done: check('Solved. Now send me yours.'),
-      move: check('Slide the last piece of the logo'),
-    },
   },
 };
 
