@@ -10,7 +10,6 @@ import { copy, links, name, role } from '../content/copy';
     <Copy item={copy.contact.headline} />
     <span class="others" aria-hidden="true">{copy.contact.words.map((word) => <span><Copy item={word} /></span>)}</span>
   </h2>
-  <button class="pause" type="button" hidden aria-label="Stop the changing word"><span></span></button>
   <div class="middle">
     <div class="write">
       <p>Write to me</p>
@@ -48,13 +47,10 @@ import { copy, links, name, role } from '../content/copy';
   const label = button.textContent!;
   button.hidden = false;
 
-  // The last word changes in place while the headline is in view. It has a line of its own, so nothing else moves.
+  // The last word changes in place while the headline is in view, and stays still for people who ask for less motion. It has a line of its own, so nothing else moves.
   const words = [...footer.querySelectorAll<HTMLElement>('h2 em')];
-  const pause = footer.querySelector<HTMLButtonElement>('.pause')!;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let now = 0;
-    let seen = false;
-    let stopped = false;
     let timer = 0;
     const move = (word: HTMLElement, from: number, to: number) =>
       word.animate(
@@ -69,21 +65,10 @@ import { copy, links, name, role } from '../content/copy';
       now = (now + 1) % words.length;
       move(words[now]!, 0.25, 0);
     };
-    const play = () => {
-      clearInterval(timer);
-      if (seen && !stopped) timer = window.setInterval(next, 2400);
-    };
     new IntersectionObserver(([entry]) => {
-      seen = entry!.isIntersecting;
-      play();
+      clearInterval(timer);
+      if (entry!.isIntersecting) timer = window.setInterval(next, 2400);
     }).observe(words[0]!);
-    pause.hidden = false;
-    pause.addEventListener('click', () => {
-      stopped = !stopped;
-      pause.classList.toggle('stopped', stopped);
-      pause.setAttribute('aria-label', stopped ? 'Start the changing word' : 'Stop the changing word');
-      play();
-    });
   }
 
   // The light is on the headline, so the dots grow towards the bottom right
@@ -134,33 +119,6 @@ import { copy, links, name, role } from '../content/copy';
   }
   .contact .others em {
     opacity: 0;
-  }
-  .contact .pause {
-    position: relative; /* In front of the headline, which is as wide as the page */
-    float: right;
-    width: 48px;
-    height: 48px;
-    margin-top: -48px;
-    border: 1px solid rgb(255 255 255 / 0.4);
-    background: none;
-    color: inherit;
-    cursor: pointer;
-  }
-  .contact .pause[hidden] {
-    display: none;
-  }
-  .contact .pause span {
-    display: block;
-    width: 12px;
-    height: 14px;
-    margin: auto;
-    border-inline: 4px solid;
-  }
-  .contact .pause.stopped span {
-    width: 0;
-    border-block: 7px solid transparent;
-    border-inline: 12px solid;
-    border-right: 0;
   }
   .contact em {
     display: inline-block;
