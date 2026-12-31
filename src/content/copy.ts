@@ -26,7 +26,6 @@ export const copy = {
     line: confirmed('I love solving problems with *design.*'),
     // Prem: "no need to mention name here", because the poster shows it. The journey is told further down, so this only says what Prem does now.
     lead: confirmed('Self-taught product designer at Millions, making investing feel simple.'),
-    story: confirmed('Explore my story'),
     work: confirmed('View selected work'),
     picture: confirmed('Prem Patil in black and white, leaning on folded arms and smiling, in a striped shirt.'),
   },

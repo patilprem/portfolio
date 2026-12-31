@@ -31,8 +31,7 @@ const [first, last] = name.split(' ');
   </div>
   <p class="lead"><Copy item={hero.lead} /></p>
   <div class="actions">
-    <a class="button" href="#journey">{hero.story.text} <span aria-hidden="true">↓</span></a>
-    <a class="quiet-link" href="#work">{hero.work.text} <span aria-hidden="true">↗</span></a>
+    <a class="button" href="#work">{hero.work.text} <span aria-hidden="true">↓</span></a>
   </div>
 </section>
 
@@ -129,10 +128,6 @@ const [first, last] = name.split(' ');
     line-height: 1.45;
   }
   .hero .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 28px;
-    align-items: center;
     margin: 22px var(--side) 0;
   }
   @media (min-width: 900px) {
@@ -176,8 +171,6 @@ const [first, last] = name.split(' ');
     }
     .hero .actions {
       right: var(--side);
-      flex-direction: column;
-      align-items: flex-end;
     }
     .hero .button {
       background: var(--butter);
@@ -185,9 +178,6 @@ const [first, last] = name.split(' ');
     }
     .hero .button:hover {
       background: var(--white);
-    }
-    .hero .quiet-link:hover {
-      color: var(--butter);
     }
     .hero .actions :focus-visible {
       outline-color: var(--white);
