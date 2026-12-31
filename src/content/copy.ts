@@ -314,9 +314,10 @@ export const links = {
   resume: '/resume.pdf',
 };
 
-export const sections = [
-  { id: 'journey', name: 'Journey' },
-  { id: 'work', name: 'Work' },
-  { id: 'playground', name: 'Playground' },
-  { id: 'about', name: 'About' },
+/** The menu, which Prem asked to keep to four links. Contact is the footer, on every page. */
+export const pages = [
+  { id: 'work', href: '/#work', name: 'Work' },
+  { id: 'projects', href: '/#playground', name: 'Side projects' },
+  { id: 'person', href: '/about/', name: 'About me' },
+  { id: 'contact', href: '#contact', name: 'Contact' },
 ];
