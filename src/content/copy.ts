@@ -98,9 +98,9 @@ export const copy = {
       },
     },
   },
-  // The case studies at /work/dhan/. The facts come only from Prem's own write-ups and screens. Prem put the page live on 31 December 2026.
+  // The case studies at /work/dhan/. The facts come only from Prem's own write-ups and screens. Prem put the page live on 31 December 2026, and cleared the paid watchlist and the growth in trades that day.
   // Of Options Trader, Prem designed the Strategy Builder only, so its other pages stay out.
-  // Prem asked that a visitor sees at once that these are three separate case studies, so each has the same shape: a numbered opening, the problem, the design.
+  // Prem asked that a visitor sees at once that these are three separate case studies, so each has the same shape: a numbered opening, the problem, the design, the outcome.
   dhanPage: {
     title: confirmed('Designing for\npeople *who trade.*'),
     intro: confirmed('Three case studies from my work at Dhan. The product has been redesigned since, so the screens show the work as it was then.'),
@@ -124,6 +124,16 @@ export const copy = {
         { file: 'alerts-done', title: confirmed('Know what you paid for'), text: confirmed('The last screen says what was bought, for how much and until when.'), alt: confirmed('1000 price alerts added, with the amount, the date and the expiry date.') },
         { file: 'alerts-renew', title: confirmed('Renew in time'), text: confirmed('The reminder comes five days before. Only the 250 extra alerts expire. The free 250 stay.'), alt: confirmed('The alerts list with a reminder at the top: 250 alerts expire in 5 days, with a Renew now button.') },
       ],
+      outcome: 'The outcome',
+      twice: {
+        headline: confirmed('One flow,\n*used twice.*'),
+        text: [
+          confirmed('I designed this flow for paid watchlists first: 10 more lists, to track up to 2,000 stocks. The design could easily carry other paid extras.'),
+          confirmed('Alerts came next, with the same steps. Today, paid alerts is the one that’s live on Dhan.'),
+        ],
+        before: { name: 'Watchlists', alt: confirmed('The plans screen for paid watchlists, with a person climbing stairs to a bookmark.') },
+        after: { name: 'Alerts', alt: confirmed('The plans screen for paid alerts, with the same person climbing to a siren.') },
+      },
     },
     options: {
       name: confirmed('Strategy Builder'),
@@ -144,6 +154,8 @@ export const copy = {
         before: { name: 'Wireframe', alt: confirmed('A grey wireframe of the strategy builder, with the trades on the left and a payoff graph on the right.') },
         after: { name: 'Final design', alt: confirmed('The finished strategy builder, with four trades, the payoff graph and a button to execute all orders.') },
       },
+      outcome: 'The outcome',
+      result: { number: confirmed('Nearly 200×'), text: confirmed('growth in monthly trades on Options Trader, in nine months. That is the whole team’s result. The Strategy Builder was my part of it.') },
     },
     hq: {
       name: confirmed('DhanHQ website'),

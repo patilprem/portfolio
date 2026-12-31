@@ -8,6 +8,7 @@ import Photo from '../../components/Photo.astro';
 import { copy, name, role } from '../../content/copy';
 import Base from '../../layouts/Base.astro';
 import builder from '../../sections/screens/dhan-web.webp';
+import plans from '../../sections/screens/dhan.webp';
 
 const { title, intro, number, of, labels, alerts, options, hq, back } = copy.dhanPage;
 const files = import.meta.glob<{ default: ImageMetadata }>('../../sections/study/*.webp', { eager: true });
@@ -75,6 +76,22 @@ const studies = [
             }
           </ol>
         </div>
+        <div class="part twice">
+          <div>
+            <p class="label">{alerts.outcome}</p>
+            <h3><Copy item={alerts.twice.headline} /></h3>
+            {alerts.twice.text.map((item) => <p><Copy item={item} /></p>)}
+          </div>
+          <Compare
+            before={{ src: picture('watchlist-plans'), ...alerts.twice.before }}
+            after={{ src: plans, ...alerts.twice.after }}
+            label="Compare the watchlists screen with the alerts screen"
+            ratio="375 / 816"
+            widths={[375, 750]}
+            quality={75}
+            sizes="340px"
+          />
+        </div>
       </section>
 
       <section id="options" class="options">
@@ -100,6 +117,15 @@ const studies = [
             quality={80}
             sizes="(max-width: 899px) 90vw, 86vw"
           />
+        </div>
+        <div class="part">
+          <div>
+            <p class="label">{options.outcome}</p>
+            <p class="result">
+              <strong><Copy item={options.result.number} /></strong>
+              <Copy item={options.result.text} />
+            </p>
+          </div>
         </div>
       </section>
 
@@ -274,7 +300,8 @@ const studies = [
     align-content: start;
   }
   .case .part > p,
-  .case .split p:not(.label) {
+  .case .split p:not(.label),
+  .case .twice p:not(.label) {
     font-size: var(--lead);
   }
   .case .label {
@@ -334,10 +361,31 @@ const studies = [
     letter-spacing: -0.03em;
     line-height: 1.2;
   }
+  .case .twice .compare {
+    width: min(100%, 340px);
+    justify-self: center;
+  }
+  .case .twice .both {
+    border-radius: 28px;
+    box-shadow: 0 0 0 1px rgb(23 23 23 / 0.1);
+  }
 
   .case .options {
     background: var(--charcoal);
     color: var(--white);
+  }
+  .case .result {
+    max-width: none;
+    font-size: var(--lead);
+  }
+  .case .result strong {
+    display: block;
+    margin-bottom: 0.12em;
+    color: var(--butter);
+    font-size: clamp(3.25rem, 13vw, 13rem);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.06em;
   }
 
   .case .hq {
@@ -385,7 +433,8 @@ const studies = [
       gap: 24px;
       margin-top: clamp(24px, 3vw, 56px);
     }
-    .case .split {
+    .case .split,
+    .case .twice {
       grid-template-columns: 1fr 1fr;
       column-gap: 7vw;
     }

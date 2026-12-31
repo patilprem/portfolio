@@ -16,8 +16,7 @@ const unseen = new Set([
   ...Object.values(copy.work.beyond.images),
   ...copy.work.projects.map(({ study }) => study.button),
   ...copy.dhanPage.alerts.steps.map(({ alt }) => alt),
-  copy.dhanPage.options.builder.before.alt,
-  copy.dhanPage.options.builder.after.alt,
+  ...[copy.dhanPage.alerts.twice, copy.dhanPage.options.builder].flatMap(({ before, after }) => [before.alt, after.alt]),
   copy.dhanPage.hq.site,
   copy.dhanPage.hq.app,
 ]);
