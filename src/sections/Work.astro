@@ -6,7 +6,7 @@ import { copy } from '../content/copy';
 import Beyond from './Beyond.astro';
 
 const { work } = copy;
-// Real app screens, named after the project. They are not in the repository until Prem clears them, and a placeholder shows instead.
+// Real app screens, named after the project. Prem cleared these on 31 December. A placeholder shows if one is missing.
 const screens = import.meta.glob<{ default: ImageMetadata }>('./screens/*.webp', { eager: true });
 ---
 

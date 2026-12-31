@@ -73,7 +73,7 @@ export function halftone(canvas: HTMLCanvasElement, place: () => { x: number; y:
     ([entry], observer) => {
       if (!entry!.isIntersecting) return;
       observer.disconnect();
-      wave(light);
+      if (width >= 900) wave(light); // Not on phones, which are busy enough while the page loads
     },
     { rootMargin: '-20%' },
   ).observe(canvas);

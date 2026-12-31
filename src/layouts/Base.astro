@@ -3,7 +3,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import Footer from '../components/Footer.astro';
 import Nav from '../components/Nav.astro';
-import { copy, name, role } from '../content/copy';
+import { copy, links, name, role } from '../content/copy';
 
 interface Props {
   title?: string;
@@ -13,6 +13,16 @@ const {
   title = `${name}, ${role}`,
   description = copy.hero.lead.text,
 } = Astro.props;
+const address = new URL(Astro.url.pathname, Astro.site);
+const lost = Astro.url.pathname.startsWith('/404');
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name,
+  jobTitle: role,
+  url: Astro.site,
+  sameAs: [links.linkedin],
+};
 ---
 
 <!doctype html>
@@ -22,7 +32,17 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {lost ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={address} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={address} />
+    <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={copy.hero.picture.text} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />

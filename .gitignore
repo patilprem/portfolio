@@ -9,5 +9,3 @@ playwright-report/
 .dev.vars*
 .DS_Store
 
-# App screens that Prem has not cleared for the public repository
-src/sections/screens/
