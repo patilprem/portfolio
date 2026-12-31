@@ -1,12 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import Photo from './Photo.astro';
 import { links, name, pages } from '../content/copy';
-import fort from '../sections/person/forts.webp';
-import project from '../sections/products/inviyo-phone.webp';
-import app from '../sections/screens/millions.webp';
-
-const pictures = { work: app, projects: project };
 ---
 
 <header>
@@ -36,11 +30,6 @@ const pictures = { work: app, projects: project };
       pages.map(({ id, href, name }, turn) => (
         <a data-page={id} href={href} style={`--turn: ${turn}`}>
           {name}
-          <span class="picture" aria-hidden="true">
-            {(id === 'work' || id === 'projects') && <Photo src={pictures[id]} alt="" widths={[240, 480]} sizes="120px" quality={60} loading="eager" fetchpriority="low" />}
-            {id === 'person' && <img src={fort.src} width={fort.width} height={fort.height} alt="" />}
-            {id === 'contact' && '@'}
-          </span>
           <svg class="arrow" viewBox="0 0 44 44" aria-hidden="true"><path d="M13 22h18m-7-7 7 7-7 7" /></svg>
         </a>
       ))
@@ -158,7 +147,7 @@ const pictures = { work: app, projects: project };
     }
   }
 
-  /* Four coloured cards that fill the window. Each is one link, with a picture of what is there. */
+  /* Four coloured cards that fill the window. Each is one link. Prem took the pictures out, so the names are large. */
   #menu {
     width: 100%;
     height: 100%;
@@ -200,10 +189,10 @@ const pictures = { work: app, projects: project };
     border-radius: 24px 24px 0 0;
     background: var(--card);
     color: var(--ink);
-    font-size: clamp(1.875rem, 9vw, 4rem);
+    font-size: clamp(2.5rem, 12.2vw, 5.5rem);
     font-weight: 600;
     line-height: 1;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.055em;
   }
   #menu [data-page='work'] {
     --card: var(--butter);
@@ -219,7 +208,7 @@ const pictures = { work: app, projects: project };
     padding-bottom: 0;
     color: var(--white);
   }
-  /* The printed dots of the opening screen, stronger towards the picture */
+  /* The printed dots of the opening screen, stronger towards the arrow */
   #menu nav a::before {
     position: absolute;
     inset: 0;
@@ -227,46 +216,6 @@ const pictures = { work: app, projects: project };
     opacity: 0.16;
     content: '';
     mask-image: linear-gradient(100deg, transparent 35%, #000);
-  }
-  #menu .picture {
-    position: absolute;
-    top: 18px;
-    right: calc(var(--side) + 34px);
-    width: clamp(72px, 21vw, 150px);
-    rotate: 7deg;
-  }
-  #menu .picture :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 3px solid var(--ink);
-    border-radius: 14px;
-  }
-  #menu [data-page='projects'] .picture {
-    rotate: -7deg;
-  }
-  #menu [data-page='person'] .picture {
-    right: calc(var(--side) + 22px);
-    width: 136px;
-    height: 168px;
-    overflow: clip;
-    border: 4px solid var(--white);
-    outline: 1px solid rgb(23 23 23 / 0.16);
-    rotate: 5deg;
-  }
-  /* The file holds four frames, one above the other. This shows the first. */
-  #menu [data-page='person'] .picture img {
-    border: 0;
-    border-radius: 0;
-    image-rendering: pixelated;
-  }
-  #menu [data-page='contact'] .picture {
-    top: 50%;
-    color: var(--butter);
-    right: calc(var(--side) + 48px);
-    font: italic 400 clamp(6rem, 30vw, 9rem) / 1 'Instrument Serif', serif;
-    text-align: center;
-    translate: 0 -56%;
   }
   #menu .arrow {
     position: relative;
@@ -315,29 +264,15 @@ const pictures = { work: app, projects: project };
   #menu [data-page='contact']:focus-visible {
     outline-color: var(--butter);
   }
-  /* The cards come up one after another, then their pictures */
+  /* The cards come up one after another */
   @media (prefers-reduced-motion: no-preference) {
     #menu:popover-open nav a {
       animation: rise 520ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--turn) * 60ms) backwards;
-    }
-    #menu:popover-open .picture {
-      animation: peek 520ms cubic-bezier(0.2, 0.9, 0.3, 1.2) calc(220ms + var(--turn) * 60ms) backwards;
-    }
-    #menu .picture {
-      transition: transform 200ms;
-    }
-    #menu a:is(:hover, :active) .picture {
-      transform: translateY(-8px);
     }
   }
   @keyframes rise {
     from {
       transform: translateY(100vh);
-    }
-  }
-  @keyframes peek {
-    from {
-      transform: translateY(110%);
     }
   }
 </style>
