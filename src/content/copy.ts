@@ -16,7 +16,6 @@ export interface Copy {
 
 const confirmed = (text: string): Copy => ({ text, status: 'confirmed' });
 export const check = (text: string): Copy => ({ text, status: 'check' });
-
 export const role = 'Product Designer';
 export const name = 'Prem Patil';
 
@@ -77,12 +76,12 @@ export const copy = {
         role,
         headline: confirmed('Helping traders act with clarity.'),
         lead: confirmed('A stock trading and investment platform for India’s traders and investors.'),
-        // Only some flows of the app. Do not suggest Prem designed all of it. Options Trader waits for Prem to say what they designed.
+        // Only some flows of the app. Do not suggest Prem designed all of it. Of Options Trader, Prem designed the Strategy Builder.
         made: [
           confirmed('Some flows in the app'),
           confirmed('The DhanHQ website'),
         ],
-        study: { ready: false, button: confirmed('Explore case study') },
+        study: { ready: true, button: confirmed('Explore case study') },
       },
     ],
     // Prem cleared these for the public site on 24 December 2026. App screens are not cleared.
@@ -98,6 +97,71 @@ export const copy = {
         stickers: confirmed('Sheets of trading stickers around a Dhan welcome kit, one saying Trader Onboard.'),
       },
     },
+  },
+  // The case studies at /work/dhan/. The facts come only from Prem's own write-ups and screens. Prem put the page live on 31 December 2026.
+  // Of Options Trader, Prem designed the Strategy Builder only, so its other pages stay out.
+  // Prem asked that a visitor sees at once that these are three separate case studies, so each has the same shape: a numbered opening, the problem, the design.
+  dhanPage: {
+    title: confirmed('Designing for\npeople *who trade.*'),
+    intro: confirmed('Three case studies from my work at Dhan. The product has been redesigned since, so the screens show the work as it was then.'),
+    number: 'Case study',
+    of: 'of 3',
+    labels: { problem: 'The problem', design: 'What I designed' },
+    alerts: {
+      name: confirmed('Paid alerts'),
+      short: 'Paid alerts',
+      facts: [
+        { name: 'Product', text: confirmed('Dhan mobile app') },
+        { name: 'My part', text: confirmed('The whole flow') },
+        { name: 'Status', text: confirmed('Live on Dhan') },
+      ],
+      headline: confirmed('When 250 alerts\n*aren’t enough.*'),
+      text: confirmed('Every Dhan user gets 250 alerts for free. Traders who want more needed a way to get them.'),
+      design: confirmed('A paid plan for up to 500 or 1,000 alerts, from the first offer to the renewal.'),
+      steps: [
+        { file: 'alerts-list', title: confirmed('Notice it'), text: confirmed('The offer comes after the last alert. It’s easy to find, but it never blocks the list.'), alt: confirmed('The end of the alerts list. A banner offers up to 500 or 1,000 alerts, with a Start button.') },
+        { file: 'alerts-funds', title: confirmed('Choose a plan'), text: confirmed('Free and paid plans stand together. If the balance is too low, it turns red and Add money is right beside it.'), alt: confirmed('The plans screen: 250 alerts free, 500 for 299 rupees and 1,000 for 499 rupees a year. The balance is too low, so the button is grey.') },
+        { file: 'alerts-done', title: confirmed('Know what you paid for'), text: confirmed('The last screen says what was bought, for how much and until when.'), alt: confirmed('1000 price alerts added, with the amount, the date and the expiry date.') },
+        { file: 'alerts-renew', title: confirmed('Renew in time'), text: confirmed('The reminder comes five days before. Only the 250 extra alerts expire. The free 250 stay.'), alt: confirmed('The alerts list with a reminder at the top: 250 alerts expire in 5 days, with a Renew now button.') },
+      ],
+    },
+    options: {
+      name: confirmed('Strategy Builder'),
+      short: 'Strategy Builder',
+      facts: [
+        { name: 'Product', text: confirmed('Options Trader, Dhan’s web app') },
+        { name: 'My part', text: confirmed('The Strategy Builder') },
+        { name: 'When', text: confirmed('May to August 2022') },
+        { name: 'With', text: confirmed('The CEO, a product manager and four developers') },
+      ],
+      headline: confirmed('One strategy,\n*too many tabs.*'),
+      text: [
+        confirmed('Options traders built a strategy in one tool, studied it in another and placed the trade in a broker’s terminal. The people I spoke to were frustrated with jumping between tabs.'),
+        confirmed('I also studied two other options tools. One was clean, but couldn’t place a trade. The other could, but its information was scattered and the process was complicated.'),
+      ],
+      builder: {
+        text: confirmed('One screen for the trades, the payoff graph and the button to place every order.'),
+        before: { name: 'Wireframe', alt: confirmed('A grey wireframe of the strategy builder, with the trades on the left and a payoff graph on the right.') },
+        after: { name: 'Final design', alt: confirmed('The finished strategy builder, with four trades, the payoff graph and a button to execute all orders.') },
+      },
+    },
+    hq: {
+      name: confirmed('DhanHQ website'),
+      short: 'DhanHQ',
+      facts: [
+        { name: 'Product', text: confirmed('DhanHQ, Dhan’s free trading API') },
+        { name: 'My part', text: confirmed('The website') },
+      ],
+      headline: confirmed('A free API,\n*to explain.*'),
+      text: confirmed('DhanHQ lets people trade with algorithms, connect apps and build services on Dhan. The website had to tell traders what that means for them.'),
+      design: confirmed('A website that says what the API does and who it’s for, on the first screen.'),
+      site: confirmed('The DhanHQ home page: Start trading and investing with superfast APIs, with a drawing of a server joined to a laptop and a phone.'),
+      colours: ['#2D48DD', '#181154', '#5D5B75', '#827EA5', '#F2F6FF'],
+      outcome: 'Beyond the website',
+      inside: confirmed('The same APIs also have a place in Dhan’s web and mobile app, where people request access.'),
+      app: confirmed('DhanHQ pages inside the Dhan web app and mobile app, with the API specifications and access status.'),
+    },
+    back: confirmed('See all my work'),
   },
   playground: {
     headline: confirmed('Made out of\n*curiosity.*'),

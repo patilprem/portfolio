@@ -116,10 +116,30 @@ test('the graphic design work leads straight to the product work', async ({ page
   expect(await page.$$eval('main > section', (all) => all.map(({ id }) => id))).toEqual(['', 'journey', 'work', 'playground', 'about', 'experience', 'tools']);
 });
 
-test('projects without a case study say so, and link nowhere', async ({ page }) => {
+test('Dhan leads to its case study, and Millions says its own is coming', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Case study coming soon')).toHaveCount(2);
-  await expect(page.locator('a[href^="/work/"]')).toHaveCount(0);
+  await expect(page.getByText('Case study coming soon')).toHaveCount(1);
+  await page.getByRole('link', { name: 'Explore case study: Dhan' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Designing for people who trade.');
+});
+
+test('the Dhan page shows which of its three case studies is in view', async ({ page }) => {
+  await page.goto('/work/dhan/');
+  await expect(page.locator('.case .opening h2')).toHaveText(['Paid alerts', 'Strategy Builder', 'DhanHQ website']);
+  const bar = page.getByRole('navigation', { name: 'Case studies on this page' });
+  await bar.getByRole('link', { name: 'Strategy Builder' }).click();
+  await expect(bar.locator('[aria-current]')).toHaveText('2 Strategy Builder');
+  await expect(page.getByRole('heading', { name: 'Strategy Builder', level: 2 })).toBeInViewport();
+});
+
+test('the line between two pictures moves with the arrow keys', async ({ page }) => {
+  await page.goto('/work/dhan/');
+  const line = page.getByRole('slider', { name: 'Compare the wireframe with the final design' });
+  await line.focus();
+  await page.keyboard.press('Home');
+  await expect(line).toHaveAttribute('aria-valuetext', '0% Wireframe, 100% Final design');
+  const first = page.locator('.options .first');
+  await expect(first).toHaveCSS('clip-path', 'inset(0px 100% 0px 0px)');
 });
 
 test('the 3D phone loads near the work, and the words stay without it', async ({ page }) => {

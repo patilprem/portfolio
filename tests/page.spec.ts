@@ -15,9 +15,14 @@ const unseen = new Set([
   ...copy.started.prints.flatMap(({ title, alt }) => [title, alt]),
   ...Object.values(copy.work.beyond.images),
   ...copy.work.projects.map(({ study }) => study.button),
+  ...copy.dhanPage.alerts.steps.map(({ alt }) => alt),
+  copy.dhanPage.options.builder.before.alt,
+  copy.dhanPage.options.builder.after.alt,
+  copy.dhanPage.hq.site,
+  copy.dhanPage.hq.app,
 ]);
-const { aboutPage, ...home } = copy;
-const pages = { '/': [...walk(home)], '/about/': [...walk(aboutPage), ...walk(copy.contact)] };
+const { aboutPage, dhanPage, ...home } = copy;
+const pages = { '/': [...walk(home)], '/about/': [...walk(aboutPage), ...walk(copy.contact)], '/work/dhan/': [...walk(dhanPage), ...walk(copy.contact)] };
 
 for (const path of Object.keys(pages))
   for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {

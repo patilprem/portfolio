@@ -1,0 +1,120 @@
+---
+/** Two pictures of the same size, one over the other. Drag the line, or use the arrow keys, to go from the first to the second. */
+import type { ImageMetadata } from 'astro';
+import Photo from './Photo.astro';
+import type { Copy } from '../content/copy';
+
+interface Side {
+  src: ImageMetadata;
+  name: string;
+  alt: Copy;
+}
+interface Props {
+  before: Side;
+  after: Side;
+  label: string;
+  ratio: string;
+  widths: number[];
+  quality?: number;
+  sizes: string;
+}
+const { before, after, label, ratio, widths, sizes, quality } = Astro.props;
+---
+
+<figure class="compare">
+  <div class="both" style={`aspect-ratio: ${ratio}`}>
+    <Photo src={after.src} alt={after.alt.text} {widths} {sizes} {quality} loading="lazy" />
+    <div class="first"><Photo src={before.src} alt={before.alt.text} {widths} {sizes} {quality} loading="lazy" /></div>
+    <span class="handle" aria-hidden="true"></span>
+    <input type="range" min="0" max="100" value="50" step="1" aria-label={label} hidden />
+  </div>
+  <figcaption><span>{before.name}</span><span>{after.name}</span></figcaption>
+</figure>
+
+<script>
+  for (const input of document.querySelectorAll<HTMLInputElement>('.compare input')) {
+    const both = input.parentElement!;
+    const [first, second] = [...both.closest('.compare')!.querySelectorAll('figcaption span')].map((name) => name.textContent);
+    const show = () => {
+      both.style.setProperty('--at', `${input.value}%`);
+      input.setAttribute('aria-valuetext', `${input.value}% ${first}, ${100 - input.valueAsNumber}% ${second}`);
+    };
+    input.hidden = false;
+    input.addEventListener('input', show);
+    show();
+  }
+</script>
+
+<style is:global>
+  .compare {
+    margin: 0;
+  }
+  .compare .both {
+    --at: 50%;
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+  .compare img {
+    position: absolute;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .compare .first {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 calc(100% - var(--at)) 0 0);
+  }
+  .compare .handle {
+    position: absolute;
+    inset: 0;
+    transform: translateX(var(--at));
+    pointer-events: none;
+  }
+  .compare .handle::before {
+    position: absolute;
+    inset: 0 auto 0 -1.5px;
+    width: 3px;
+    background: var(--cobalt);
+    content: '';
+  }
+  .compare .handle::after {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    display: grid;
+    width: 52px;
+    height: 52px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--cobalt);
+    color: var(--white);
+    font-size: 1.25rem;
+    content: '↔' / '';
+    translate: -50% -50%;
+  }
+  .compare input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .compare .both:has(input:focus-visible) {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+  .compare figcaption {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+</style>
