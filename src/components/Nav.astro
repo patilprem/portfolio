@@ -1,0 +1,191 @@
+---
+import Logo from './Logo.astro';
+import { links, name, sections } from '../content/copy';
+---
+
+<header>
+  <a class="name" href="/"><Logo />{name}</a>
+  <nav class="wide" aria-label="Main">
+    {sections.map(({ id, name }) => <a href={`/#${id}`}><span class="roll" data-again={name}>{name}</span></a>)}
+    <a class="talk" href="#contact">Let’s talk <span aria-hidden="true">↗</span></a>
+  </nav>
+  <button class="open" type="button" popovertarget="menu">Menu</button>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+
+<div id="menu" popover>
+  <div class="top">
+    <span class="name"><Logo />{name}</span>
+    <button type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
+  </div>
+  <nav aria-label="Menu">
+    {sections.map(({ id, name }) => <a href={`/#${id}`}>{name}</a>)}
+    <a href="#contact"><em>Let’s talk</em></a>
+  </nav>
+  <p>
+    <a href={links.linkedin}>LinkedIn</a>
+    <a href={links.resume}>Résumé</a>
+  </p>
+</div>
+
+<script>
+  const menu = document.getElementById('menu')!;
+  menu.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) menu.hidePopover();
+  });
+</script>
+
+<style>
+  header {
+    position: sticky;
+    z-index: 4;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--bar);
+    padding-inline: var(--side);
+    background: var(--ivory);
+  }
+  a,
+  button {
+    display: flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 500 1rem Geist, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .name {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .wide {
+    display: none;
+    gap: clamp(24px, 3vw, 48px);
+  }
+  .wide a {
+    transition: color 180ms;
+  }
+  .wide a:hover,
+  .talk {
+    color: var(--cobalt);
+  }
+  .talk {
+    gap: 0.35em;
+  }
+  /* The word rolls up and the same word follows it, in blue */
+  .roll {
+    position: relative;
+    display: block;
+    line-height: 1.5;
+    clip-path: inset(0 -2px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .roll {
+      transition:
+        transform 320ms cubic-bezier(0.6, 0, 0.2, 1),
+        clip-path 320ms cubic-bezier(0.6, 0, 0.2, 1);
+    }
+    .roll::after {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      content: attr(data-again) / '';
+    }
+    a:is(:hover, :focus-visible) .roll {
+      clip-path: inset(100% -2px -100%);
+      transform: translateY(-100%);
+    }
+  }
+  .progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--cobalt);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation: read linear;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes read {
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @media (min-width: 900px) {
+    .wide {
+      display: flex;
+    }
+    .open {
+      display: none;
+    }
+  }
+
+  #menu {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0 var(--side) 28px;
+    border: 0;
+    background: var(--cobalt);
+    color: var(--white);
+  }
+  #menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    animation: drop 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes drop {
+    from {
+      clip-path: inset(0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #menu:popover-open {
+      animation: none;
+    }
+  }
+  #menu .top,
+  #menu p {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+  }
+  #menu .top {
+    justify-content: space-between;
+    min-height: var(--bar);
+  }
+  #menu nav a {
+    min-height: 0;
+    padding-block: 6px;
+    font-size: clamp(3.25rem, 15.5vw, 6rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.055em;
+  }
+  #menu em {
+    color: var(--butter);
+  }
+  #menu :focus-visible {
+    outline-color: var(--white);
+  }
+</style>

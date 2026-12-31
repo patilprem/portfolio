@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found">
+  <main id="content" tabindex="-1">
+    <h1>This page doesn’t exist</h1>
+    <p><a href="/">Go to the home page</a></p>
+  </main>
+</Base>
+
+<style>
+  main {
+    display: grid;
+    gap: 20px;
+    padding: var(--space) var(--side);
+  }
+  h1 {
+    font-size: var(--section);
+    line-height: 1;
+  }
+</style>

@@ -1,0 +1,196 @@
+---
+/**
+ * About Prem, the person: the home page has the work. It is one walk. The fort is far away at the top and close at the bottom, and a dotted
+ * route leads from one part of the story to the next.
+ */
+import Copy from '../components/Copy.astro';
+import Pixels from '../components/Pixels.astro';
+import { copy, name } from '../content/copy';
+import Base from '../layouts/Base.astro';
+
+const { title, intro, chapters, end } = copy.aboutPage;
+
+/** A route in right angles, between two places across the page (in percent). */
+const route = (from: number, to: number) => {
+  const middle = (from + to) / 2;
+  return `M${from} 0V30H${middle}V70H${to}V100`;
+};
+// The middle of the page, then the middle of each chapter's picture, then the middle again
+const stops = [50, 26, 74, 26, 74, 50];
+const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
+---
+
+<Base title={`About ${name}`} description={intro.text}>
+  <main id="content" tabindex="-1">
+    <article class="me">
+      <div class="start">
+        <h1><Copy item={title} /></h1>
+        <p><Copy item={intro} /></p>
+      </div>
+      <div class="view far"><Pixels file="start" /></div>
+
+      {
+        chapters.map(({ files, headline, text }, index) => (
+          <>
+            <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d={routes[index]} />
+            </svg>
+            <section>
+              <div class:list={['picture', { four: files.length > 1 }]}>
+                {files.map((name) => (
+                  <Pixels file={name} />
+                ))}
+              </div>
+              <div class="words">
+                <h2>
+                  <Copy item={headline} />
+                </h2>
+                {text.map((item) => (
+                  <p>
+                    <Copy item={item} />
+                  </p>
+                ))}
+              </div>
+            </section>
+          </>
+        ))
+      }
+
+      <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d={routes[chapters.length]} />
+      </svg>
+      <section class="end">
+        <div class="words">
+          <h2><Copy item={end.headline} /></h2>
+          {end.text.map((item) => <p><Copy item={item} /></p>)}
+            <a class="button" href="/#work"><Copy item={end.work} /> <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+      <div class="view near"><Pixels file="cover" /></div>
+    </article>
+  </main>
+</Base>
+
+<style is:global>
+  .me .start {
+    display: grid;
+    gap: 20px 7%;
+    padding: clamp(20px, 4vw, 64px) var(--side) clamp(32px, 4vw, 64px);
+  }
+  .me h1 {
+    max-width: 11ch;
+    font-size: clamp(3rem, 9vw, 9rem);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+  }
+  .me p {
+    max-width: 32em;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.4375rem);
+    line-height: 1.5;
+  }
+  .me h2 {
+    margin-bottom: 0.15em;
+    font-size: clamp(2.5rem, 4.6vw, 5rem);
+  }
+  .me .view .pixels {
+    aspect-ratio: 80 / 56;
+  }
+  .me .near .pixels {
+    aspect-ratio: 80 / 72;
+  }
+  .me .route {
+    display: block;
+    width: 100%;
+    height: clamp(120px, 15vw, 220px);
+    padding-block: 12px;
+  }
+  .me .route path {
+    fill: none;
+    stroke: var(--cobalt);
+    stroke-width: 8px;
+    stroke-dasharray: 8px 12px;
+    vector-effect: non-scaling-stroke;
+  }
+  .me section {
+    display: grid;
+    gap: 28px 8%;
+    align-items: center;
+    padding-inline: var(--side);
+  }
+  .me .words {
+    display: grid;
+    gap: 1.1em;
+  }
+  .me .picture .pixels {
+    aspect-ratio: 5 / 4;
+  }
+  .me .four {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(8px, 1vw, 16px);
+  }
+  .me .four .pixels {
+    aspect-ratio: 1;
+  }
+  /* The page turns into the sky above the fort, in steps like the pictures */
+  .me .end {
+    padding-block: clamp(120px, 14vw, 200px) clamp(40px, 5vw, 80px);
+    background: linear-gradient(#f0ecfd 0 32px, #e6dfff 32px 64px, #d6ceff 64px);
+  }
+  .me .button {
+    justify-self: start;
+    margin-top: 8px;
+  }
+  @media (min-width: 900px) {
+    .me .start {
+      grid-template-columns: 1fr minmax(0, 27em);
+      align-items: end;
+    }
+    .me .far .pixels {
+      aspect-ratio: 192 / 56;
+    }
+    .me .near .pixels {
+      aspect-ratio: 192 / 72;
+    }
+    .me section:not(.end) {
+      grid-template-columns: 1fr 1fr;
+    }
+    /* Every second picture stands on the right, where the route arrives */
+    .me section:nth-of-type(even) .picture {
+      order: 1;
+    }
+    .me .end .words {
+      justify-items: center;
+      text-align: center;
+    }
+    .me .button {
+      justify-self: center;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The first picture is in view at once, so it clears by itself */
+    .me .far .pixels > .rough {
+      animation: clear 1.6s 200ms steps(6) both;
+      animation-timeline: auto;
+    }
+    @supports (animation-timeline: view()) {
+      .me .route path {
+        animation: walk linear both;
+      }
+      /* A rule of its own, for the reason given in Pixels.astro */
+      .me .route > path {
+        animation-timeline: view();
+        animation-range: cover 15% cover 55%;
+      }
+    }
+  }
+  @keyframes walk {
+    from {
+      clip-path: inset(-10% -10% 110% -10%);
+    }
+    to {
+      clip-path: inset(-10%);
+    }
+  }
+</style>

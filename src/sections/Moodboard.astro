@@ -1,0 +1,432 @@
+---
+/**
+ * Prem's graphic design work on a large ring that turns by itself, seen from outside. Prem asked for this layout.
+ * Without JavaScript it is a row to swipe. The script bends each picture by cutting it into upright strips.
+ */
+import Copy from '../components/Copy.astro';
+import { copy } from '../content/copy';
+import type { ImageMetadata } from 'astro';
+import Piece from './Piece.astro';
+
+const { started } = copy;
+const files = import.meta.glob<{ default: ImageMetadata }>('./moodboard/*.webp', { eager: true });
+const image = (file: string) => files[`./moodboard/${file}.webp`]!.default;
+const prints = started.prints.map((print) => ({ ...print, image: image(print.file) }));
+---
+
+<section class="started" id="journey" aria-labelledby="started-title">
+  <div class="intro">
+    <h2 id="started-title"><Copy item={started.headline} /></h2>
+    <div>
+      <p><Copy item={started.lead} /></p>
+      <p><strong><Copy item={started.pieces} /></strong></p>
+    </div>
+  </div>
+  <div class="stage">
+  <ul class="board">
+    {
+      prints.map(({ file, title, alt, moving, image: still }) => (
+        <li
+          style={`--ratio: ${still.width / still.height}`}
+          data-title={title.text}
+          data-moving={moving && image(`${file}-moving`).src}
+        >
+          <button type="button">
+            <Piece image={still} alt={alt.text} />
+            <span class="unseen">{`${title.text}, look closer`}</span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  </div>
+  <div class="pager">
+    <button type="button" data-step="-1" aria-label="Previous piece">←</button>
+    <button type="button" class="pause" aria-label="Pause the ring"><span></span></button>
+    <button type="button" data-step="1" aria-label="Next piece">→</button>
+  </div>
+  <p class="hint"><Copy item={started.hint} /></p>
+  <dialog aria-label="A closer look">
+    <div class="closer"></div>
+    <p class="title" aria-live="polite"></p>
+    <div class="tools">
+      <button type="button" data-step="-1">Previous</button>
+      <button type="button" data-step="1">Next</button>
+      <button type="button" class="close">Close</button>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  import gsap from 'gsap';
+
+  const section = document.querySelector<HTMLElement>('.started')!;
+  const board = section.querySelector<HTMLElement>('.board')!;
+  const items = [...board.querySelectorAll('li')];
+  const dialog = section.querySelector('dialog')!;
+  const closer = dialog.querySelector('.closer')!;
+  const title = dialog.querySelector('.title')!;
+  const count = items.length;
+  /** The pieces go round twice, so that the ring is large and its curve gentle. The second round is for the eye only. */
+  const tiles = [
+    ...items,
+    ...items.map((item) => {
+      const copy = item.cloneNode(true) as HTMLElement;
+      copy.setAttribute('aria-hidden', 'true');
+      copy.querySelector('.print')!.remove();
+      copy.querySelector('button')!.tabIndex = -1;
+      board.append(copy);
+      return copy;
+    }),
+  ];
+  const wrap = gsap.utils.wrap(0, items.length);
+  let open = 0;
+  let dragged = false;
+
+  const show = (index: number) => {
+    open = wrap(index);
+    const item = items[open]!;
+    const print = item.querySelector('.print')!.cloneNode(true) as HTMLElement;
+    const image = print.querySelector('img')!;
+    for (const one of print.querySelectorAll<HTMLImageElement | HTMLSourceElement>('source, img')) one.sizes = '90vw';
+    if (item.dataset.moving && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      print.querySelectorAll('source').forEach((source) => source.remove());
+      image.removeAttribute('srcset');
+      image.src = item.dataset.moving;
+    }
+    print.style.setProperty('--ratio', item.style.getPropertyValue('--ratio'));
+    closer.replaceChildren(print);
+    title.textContent = item.dataset.title!;
+  };
+  tiles.forEach((tile, i) =>
+    tile.querySelector('button')!.addEventListener('click', (event) => {
+      // A drag ends in a click too. The keyboard's clicks have no detail.
+      if (dragged && event.detail) return;
+      show(i % count);
+      dialog.showModal();
+    }),
+  );
+  dialog.querySelectorAll<HTMLElement>('[data-step]').forEach((button) =>
+    button.addEventListener('click', () => show(open + Number(button.dataset.step))),
+  );
+  dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => event.target === dialog && dialog.close());
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(open - 1);
+    if (event.key === 'ArrowRight') show(open + 1);
+  });
+
+  const strips = 6;
+  const apart = 360 / tiles.length;
+  tiles.forEach((tile, i) => {
+    tile.style.setProperty('--at', `${i * apart}deg`);
+    const button = tile.querySelector('button')!;
+    for (let k = 0; k < strips; k++) {
+      const strip = document.createElement('i');
+      strip.style.setProperty('--k', String(k));
+      button.append(strip);
+    }
+  });
+  items.forEach((item, i) => {
+    const image = item.querySelector('img')!;
+    const paint = () => {
+      for (const tile of [item, tiles[i + count]!]) tile.style.setProperty('--picture', `url("${image.currentSrc}")`);
+    };
+    // Until the picture arrives, its small blurred copy stands in
+    for (const tile of [item, tiles[i + count]!]) tile.style.setProperty('--picture', image.style.backgroundImage);
+    if (image.complete && image.currentSrc) paint();
+    image.addEventListener('load', paint);
+  });
+
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const ring = { turn: 0 };
+  const speed = 3.4; // Degrees a second
+  let flow = 0; // The speed now, as a share of the full speed. It eases in and out.
+  let push = 0; // What is left of a throw, in degrees a second
+  let paused = calm.matches;
+  let hovered = false;
+  let held: { x: number; turn: number; last: number; time: number } | undefined;
+
+  const draw = () => {
+    board.style.transform = `translateZ(calc(var(--radius) * -1)) rotateZ(-2.5deg) rotateY(${ring.turn}deg)`;
+    tiles.forEach((tile, i) => {
+      const angle = Math.abs(gsap.utils.wrap(-180, 180, i * apart + ring.turn));
+      tile.classList.toggle('away', angle > 62);
+    });
+  };
+  const tick = (_: number, delta: number) => {
+    const resting = paused || hovered || held || dialog.open || board.contains(document.activeElement?.closest(':focus-visible') ?? null);
+    flow += ((resting ? 0 : 1) - flow) * Math.min(1, delta / 350);
+    if (held) return;
+    push *= Math.exp(-delta / 420);
+    const by = ((flow * -speed + push) * delta) / 1000;
+    if (Math.abs(by) < 0.0005) return;
+    ring.turn += by;
+    draw();
+  };
+  new IntersectionObserver(([entry]) => {
+    if (entry!.isIntersecting) gsap.ticker.add(tick);
+    else gsap.ticker.remove(tick);
+  }).observe(board);
+
+  /** Turns the shortest way until this place on the ring is in front. */
+  const face = (place: number) => {
+    push = 0;
+    const turn = ring.turn + gsap.utils.wrap(-180, 180, -place * apart - ring.turn);
+    gsap.to(ring, { turn, duration: calm.matches ? 0 : 0.7, ease: 'power3.out', overwrite: true, onUpdate: draw });
+  };
+  items.forEach((item, i) =>
+    item.querySelector('button')!.addEventListener('focus', (event) => {
+      if ((event.target as Element).matches(':focus-visible')) face(i);
+    }),
+  );
+  section.querySelectorAll<HTMLElement>('.pager [data-step]').forEach((button) =>
+    button.addEventListener('click', () => {
+      setPaused(true);
+      face(Math.round(-ring.turn / apart) + Number(button.dataset.step));
+    }),
+  );
+  const pause = section.querySelector<HTMLElement>('.pause')!;
+  const setPaused = (value: boolean) => {
+    paused = value;
+    pause.classList.toggle('stopped', value);
+    pause.setAttribute('aria-label', value ? 'Turn the ring' : 'Pause the ring');
+  };
+  setPaused(paused);
+  pause.addEventListener('click', () => setPaused(!paused));
+
+  // Drag or throw the ring. On phones an up or down swipe still scrolls the page.
+  const stage = section.querySelector<HTMLElement>('.stage')!;
+  const perPixel = () => (apart * 0.92) / board.offsetWidth;
+  stage.addEventListener('pointerenter', (event) => (hovered = event.pointerType === 'mouse'));
+  stage.addEventListener('pointerleave', () => (hovered = false));
+  stage.addEventListener('pointerdown', (event) => {
+    if (event.button) return;
+    gsap.killTweensOf(ring);
+    held = { x: event.clientX, turn: ring.turn, last: event.clientX, time: event.timeStamp };
+    dragged = false;
+    push = 0;
+  });
+  addEventListener('pointermove', (event) => {
+    if (!held) return;
+    const by = event.clientX - held.x;
+    if (Math.abs(by) > 6) dragged = true;
+    if (!dragged) return;
+    const time = Math.max(1, event.timeStamp - held.time);
+    push = gsap.utils.clamp(-90, 90, ((event.clientX - held.last) * perPixel() * 1000) / time);
+    [held.last, held.time] = [event.clientX, event.timeStamp];
+    ring.turn = held.turn + by * perPixel();
+    draw();
+  });
+  for (const end of ['pointerup', 'pointercancel'])
+    addEventListener(end, (event) => {
+      if (held && (calm.matches || event.timeStamp - held.time > 80)) push = 0;
+      held = undefined;
+    });
+  stage.addEventListener('dragstart', (event) => event.preventDefault());
+
+  section.classList.add('live');
+  draw();
+</script>
+
+<style is:global>
+  .started {
+    display: grid;
+    gap: clamp(32px, 4vw, 64px);
+    padding: var(--space) var(--side) clamp(32px, 4vw, 64px);
+    overflow: clip;
+  }
+  .started .intro {
+    display: grid;
+    gap: 24px;
+    justify-items: center;
+    text-align: center;
+  }
+  .started .intro > div {
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+    font-size: var(--lead);
+  }
+  .started strong {
+    font-weight: 600;
+  }
+  .started .board {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    margin: 0 calc(var(--side) * -1);
+    padding: 24px 12vw;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .started li {
+    flex: none;
+    width: min(76vw, calc(46svh * var(--ratio)));
+    scroll-snap-align: center;
+  }
+  .started li button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+  .started .hint {
+    display: none;
+    justify-content: center;
+    max-width: none;
+    margin-top: calc(clamp(32px, 4vw, 64px) * -0.5);
+    color: var(--grey);
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+
+  /* The ring. A piece is --size wide, and a strip is a sixth of that. */
+  .started.live .stage {
+    --size: min(64vw, 46svh);
+    --radius: calc(var(--size) * 3.42);
+    display: grid;
+    place-items: center;
+    height: calc(var(--size) * 1.1);
+    margin-inline: calc(var(--side) * -1);
+    perspective: calc(var(--size) * 4);
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .started.live .stage:active {
+    cursor: grabbing;
+  }
+  .started.live .board {
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    transform-style: preserve-3d;
+  }
+  .started.live li {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    transform: rotateY(var(--at)) translateZ(var(--radius));
+    transform-style: preserve-3d;
+  }
+  /* Unseen, but still within the keyboard's reach: focus turns a piece to the front */
+  .started.live li.away {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .started.live li button {
+    position: relative;
+    height: 100%;
+    cursor: inherit;
+    transform-style: preserve-3d;
+  }
+  .started.live li .print {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    opacity: 0;
+  }
+  .started.live li i {
+    --slice: calc(var(--size) / 6);
+    position: absolute;
+    top: 0;
+    left: calc(50% - var(--slice) / 2);
+    width: calc(var(--slice) + 1px);
+    height: 100%;
+    background: var(--picture) calc(var(--k) * var(--slice) * -1) 0 / var(--size) var(--size) no-repeat;
+    transform: translateZ(calc(var(--radius) * -1)) rotateY(calc((var(--k) - 2.5) * 2.79deg)) translateZ(var(--radius));
+    pointer-events: none;
+  }
+  .started.live li button:focus-visible {
+    outline-offset: 6px;
+  }
+  .started .pager {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    font: 500 0.875rem 'Geist Mono', monospace;
+  }
+  .started.live :is(.pager, .hint) {
+    display: flex;
+  }
+  .started .pause span {
+    display: block;
+    width: 12px;
+    height: 14px;
+    margin: auto;
+    border-inline: 4px solid;
+  }
+  .started .pause.stopped span {
+    width: 0;
+    border-block: 7px solid transparent;
+    border-inline: 12px solid;
+    border-right: 0;
+  }
+  .started .pager button {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--ink);
+    background: none;
+    color: inherit;
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+
+  .started dialog {
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: visible;
+  }
+  .started dialog::backdrop {
+    background: rgb(16 17 20 / 0.88);
+  }
+  .started .closer .print {
+    width: min(86vw, calc(74svh * var(--ratio)));
+  }
+  .started .title {
+    max-width: none;
+    margin: 0;
+    padding: 14px 0 8px;
+    color: var(--white);
+    background: var(--charcoal);
+    text-align: center;
+  }
+  .started .tools {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    background: var(--charcoal);
+  }
+  .started .tools button {
+    min-height: 48px;
+    padding: 0 6px;
+    border: 0;
+    background: none;
+    color: var(--white);
+    font: 500 1rem Geist, sans-serif;
+    cursor: pointer;
+  }
+  .started .tools :focus-visible {
+    outline-color: var(--butter);
+  }
+
+  @media (min-width: 900px) {
+    .started.live .stage {
+      --size: max(24.5vw, min(28vw, 50svh)); /* Any smaller, and the ring's own edge shows */
+    }
+  }
+</style>

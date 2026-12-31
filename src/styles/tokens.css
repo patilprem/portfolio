@@ -1,0 +1,29 @@
+:root {
+  color-scheme: light;
+
+  --ivory: #f8f7f4;
+  --ink: #171717;
+  --cobalt: #304ffe;
+  --powder: #dfe8ff;
+  --lavender: #d6ceff;
+  --butter: #f5e69b;
+  --charcoal: #101114;
+  --grey: #686868;
+  --white: #fff;
+
+  --headline: clamp(2.625rem, 12.2vw, 4.25rem);
+  --section: clamp(2.5rem, 1.6rem + 4.4vw, 6rem);
+  --project: clamp(2.125rem, 1.4rem + 2.6vw, 4rem);
+  --lead: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+
+  --bar: 64px;
+  --side: clamp(20px, 6.4vw, 112px);
+  --space: clamp(56px, 7vw, 112px);
+}
+
+/* From here on the headline shares its row with the still life. */
+@media (min-width: 900px) {
+  :root {
+    --headline: min(6.9vw, 8.5rem);
+  }
+}

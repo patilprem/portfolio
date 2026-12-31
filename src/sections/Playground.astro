@@ -1,0 +1,160 @@
+---
+/** Side projects, each shown as the product it is: real screenshots of the live site, two by two: Prem found one large panel each too big, and four in a row too small. Wide screens show the computer view, phones the phone view. */
+import type { ImageMetadata } from 'astro';
+import Copy from '../components/Copy.astro';
+import Photo from '../components/Photo.astro';
+import { copy } from '../content/copy';
+
+const { playground } = copy;
+const files = import.meta.glob<{ default: ImageMetadata }>('./products/*.webp', { eager: true });
+const picture = (file: string) => files[`./products/${file}.webp`]!.default;
+---
+
+<section class="playground" id="playground" aria-labelledby="playground-title">
+  <div class="intro">
+    <h2 id="playground-title"><Copy item={playground.headline} /></h2>
+    <p><Copy item={playground.lead} /></p>
+  </div>
+  {
+    playground.projects.map(({ name, file, link, line, wide, phone }) => (
+      <article class={file}>
+        <div class="words">
+          <h3>{name}</h3>
+          <p>
+            <Copy item={line} />
+          </p>
+          {link && (
+            <a class="quiet-link" href={link}>
+              Visit <span class="unseen">{name}</span> <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+        <div class="screens">
+          <Photo class="wide" src={picture(file)} alt={wide} widths={[480, 720, 1080, 1440]} sizes="40vw" quality={60} loading="lazy" />
+          <Photo class="phone" src={picture(`${file}-phone`)} alt={phone} widths={[240, 360, 480]} sizes="120px" quality={60} loading="lazy" />
+        </div>
+      </article>
+    ))
+  }
+</section>
+
+<style is:global>
+  .playground {
+    display: grid;
+    gap: 12px;
+    padding: var(--space) var(--side) 0;
+  }
+  .playground .intro {
+    display: grid;
+    gap: 16px;
+    padding-bottom: 20px;
+  }
+  .playground h2 {
+    font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.75rem);
+  }
+  .playground article {
+    display: grid;
+    grid-template-columns: 1fr 104px;
+    gap: 12px;
+    align-items: center;
+    overflow: clip;
+    padding-inline: 20px;
+    background: var(--lavender);
+  }
+  .playground .tee {
+    background: var(--powder);
+  }
+  .playground .chat {
+    background: var(--butter);
+  }
+  .playground .options {
+    background: #e8e6df;
+  }
+  .playground .words {
+    display: grid;
+    justify-items: start;
+    padding-block: 14px 4px;
+  }
+  .playground h3 {
+    font-size: 1.375rem;
+    font-weight: 600;
+  }
+  .playground .words p {
+    margin-top: 4px;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .playground .quiet-link:hover {
+    color: inherit;
+    text-decoration-thickness: 2px;
+  }
+  .playground .screens img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* The screen runs off the lower edge of its panel. */
+  .playground .screens {
+    align-self: end;
+    height: 144px;
+    margin-top: 14px;
+  }
+  .playground .screens .phone {
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+  }
+  .playground .screens .wide {
+    display: none;
+  }
+  @media (min-width: 700px) {
+    .playground {
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(12px, 1.4vw, 24px);
+    }
+    .playground .intro {
+      grid-column: 1 / -1;
+    }
+    .playground article {
+      grid-template: 1fr auto / 1fr;
+      gap: clamp(12px, 1.4vw, 24px);
+      align-items: start;
+      padding-inline: clamp(16px, 2.2vw, 40px);
+    }
+    .playground .words {
+      grid-template: minmax(48px, auto) auto / 1fr auto;
+      column-gap: 12px;
+      align-items: center;
+      width: 100%;
+      padding-block: clamp(12px, 1.6vw, 28px) 0;
+    }
+    .playground .words p {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+    .playground .screens {
+      height: auto;
+      margin-top: 0;
+    }
+    .playground .screens .phone {
+      display: none;
+    }
+    .playground .screens .wide {
+      display: block;
+      border-radius: 8px 8px 0 0;
+      box-shadow: 0 12px 32px -12px rgb(23 23 23 / 0.4);
+    }
+  }
+  @media (min-width: 900px) {
+    .playground h3 {
+      font-size: clamp(1.375rem, 0.8rem + 1vw, 2rem);
+    }
+    .playground .words p {
+      font-size: 1.125rem;
+    }
+    .playground .intro {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+  }
+</style>

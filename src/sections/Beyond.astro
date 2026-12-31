@@ -1,0 +1,107 @@
+---
+/** Prem's brand work at Dhan. Prem cleared these pictures for the public site. */
+import type { ImageMetadata } from 'astro';
+import Copy from '../components/Copy.astro';
+import Photo from '../components/Photo.astro';
+import { copy } from '../content/copy';
+
+const { work } = copy;
+const files = import.meta.glob<{ default: ImageMetadata }>('./dhan/*.webp', { eager: true });
+/** Left and top of each picture in Prem's collage. The files are twice their size there. */
+const spots: Record<string, [left: number, top: number]> = {
+  tees: [0, 0],
+  paper: [309, 0],
+  bus: [0, 154],
+  ads: [372, 155],
+  diwali: [0, 310],
+  stickers: [523, 0],
+};
+const pictures = Object.entries(work.beyond.images).map(([file, alt]) => ({ file, alt: alt.text, src: files[`./dhan/${file}.webp`]!.default }));
+---
+
+<div class="beyond">
+  <div>
+    <h3><Copy item={work.beyond.headline} /></h3>
+    <p class="lead"><Copy item={work.beyond.lead} /></p>
+  </div>
+  <div class="pictures">
+    {pictures.map(({ file, alt, src }) => <Photo class={file} src={src} alt={alt} loading="lazy" quality={72} style={`--x: ${spots[file]![0]}; --y: ${spots[file]![1]}; --w: ${src.width / 2}`} />)}
+  </div>
+</div>
+
+<style is:global>
+  .beyond {
+    display: grid;
+    gap: 40px;
+    padding: 64px var(--side) clamp(32px, 5vw, 72px);
+    background: #0b3b2e;
+    color: var(--white);
+  }
+  .beyond h3 {
+    margin-bottom: 20px;
+    font-size: var(--project);
+    font-weight: 600;
+  }
+  .beyond .lead {
+    max-width: 30ch;
+    font-size: var(--lead);
+  }
+  /* Prem's only copy of these is a small collage, so they never grow past the size they have there. */
+  .beyond .pictures {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 12px;
+    max-width: 480px;
+  }
+  .beyond img {
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+  }
+  .beyond .tees {
+    width: calc((100% - 12px) * 0.596);
+  }
+  .beyond .paper {
+    width: calc((100% - 12px) * 0.403);
+  }
+  .beyond .ads {
+    order: 1;
+    width: calc((100% - 12px) * 0.479);
+  }
+  .beyond .stickers {
+    order: 1;
+    width: calc((100% - 12px) * 0.52);
+  }
+  @media (min-width: 640px) {
+    /* The collage as Prem laid it out, 764 by 430. */
+    .beyond .pictures {
+      position: relative;
+      display: block;
+      width: 100%;
+      max-width: 764px;
+      aspect-ratio: 764 / 430;
+    }
+    .beyond .pictures img {
+      position: absolute;
+      top: calc(var(--y) / 430 * 100%);
+      left: calc(var(--x) / 764 * 100%);
+      width: calc(var(--w) / 764 * 100%);
+    }
+  }
+  /* On sharper screens the same pixels cover less room. */
+  @media (min-width: 640px) and (min-resolution: 1.5dppx) {
+    .beyond .pictures {
+      max-width: 600px;
+    }
+  }
+  @media (min-width: 900px) {
+    .beyond {
+      grid-template-columns: 5fr 7fr;
+      align-items: center;
+    }
+    .beyond .pictures {
+      justify-self: end;
+    }
+  }
+</style>

@@ -1,0 +1,134 @@
+@font-face {
+  font-family: Geist;
+  src: url('/fonts/geist.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif-italic.woff2') format('woff2');
+  font-style: italic;
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-padding-top: var(--bar);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font: 400 clamp(1rem, 0.94rem + 0.25vw, 1.1875rem) / 1.55 Geist, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main {
+  outline: none;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+}
+h2 {
+  font-size: var(--section);
+}
+em {
+  color: var(--cobalt);
+  font-family: 'Instrument Serif', Georgia, serif;
+  /* The serif is smaller at the same size, so bring its lowercase up to match. */
+  font-size: 1.13em;
+  font-weight: 400;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+}
+.line {
+  display: block;
+}
+p {
+  max-width: 46ch;
+  margin: 0;
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 4px;
+}
+.button {
+  display: inline-flex;
+  gap: 0.6em;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 26px;
+  border: 0;
+  background: var(--cobalt);
+  color: var(--white);
+  font: 500 1.0625rem Geist, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 180ms;
+}
+.button:hover {
+  background: var(--ink);
+}
+/* Not flex: the word and its arrow must share one unbroken underline. */
+.quiet-link {
+  display: inline-block;
+  min-width: 44px;
+  font-weight: 500;
+  line-height: 48px;
+  white-space: nowrap;
+  text-decoration-thickness: 1px;
+}
+.quiet-link:hover {
+  color: var(--cobalt);
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.skip {
+  position: fixed;
+  z-index: 5;
+  top: -100px;
+  left: 12px;
+  padding: 12px 18px;
+  background: var(--cobalt);
+  color: var(--white);
+}
+.skip:focus {
+  top: 10px;
+}
+
+/* Development only: copy that still needs Prem. */
+.copy-check {
+  background: rgb(245 230 155 / 0.7);
+}
+.copy-missing {
+  outline: 2px dashed #e5177b;
+}
+
+/* Only a wrapper that offers two file types */
+picture {
+  display: contents;
+}

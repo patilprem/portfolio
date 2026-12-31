@@ -1,0 +1,78 @@
+---
+/** The person behind the pixels, in short. The page at /about/ tells the rest, as Prem asked. */
+import Copy from '../components/Copy.astro';
+import Pixels from '../components/Pixels.astro';
+import { copy } from '../content/copy';
+
+const { about } = copy;
+---
+
+<section class="about" id="about" aria-labelledby="about-title">
+  <div class="words">
+    <h2 id="about-title"><Copy item={about.headline} /></h2>
+    <p><Copy item={about.lead} /></p>
+  </div>
+  <ul>
+    {
+      about.life.map(({ file, name }) => (
+        <li>
+          <Pixels file={file} />
+          <Copy item={name} />
+        </li>
+      ))
+    }
+  </ul>
+  <a class="quiet-link" href="/about/"><Copy item={about.more} /> <span aria-hidden="true">→</span></a>
+</section>
+
+<style is:global>
+  .about {
+    display: grid;
+    gap: 24px 7%;
+    padding: var(--space) var(--side);
+  }
+  .about .words {
+    display: grid;
+    gap: 24px;
+  }
+  .about .words p {
+    font-size: var(--lead);
+    line-height: 1.45;
+  }
+  .about ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px clamp(12px, 1.4vw, 20px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .about li {
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .about .pixels {
+    margin-bottom: 8px;
+  }
+  .about .quiet-link {
+    justify-self: start;
+  }
+  @media (min-width: 600px) {
+    .about ul {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  @media (min-width: 900px) {
+    .about {
+      grid-template: auto 1fr / 4fr 7.4fr;
+      column-gap: 5%;
+    }
+    .about h2 {
+      font-size: clamp(2.25rem, 3.9vw, 5rem);
+    }
+    .about ul {
+      grid-row: 1 / 3;
+      grid-column: 2;
+    }
+  }
+</style>
