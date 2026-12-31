@@ -1,0 +1,72 @@
+---
+/** The opening of one case study: its number, its name and the facts in short. */
+import Copy from './Copy.astro';
+import type { Copy as Words } from '../content/copy';
+
+interface Props {
+  number: string;
+  name: Words;
+  facts: { name: string; text: Words }[];
+}
+const { number, name, facts } = Astro.props;
+---
+
+<header class="opening">
+  <p>{number}</p>
+  <h2><Copy item={name} /></h2>
+  <dl>
+    {facts.map(({ name, text }) => <div><dt>{name}</dt><dd><Copy item={text} /></dd></div>)}
+  </dl>
+</header>
+
+<style is:global>
+  .case .opening {
+    display: grid;
+    gap: clamp(20px, 2.4vw, 36px);
+    margin-inline: calc(-1 * var(--side));
+    padding: clamp(40px, 5vw, 80px) var(--side) clamp(36px, 4vw, 64px);
+    background: var(--butter);
+    color: var(--ink);
+  }
+  .case .options .opening {
+    background: var(--lavender);
+  }
+  .case .hq .opening {
+    background: #2d48dd;
+    color: var(--white);
+  }
+  .case .opening p {
+    font-size: var(--lead);
+    font-weight: 500;
+  }
+  .case .opening h2 {
+    font-size: clamp(3.125rem, 11vw, 11rem);
+    font-weight: 600;
+    line-height: 0.92;
+  }
+  .case .opening dl {
+    display: grid;
+    gap: 10px;
+    margin: 8px 0 0;
+  }
+  .case .opening dl div {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+  }
+  .case .opening dt {
+    font-weight: 600;
+  }
+  .case .opening dd {
+    margin: 0;
+  }
+  @media (min-width: 900px) {
+    .case .opening dl {
+      display: flex;
+      gap: clamp(32px, 5vw, 96px);
+    }
+    .case .opening dl div {
+      display: block;
+      max-width: 18em;
+    }
+  }
+</style>
