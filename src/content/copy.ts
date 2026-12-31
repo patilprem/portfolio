@@ -69,10 +69,7 @@ export const copy = {
         role,
         headline: confirmed('Making investing feel less intimidating.'),
         lead: confirmed('Building an investing experience for a new generation of investors.'),
-        made: [
-          check('The whole app, idea to launch'),
-          check('Onboarding and activation'),
-        ],
+        made: [check('The whole app, idea to launch')],
         study: { ready: false, button: confirmed('Explore case study') },
       },
       {
