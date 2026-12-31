@@ -2,7 +2,7 @@
 
 Personal site for Prem Patil, Product Designer. The current brief is "From Visuals to Experiences", sent 24 December 2026. It is kept in the project's private memory, not in this public repository. Ask Prem for it if you do not have it. Decisions since then:
 
-- Hosting is **Cloudflare** (static files on Workers). The site is live at https://prempatil.com since 31 December, and every change merged into `main` goes live by itself.
+- Hosting is **Cloudflare** (static files on Workers). The site is live at https://prempatil.com since 31 December, and every change merged into `main` goes live by itself. Small changes Prem asks for go live directly, as Prem said that day. Show new pages and larger changes in the preview first, and ask before merging them.
 - The logo mark in `src/components/Logo.astro` and `public/favicon.svg` is Prem's own, from the earlier portfolio.
 - `public/resume.pdf` must not contain a phone number.
 - Selected work holds Millions and Dhan only. At Dhan, Prem designed some flows of the app and the DhanHQ website. Leave Options Trader out of the words until Prem says which parts they designed. Do not suggest Prem designed the whole app. Leave Neo out. Prem cleared the three app and web screens in `src/sections/screens/` on 31 December.
@@ -30,7 +30,7 @@ Personal site for Prem Patil, Product Designer. The current brief is "From Visua
 3. **Do not imitate Millions or Dhan.** No recreated screens, logos or internal details. Use only images Prem supplies and clears.
 4. **No scroll-jacking.** Native scroll speed always. The only pinned scene is Selected work, on wide screens.
 5. **Content first.** Every word is in the HTML and readable with JavaScript off.
-6. **Commit at the end of each phase.** Do not push or deploy without asking.
+6. **Commit at the end of each phase.** Merge into `main` without asking only for a small change that Prem asked for.
 
 ## Commands
 
