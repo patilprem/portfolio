@@ -88,19 +88,18 @@ test('the home page leads to the page about Prem, and back to the work', async (
   await expect(page.locator('#work')).toBeInViewport();
 });
 
-test('scrolling draws the work line, and clears up the pictures on the page about Prem', async ({ page }) => {
+test('scrolling draws the work line, and settles the photos on the page about Prem', async ({ page }) => {
   const timelines = (selector: string, part?: string) =>
     page.locator(selector).first().evaluate((element, pseudo) => getComputedStyle(element, pseudo).getPropertyValue('animation-timeline'), part);
   await page.goto('/');
   await expect(page.locator('.about li')).toHaveCount(4);
   expect(await timelines('.experience li', '::before')).toBe('view()');
   await page.goto('/about/');
-  expect(await timelines('.me section .rough')).toBe('view()');
-  const rough = page.locator('.me section .rough').first();
-  await rough.evaluate((image) => image.scrollIntoView({ block: 'end', behavior: 'instant' }));
-  await expect.poll(() => rough.evaluate((image) => Number(getComputedStyle(image).opacity))).toBeGreaterThan(0.1);
-  await rough.evaluate((image) => image.scrollIntoView({ block: 'start', behavior: 'instant' }));
-  await expect(rough).toHaveCSS('opacity', '0');
+  expect(await timelines('.me section .photo img')).toBe('view()');
+  await expect(page.locator('.me .photo img')).toHaveCount(9);
+  const photo = page.locator('.me section .photo img').first();
+  await photo.evaluate((image) => image.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(photo).toHaveCSS('transform', /matrix\(1, 0, 0, 1|none/);
 });
 
 test('a route leads through the page about Prem, and draws itself on the way', async ({ page }) => {
