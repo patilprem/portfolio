@@ -203,95 +203,6 @@ def bushes(art, seed, count, top, bottom, ramp=GREEN):
             art.paint(blob, ramp[:5], 0.35 - (art.y - y) / r * 0.35 - (art.x - x) / r * 0.12)
 
 
-def forts(t):
-    art = Art(64, 80)
-    art.sky(['#5D74FF', '#9AA3FF', '#D6CEFF', '#FFD8C7', '#FFE9AE'], 40)
-    art.glow('#FFF3BF', np.exp(-((np.hypot(art.x - 14, art.y - 25) / 11) ** 2)) * 0.9)
-    art.fill(art.oval(14, 25, 5.5, 5.5), '#FFF8D2')
-    art.clouds(((49, 9, 5), (6, 12, 3.4)), '#FFFFFF', '#C6C2FF')
-    for x, y in ((25, 14), (30, 11), (21, 10)):
-        wing = 1 if (t + x) % 2 else -1
-        art.fill(art.line((x - 2, y + wing), (x, y), (x + 2, y + wing)), '#3B3F8F')
-    art.ridge([(0, 34), (9, 31), (18, 35), (30, 28), (42, 34), (55, 27), (64, 31)], ['#8C95F5', '#B0B4FF', '#D9D5FF', '#FFE6DC'], 3, 14, 7, 0.7)
-    art.ridge([(0, 44), (12, 38), (24, 43), (40, 38), (64, 42)], ['#4456CF', '#6377F0', '#8E9BFF', '#BFC4FF'], 5, 14, 6, 0.7)
-    # The hill: steep dark rock under a flat top, then green
-    art.ridge([(0, 62), (10, 52), (16, 42), (19, 38), (57, 38), (60, 44), (64, 50)], STONE[:5], 8, 14, 4)
-    art.ridge([(0, 64), (9, 56), (18, 50), (26, 52), (38, 49), (50, 53), (64, 56)], GREEN, 11, 14, 5, -0.4)
-    art.fort(22, 55, 28, 1, 14, t)
-    path(art, [(38, 40), (42, 47), (33, 54), (43, 62), (30, 71), (36, 80)], (3, 11), 40, 80)
-    bushes(art, 4, 9, 58, 76)
-    path(art, [(38, 40), (42, 47), (33, 54), (43, 62), (30, 71), (36, 80)], (3, 11), 60, 80)
-    walker(art, 38, 49, BUTTER, YELLOW[1], RED[2], t + 1)
-    walker(art, 27, 60, ORANGE, '#B9461C', COBALT, t)
-    return art
-
-
-def cooking(t):
-    art = Art(64, 80)
-    art.paint(art.y >= 0, NIGHT[:3], 0.95 - np.hypot(art.x - 32, art.y - 34) / 46, 1)
-    # A shelf with spices
-    art.fill(art.box(0, 14, 63, 15), WOOD[1])
-    art.fill(art.box(0, 14, 63, 14), WOOD[3])
-    for x, w, h, ramp in ((3, 6, 8, RED), (11, 5, 10, YELLOW), (51, 6, 7, GREEN), (59, 5, 10, YELLOW)):
-        art.paint(art.box(x, 14 - h, x + w - 1, 13), ramp, 0.75 - (art.x - x) / w * 0.6)
-        art.fill(art.box(x, 14 - h - 1, x + w - 1, 14 - h), WOOD[2])
-        art.fill(art.box(x + 1, 14 - h + 3, x + 1, 11), IVORY)
-    # The stove and its flames
-    art.paint(art.box(0, 71, 63, 79), ['#0C1240', '#1B2356', '#39458F'], 0.9 - (art.y - 71) / 8)
-    art.fill(art.box(0, 71, 63, 71), '#6F7CD0')
-    for i, x in enumerate(range(15, 50, 4)):
-        tall = 4 + (i * 3 + t * 2) % 4
-        art.fill(art.poly((x - 1, 71), (x + 1, 71), (x, 71 - tall)), '#6F86FF')
-        art.fill(art.box(x, 69, x, 70), '#E4EAFF')
-    for x in (12, 32, 52):
-        art.fill(art.box(x - 1, 66, x + 1, 72), INK)
-    art.fill(art.box(9, 65, 55, 66), INK)
-    # The pot
-    rows = np.interp(art.y, [40, 43, 47, 53, 59, 63, 65], [23, 22, 24.5, 26, 24, 20, 16])
-    body = (np.abs(art.x - 32) <= rows) & (art.y >= 41) & (art.y <= 65)
-    across = (art.x - 32) / rows
-    shine = 0.5 - across * 0.42 + 0.5 * np.exp(-(((across + 0.5) / 0.13) ** 2)) + 0.22 * np.exp(-(((across - 0.8) / 0.09) ** 2)) - (art.y - 45) / 60
-    hammer = ((art.x.astype(int) // 2 + art.y.astype(int)) % 4 == 0) * 0.08
-    art.paint(body, COPPER, shine - hammer)
-    art.fill(body & (art.y == 46), COPPER[1])
-    art.fill(body & (art.y == 47), COPPER[4])
-    for x, flip in ((5, 1), (59, -1)):
-        art.fill(art.oval(x, 51, 4, 5) & ~art.oval(x + flip, 51, 2, 3) & ~body, COPPER[2])
-    # Rice, grain by grain
-    rice = art.oval(32, 40, 21.5, 17) & (art.y <= 40) | art.oval(32, 40, 21.5, 3.5)
-    dome = 0.75 - (art.x - 32) / 21 * 0.3 - (art.y - 24) / 60
-    art.paint(rice, ['#B8632A', '#E89A3C', '#F7C964', '#FFEDB8'], dome)
-    rng = np.random.default_rng(5)
-    inside = np.argwhere(rice)
-    for y, x in inside[rng.permutation(len(inside))[:230]]:
-        dx, dy = ((2, 0), (1, 1), (1, -1), (0, 2))[rng.integers(4)]
-        colour = (IVORY, IVORY, IVORY, '#FFF1C4', '#FFC247', '#F08A24')[rng.integers(6)]
-        art.fill(art.line((x, y), (x + dx, y + dy)) & rice, colour)
-    for x, y in ((20, 34), (30, 27), (41, 32), (35, 37), (47, 38)):
-        art.sprite(x - 2, y - 1, ['.GG..', 'GgGG.', '.GgG.'], {'G': GREEN[2], 'g': GREEN[4]})
-    for x, y in ((25, 30), (38, 28), (28, 37), (43, 37), (16, 38)):
-        art.sprite(x, y, ['ooo', '..o'], {'o': '#6B2A1A'})
-    art.sprite(31, 31, ['.y.y.', 'yYyYy', '.yYy.'], {'y': YELLOW[2], 'Y': YELLOW[4]})
-    art.paint(art.oval(32, 41, 23.5, 4) & ~art.oval(32, 39.8, 21.5, 3.2) & (art.y >= 40), COPPER, 0.85 - (art.x - 32) / 23 * 0.35)
-    art.steam((21, 32, 44), 28, 27, t)
-    return art
-
-
-def fronds(art, x, y, size, sway, colour, light):
-    for angle in (-168, -140, -112, -76, -44, -14, 12):
-        a = np.radians(angle + sway * 3)
-        prior = (x, y)
-        for step in range(1, 9):
-            r = step / 8 * size
-            now = (x + np.cos(a) * r, y + np.sin(a) * r + (r / size) ** 2 * size * 0.62)
-            art.fill(art.line(prior, now), colour)
-            leaf = (1 - abs(step / 8 - 0.5)) * size * 0.26
-            art.fill(art.line(now, (now[0] - np.cos(a) * 1.2, now[1] + leaf)), colour)
-            if np.cos(a) < 0:
-                art.fill(art.line(prior, now), light)
-            prior = now
-
-
 def sea(art, top, bottom, sun, ramp, t, spark='#FFF3BF'):
     art.paint(art.box(0, top, art.w, bottom), ramp, 0.85 - (art.y - top) / (bottom - top) * 0.8 + (art.noise(3, 21, 3) - 0.5) * 0.35)
     rng = np.random.default_rng(3)
@@ -300,51 +211,6 @@ def sea(art, top, bottom, sun, ramp, t, spark='#FFF3BF'):
         for _ in range(3):
             x = sun + rng.normal(0, reach * 0.55) + (1 if (y // 2 + t) % 4 < 2 else -1)
             art.fill(art.box(x - reach * 0.4, y, x + reach * 0.4, y), spark)
-
-
-def travel(t):
-    art = Art(64, 80)
-    art.sky(['#3B3FC0', '#7C62D9', '#E3708E', '#FF9A66', '#FFD27A'], 46, 2)
-    art.glow('#FFE9A0', np.exp(-((np.hypot(art.x - 29, art.y - 39) / 13) ** 2)) * 0.85)
-    art.fill(art.oval(29, 39, 8.5, 8.5), '#FFF3BF')
-    art.fill(art.oval(29, 39, 8.5, 8.5) & (art.y > 38) & (art.y.astype(int) % 3 == 0), '#FFC36B')
-    art.clouds(((15, 22, 4.5), (47, 28, 3.4)), '#FFC1A1', '#D9679A')
-    art.ridge([(0, 43), (12, 40), (20, 45), (46, 45), (55, 39), (64, 41)], ['#3A2A8C', '#5B43B0', '#8E5CC4'], 4, 29, 6)
-    sea(art, 46, 66, 29, ['#1A1F7A', '#304FFE', '#8264E0', '#F2827A', '#FFB578'], t)
-    # A small boat
-    drift = 1 if t in (1, 2) else 0
-    art.fill(art.poly((13, 50 + drift), (24, 50 + drift), (22, 53 + drift), (15, 53 + drift)), '#2A1440')
-    art.fill(art.poly((18, 41 + drift), (18, 49 + drift), (24, 49 + drift)), IVORY)
-    art.fill(art.poly((17, 43 + drift), (17, 49 + drift), (13, 49 + drift)), '#FFC1A1')
-    art.ridge([(0, 72), (30, 68), (46, 63), (64, 62)], ['#1A0F3A', '#33205E', '#6B3A78'], 7, 29, 5)
-    for step in range(30):
-        x = 51 - 4.5 * np.sin(step / 30 * 1.6)
-        art.fill(art.box(x - 1, 64 - step, x + 1, 64 - step), '#2A1440')
-        art.fill(art.box(x - 1, 64 - step, x - 1, 64 - step) & (art.y % 3 != 0), '#8A4570')
-    fronds(art, 46, 34, 17, (0, 1, 0, -1)[t], '#1A0F3A', '#6B3A78')
-    # The window of a train
-    rounded = art.draw(lambda d: d.rounded_rectangle((6, 6, 57, 68), 8, fill=1))
-    inner = art.draw(lambda d: d.rounded_rectangle((8, 8, 55, 66), 6, fill=1))
-    art.paint(~rounded, ['#2036C4', '#304FFE', '#5069FF'], 0.75 - art.y / 110, 0.8)
-    art.fill(rounded & ~inner, '#0F1858')
-    art.fill(rounded & ~inner & (art.y > 60), '#B9C5FF')
-    art.glow('#FFFFFF', np.where(inner & (((art.x + art.y * 0.6) % 200 > 24) & ((art.x + art.y * 0.6) % 200 < 32)), 0.2, 0))
-    for x in (3, 60):
-        art.sprite(x, 4, ['w'], {'w': '#B9C5FF'})
-        art.sprite(x, 70, ['w'], {'w': '#B9C5FF'})
-    # The sill, with a cup of tea and a camera
-    art.paint(art.box(0, 72, 63, 79), WOOD, 0.8 - (art.y - 72) / 12)
-    art.fill(art.box(0, 72, 63, 72), WOOD[4])
-    art.paint(art.box(12, 63, 20, 72), ['#A5AEEA', '#E4E8FF', '#FFFFFF'], 0.9 - (art.x - 12) / 11)
-    art.fill(art.box(13, 63, 19, 63), '#A5562C')
-    art.fill(art.box(21, 65, 23, 65) | art.box(23, 66, 23, 68) | art.box(21, 69, 23, 69), '#D2D9FA')
-    art.steam((16,), 62, 13, t, width=1.1)
-    art.paint(art.box(38, 63, 53, 73), ['#171717', '#2B2B38', '#56566A'], 0.8 - (art.y - 63) / 11)
-    art.fill(art.box(41, 61, 46, 62), '#2B2B38')
-    art.fill(art.box(38, 65, 53, 65), ORANGE)
-    art.fill(art.oval(46, 69, 4.3, 4.3), '#8A8AA0')
-    art.paint(art.oval(46, 69, 3.3, 3.3), ['#0C1240', '#304FFE', '#B9C5FF'], 0.6 - (art.x - 46 + art.y - 69) / 9)
-    return art
 
 
 def field(art, top, seed=2):
@@ -381,36 +247,6 @@ def bat(art, x, y, lean, s=1.0):
     art.fill(blade & (along > 16) & (along < 18) & (np.abs(across) < 2.5), BUTTER)
     grip = (along > 27) & (along <= 41) & (np.abs(across) <= 1.6)
     art.paint(grip, BLUE[:4], 0.7 - across / 4 - ((art.y.astype(int) % 2) == 0) * 0.3)
-
-
-def shadow(art, x, y, rx, ry):
-    spot = art.oval(x, y, rx, ry)
-    art.fill(spot & (art.dots < 0.8), GREEN[1])
-
-
-def games(t):
-    art = Art(64, 80)
-    art.sky(['#6F9BFF', '#9FC0FF', '#DFE8FF', '#FFF6D6'], 40, 6)
-    art.clouds(((10, 12, 5), (30, 24, 3)), '#FFFFFF', '#C3D2FF')
-    field(art, 42)
-    rng = np.random.default_rng(8)
-    for x, y in zip(rng.uniform(0, 64, 26), rng.uniform(56, 80, 26)):
-        art.fill(art.line((x, y), (x - 1, y - 2)) | art.line((x, y), (x + 1, y - 3)), GREEN[5])
-    # A net across the back
-    art.fill(art.box(0, 28, 63, 28), IVORY)
-    art.glow('#E4EAFF', np.where(art.box(0, 29, 63, 38) & ((art.x % 4 == 0) | (art.y % 3 == 0)), 0.85, 0))
-    art.fill(art.box(0, 39, 63, 39), IVORY)
-    for x in (3, 60):
-        art.paint(art.box(x, 24, x + 1, 47), ['#1E2A5C', '#8E9BFF'], 0.8 - (art.x - x) * 0.7, 0)
-    shadow(art, 18, 73, 13, 2.5)
-    stumps(art, 9, 72, 33, 2, 7)
-    shadow(art, 47, 73, 12, 2.5)
-    bat(art, 36, 73, 0.42)
-    lift = (0, 3, 5, 3)[t]
-    art.ball(43, 16 - lift + 2, 12.5, 'volley', t * 0.12)
-    shadow(art, 53, 71, 6, 1.7)
-    art.ball(52, 66, 5.4, 'cricket', 0.7)
-    return art
 
 
 def cricket(t):
@@ -753,7 +589,7 @@ def start(t):
 
 
 if __name__ == '__main__':
-    pictures = (start, cover, parcel, brahmatal, forts, cooking, pasta, suitcase, travel, cultures, games, cricket, volleyball)
+    pictures = (start, cover, parcel, brahmatal, pasta, suitcase, cultures, cricket, volleyball)
     for draw in pictures:
         if sys.argv[1:] and draw.__name__ not in sys.argv[1:]:
             continue

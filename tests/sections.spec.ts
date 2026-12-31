@@ -88,14 +88,15 @@ test('the home page leads to the page about Prem, and back to the work', async (
   await expect(page.locator('#work')).toBeInViewport();
 });
 
-test('scrolling clears up the pictures of life outside work, and draws the work line', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.locator('.about li')).toHaveCount(4);
+test('scrolling draws the work line, and clears up the pictures on the page about Prem', async ({ page }) => {
   const timelines = (selector: string, part?: string) =>
     page.locator(selector).first().evaluate((element, pseudo) => getComputedStyle(element, pseudo).getPropertyValue('animation-timeline'), part);
-  expect(await timelines('.about .rough')).toBe('view()');
+  await page.goto('/');
+  await expect(page.locator('.about li')).toHaveCount(4);
   expect(await timelines('.experience li', '::before')).toBe('view()');
-  const rough = page.locator('.about .rough').first();
+  await page.goto('/about/');
+  expect(await timelines('.me section .rough')).toBe('view()');
+  const rough = page.locator('.me section .rough').first();
   await rough.evaluate((image) => image.scrollIntoView({ block: 'end', behavior: 'instant' }));
   await expect.poll(() => rough.evaluate((image) => Number(getComputedStyle(image).opacity))).toBeGreaterThan(0.1);
   await rough.evaluate((image) => image.scrollIntoView({ block: 'start', behavior: 'instant' }));
@@ -248,3 +249,20 @@ for (const width of [390, 1440]) {
     expect(new Set(places.map((place) => place[1 - same])).size).toBe(4);
   });
 }
+
+test('the pictures of life outside work are printed in dots', async ({ page }) => {
+  await page.goto('/');
+  const pictures = page.locator('#about .halftone');
+  await expect(pictures).toHaveCount(4);
+  await pictures.last().scrollIntoViewIfNeeded();
+  await expect(page.locator('#about .halftone.dotted canvas')).toHaveCount(4);
+  // Ink over the flat colour of the paper, once the dots have grown
+  const ink = () =>
+    pictures.first().locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+      const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+      let dark = 0;
+      for (let i = 0; i < data.length; i += 4) if (data[i]! + data[i + 1]! + data[i + 2]! < 250) dark += 4;
+      return dark / data.length;
+    });
+  await expect.poll(ink).toBeGreaterThan(0.08);
+});

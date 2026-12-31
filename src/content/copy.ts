@@ -218,7 +218,7 @@ export const copy = {
   },
   about: {
     headline: confirmed("What I do when\nI'm not pushing\n*pixels.*"),
-    // From Prem's answers of 30 December 2026. The pictures are drawn by art/pixels.py until Prem sends photos.
+    // From Prem's answers of 30 December 2026. The pictures are halftone prints, as Prem asked, drawn by art/prints.mjs.
     lead: confirmed('The part my résumé leaves out.'),
     life: [
       { file: 'forts', name: confirmed('Treks') },
