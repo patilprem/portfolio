@@ -1,5 +1,5 @@
 ---
-/** Screens of a concept, in order, each with what it does. On phones they are a row to swipe. */
+/** Screens of a concept or a case study, in order, each with what it does. On phones they are a row to swipe. */
 import type { ImageMetadata } from 'astro';
 import Copy from './Copy.astro';
 import Photo from './Photo.astro';
@@ -8,14 +8,16 @@ import type { Copy as Words } from '../content/copy';
 interface Props {
   steps: { file: string; title: Words; text: Words; alt: string }[];
 }
-const files = import.meta.glob<{ default: ImageMetadata }>('../sections/concepts/*.webp', { eager: true });
+const files = Object.fromEntries(
+  Object.entries(import.meta.glob<{ default: ImageMetadata }>('../sections/{concepts,millions,screens}/*.webp', { eager: true })).map(([path, { default: picture }]) => [path.split('/').at(-1), picture]),
+);
 ---
 
 <ol class="screens" tabindex="0" aria-label="The screens, step by step">
   {
     Astro.props.steps.map(({ file, title, text, alt }) => (
       <li>
-        <Photo src={files[`../sections/concepts/${file}.webp`]!.default} alt={alt} widths={[330, 560, 720, 860]} quality={75} sizes="(max-width: 899px) 68vw, 20vw" loading="lazy" />
+        <Photo src={files[`${file}.webp`]!} alt={alt} widths={[330, 560, 720, 860]} quality={75} sizes="(max-width: 899px) 68vw, 20vw" loading="lazy" />
         <h3>
           <Copy item={title} />
         </h3>

@@ -38,15 +38,9 @@ const screens = import.meta.glob<{ default: ImageMetadata }>('./screens/*.webp',
                 {made.map((item) => <dd><Copy item={item} /></dd>)}
               </div>
             </dl>
-            {study.ready ? (
-              <a class="study" href={`/work/${id}/`} aria-label={`${study.button.text}: ${name}`}>
-                <Copy item={study.button} /> <span aria-hidden="true">→</span>
-              </a>
-            ) : (
-              <p class="study soon">
-                <Copy item={work.soon} />
-              </p>
-            )}
+            <a class="study" href={`/work/${id}/`} aria-label={`${study.text}: ${name}`}>
+              <Copy item={study} /> <span aria-hidden="true">→</span>
+            </a>
             <canvas class="own" data-device={id === 'dhan' ? 'pair' : 'phone'} aria-hidden="true" />
           </div>
         </article>
@@ -247,12 +241,6 @@ const screens = import.meta.glob<{ default: ImageMetadata }>('./screens/*.webp',
     font-size: 1.0625rem;
     font-weight: 600;
     text-decoration: none;
-  }
-  .showcase .soon {
-    border: 1px solid rgb(255 255 255 / 0.4);
-    background: none;
-    color: inherit;
-    font-weight: 500;
   }
   .showcase a.study > span:last-child {
     transition: transform 180ms;

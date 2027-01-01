@@ -1,0 +1,119 @@
+---
+/** Millions: one story. Five questions of someone who has never invested, each with the problem, Prem's answer and the screens. The screens are Prem's, with sample amounts and account details. */
+import type { ImageMetadata } from 'astro';
+import Copy from '../../components/Copy.astro';
+import Photo from '../../components/Photo.astro';
+import Screens from '../../components/Screens.astro';
+import { copy, name } from '../../content/copy';
+import Base from '../../layouts/Base.astro';
+import '../../styles/concept.css';
+
+const { title, intro, note, brief, parts, chapters, end, next } = copy.millionsPage;
+const files = import.meta.glob<{ default: ImageMetadata }>('../../sections/millions/*.webp', { eager: true });
+const picture = (file: string) => files[`../../sections/millions/${file}.webp`]!.default;
+---
+
+<Base title={`Millions, a case study by ${name}`} description={intro.text}>
+  <main id="content" tabindex="-1">
+    <article class="idea millions">
+      <header class="cover">
+        <div>
+          <h1><Copy item={title} /></h1>
+          <p class="lead"><Copy item={intro} /></p>
+          <p><Copy item={note} /></p>
+        </div>
+        <div class="fan">
+          {
+            ['fund', 'home-dark', 'sip'].map((file) => (
+              <Photo src={picture(file)} alt="" widths={[200, 300, 400, 560, 720]} sizes="(max-width: 899px) 40vw, 17vw" quality={70} loading="eager" />
+            ))
+          }
+        </div>
+      </header>
+
+      <section>
+        <div class="head">
+          <p class="label">{brief.label}</p>
+          <h2><Copy item={brief.headline} /></h2>
+          <p class="lead"><Copy item={brief.text} /></p>
+        </div>
+        <ol class="questions">
+          {
+            chapters.map(({ id, question }, index) => (
+              <li>
+                <a href={`#${id}`}>
+                  <span>{index + 1}</span>
+                  <Copy item={question} />
+                  <span aria-hidden="true">↓</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        <dl class="facts three">
+          {
+            brief.items.map(({ name, text }) => (
+              <div>
+                <dt>
+                  <Copy item={name} />
+                </dt>
+                <dd>
+                  <Copy item={text} />
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      {
+        chapters.map(({ id, ground, question, problem, answer, steps }, index) => (
+          <section id={id} class:list={[ground, { pair: steps.length === 2 }]}>
+            <div class="asked">
+              <h2>
+                <span>{index + 1}</span>
+                <Copy item={question} />
+              </h2>
+              <div>
+                <h3>{parts.problem}</h3>
+                <p>
+                  <Copy item={problem} />
+                </p>
+              </div>
+              <div>
+                <h3>{parts.answer}</h3>
+                <p class="lead">
+                  <Copy item={answer} />
+                </p>
+              </div>
+            </div>
+            <Screens steps={steps} />
+          </section>
+        ))
+      }
+
+      <section>
+        <div class="head">
+          <p class="label">{end.label}</p>
+          <h2><Copy item={end.headline} /></h2>
+          <p class="lead"><Copy item={end.text} /></p>
+        </div>
+        <dl class="facts three">
+          {
+            end.items.map(({ name, text }) => (
+              <div>
+                <dt>
+                  <Copy item={name} />
+                </dt>
+                <dd>
+                  <Copy item={text} />
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <a class="button" href="/work/dhan/"><Copy item={next} /> <span aria-hidden="true">→</span></a>
+      </section>
+    </article>
+  </main>
+</Base>

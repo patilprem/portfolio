@@ -145,11 +145,12 @@ for (const [path, name] of [
     await expect(page.locator('.video video')).toHaveAttribute('controls', '');
   });
 
-test('Dhan leads to its case study, and Millions says its own is coming', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByText('Case study coming soon')).toHaveCount(1);
-  await page.getByRole('link', { name: 'Explore case study: Dhan' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Designing for people who trade.');
+test('Dhan and Millions lead to their case studies', async ({ page }) => {
+  for (const [name, title] of [['Dhan', 'Designing for people who trade.'], ['Millions', 'Making a first investment feel simple.']]) {
+    await page.goto('/');
+    await page.getByRole('link', { name: `Explore case study: ${name}` }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title!);
+  }
 });
 
 test('the Dhan page shows which of its three case studies is in view', async ({ page }) => {

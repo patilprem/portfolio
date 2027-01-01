@@ -1,4 +1,4 @@
-/* The pages of the two concepts, Save Now, Book Later and Cosmic */
+/* The pages of the two concepts, Save Now, Book Later and Cosmic, and of Millions */
 .idea {
   --ground: #c9e9f8;
   --tint: #eef7fc;
@@ -441,5 +441,102 @@
 @keyframes grow {
   from {
     transform: scaleX(0);
+  }
+}
+
+/* Millions, in the dark and the orange of its own app */
+.idea.millions {
+  --ground: #1e1b1a;
+  --tint: #fdf0e7;
+  --peach: #ffc9a8;
+}
+.idea.millions .cover,
+.idea.millions .sky {
+  color: var(--white);
+}
+.idea.millions .cover em,
+.idea.millions .sky em {
+  color: #ff9a62;
+}
+.idea.millions .sky :focus-visible {
+  outline-color: var(--peach);
+}
+.idea.millions .fan img,
+.idea.millions .screens img {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+/* The title keeps its three lines */
+.idea.millions h1 {
+  font-size: clamp(3rem, 5.7vw, 7rem);
+}
+.idea .peach {
+  background: var(--peach);
+}
+/* The five questions: a list to follow, then one part each */
+.idea .questions a {
+  display: grid;
+  grid-template-columns: 1.6em 1fr auto;
+  align-items: baseline;
+  padding: 0.5em 0;
+  border-top: 1px solid rgb(23 23 23 / 0.2);
+  color: inherit;
+  font-size: clamp(1.5rem, 1.1rem + 1.7vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+.idea .questions a > span:first-child,
+.idea .questions a > span:last-child {
+  font-size: 1.125rem;
+  letter-spacing: 0;
+}
+.idea .questions a > span:last-child {
+  transition: transform 0.25s;
+}
+.idea .questions a:hover > span:last-child {
+  transform: translateY(6px);
+}
+.idea .asked {
+  display: grid;
+  gap: 28px 7vw;
+}
+.idea .asked h2 > span:first-child {
+  display: block;
+  margin-bottom: 0.5em;
+  font-size: 1.5rem;
+  letter-spacing: 0;
+}
+.idea .asked > div {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  max-width: 34em;
+}
+.idea .asked h3 {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+@media (min-width: 900px) {
+  .idea .asked {
+    grid-template-columns: 1fr 1fr;
+  }
+  .idea .asked h2 {
+    grid-row: 1 / span 2;
+  }
+  /* Two screens stand beside their question */
+  .idea .pair {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 6vw;
+  }
+  .idea .pair .asked {
+    grid-template-columns: 1fr;
+  }
+  .idea .pair .asked h2 {
+    grid-row: auto;
+  }
+  .idea.millions .pair .screens {
+    grid-auto-columns: 22vw;
   }
 }
