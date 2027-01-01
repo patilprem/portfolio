@@ -18,9 +18,13 @@ const photo = (file: string) => files[`../sections/photos/${file}.webp`]!.defaul
 
 /** A route in one bend, between two places across the page (in percent). */
 const route = (from: number, to: number) => `M${from} 0C${from} 60 ${to} 40 ${to} 100`;
-// The middle of the page, then the middle of each chapter's picture, then the middle again
+// Wide screens: from the photo at the top to each chapter's picture, then to the last heading
 const stops = [50, 26, 74, 26, 74, 50];
-const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
+// Phones: the words stand below the pictures, so each route leaves from where the words begin
+const routes = stops.slice(1).map((to, index) => ({
+  wide: route(stops[index]!, to),
+  narrow: route(index ? 12 : 50, index === stops.length - 2 ? 40 : to),
+}));
 ---
 
 <Base title={`About ${name}`} description={intro.text}>
@@ -36,7 +40,8 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
         chapters.map(({ files, video, headline, text }, index) => (
           <>
             <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <path d={routes[index]} />
+              <path class="wide" d={routes[index]!.wide} />
+              <path class="narrow" d={routes[index]!.narrow} />
             </svg>
             <section>
               <div class:list={['picture', { four: files.length > 1 }]}>
@@ -69,7 +74,8 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
       }
 
       <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d={routes[chapters.length]} />
+        <path class="wide" d={routes[chapters.length]!.wide} />
+        <path class="narrow" d={routes[chapters.length]!.narrow} />
       </svg>
       <section class="end">
         <div class="words">
@@ -82,6 +88,28 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
     </article>
   </main>
 </Base>
+
+<script>
+  // Spaces the dots so that one stands exactly at each end of a route, whatever the width of the screen
+  const routes = document.querySelectorAll<SVGSVGElement>('.me .route');
+  const space = new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries) {
+      for (const path of target.querySelectorAll('path')) {
+        const total = path.getTotalLength();
+        let length = 0;
+        let last = path.getPointAtLength(0);
+        for (let step = 1; step <= 60; step++) {
+          const point = path.getPointAtLength((total * step) / 60);
+          length += Math.hypot(((point.x - last.x) * contentRect.width) / 100, ((point.y - last.y) * contentRect.height) / 100);
+          last = point;
+        }
+        // A hair less than the exact gap, so that rounding never drops the last dot
+        path.style.strokeDasharray = `0 ${length / Math.round(length / 18) - 0.02}px`;
+      }
+    }
+  });
+  routes.forEach((route) => space.observe(route));
+</script>
 
 <style is:global>
   /* Above the sky, which begins right below the words */
@@ -149,10 +177,16 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
     content: '';
   }
   .me .route {
+    position: relative;
+    z-index: 1;
     display: block;
     width: 100%;
-    height: clamp(120px, 15vw, 220px);
-    padding-block: 12px;
+    height: clamp(110px, 15vw, 220px);
+    overflow: visible;
+  }
+  /* Starts right below the words, and ends on the edge of the next picture */
+  .me section + .route {
+    margin-top: 28px;
   }
   .me .route path {
     fill: none;
@@ -161,6 +195,9 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
     stroke-dasharray: 0 18px;
     stroke-linecap: round;
     vector-effect: non-scaling-stroke;
+  }
+  .me .route .wide {
+    display: none;
   }
   .me section {
     display: grid;
@@ -191,7 +228,7 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
   }
   /* The page turns into the sky of the last photo */
   .me .end {
-    padding-block: clamp(120px, 14vw, 200px) clamp(40px, 5vw, 80px);
+    padding-block: 10px clamp(40px, 5vw, 80px);
     background: linear-gradient(transparent, #eeeefa 70%);
   }
   .me .button {
@@ -212,8 +249,26 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
     .me .near img {
       object-position: 50% 19%;
     }
+    .me .route .wide {
+      display: inline;
+    }
+    .me .route .narrow {
+      display: none;
+    }
+    /* From the edge of one picture to the edge of the next */
+    .me section + .route {
+      margin-top: 0;
+    }
     .me section:not(.end) {
       grid-template-columns: 1fr 1fr;
+    }
+    /* As tall as the words at least, so that the route always touches it */
+    .me section:not(.end) .picture {
+      align-self: stretch;
+    }
+    .me .picture > .photo:only-child {
+      width: 100%;
+      min-height: 100%;
     }
     /* Every second picture stands on the right, where the route arrives */
     .me section:nth-of-type(even) .picture {
