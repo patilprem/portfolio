@@ -163,7 +163,7 @@ export const copy = {
       headline: check('Empty screens *that help.*'),
       text: check('Before the first investment there is nothing to show. So each empty screen has a drawing, one line and a button to begin.'),
       screens: [
-        { file: 'empty-portfolio', alt: 'An empty portfolio: a drawing of a folder, the line “Invest now, millions await” and the button Add MF.' },
+        { file: 'empty-portfolio', alt: 'An empty portfolio: a drawing of a folder, the line “Nothing in your portfolio!” and the button Add Stocks.' },
         { file: 'empty-sips', alt: 'An empty list of SIPs: a drawing of a calendar and coins, and the button Set SIPs.' },
       ],
     },
