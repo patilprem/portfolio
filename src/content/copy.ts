@@ -158,6 +158,31 @@ export const copy = {
         { file: 'portfolio', title: check('Everything together'), text: check('What went in, what it is worth now and the difference are at the top.'), alt: 'The mutual fund portfolio, with the investment, the current value, the overall gain and two funds.' },
       ],
     },
+    hacks: {
+      label: 'Smart Hacks',
+      headline: check('Big money questions, *in small steps.*'),
+      text: check('Smart Hacks is a set of eight small guides, to plan, invest and grow money. Each one starts from a question or a goal.'),
+      items: [
+        { name: check('Money Multiplier'), text: check('Estimates how long an investment takes to double.') },
+        { name: check('Get to 1 Crore'), text: check('Shows how long it takes, from what someone saves every month.') },
+      ],
+      alt: 'Smart Hacks: a superhero with a rupee sign, the line “Power Up Your Money Game” and a list of eight hacks with icons.',
+    },
+    brands: {
+      label: 'One hack, up close',
+      headline: check('Start with *brands you love.*'),
+      text: check('Someone picks brands they use every day, then discovers the companies behind them.'),
+      items: [
+        { name: check('Yeah or nope'), text: check('One brand at a time, with one question: do you love it?') },
+        { name: check('Who is behind it'), text: check('Maggi leads to Nestle India, and Zudio to Trent.') },
+        { name: check('What is possible'), text: check('Companies on the stock market come first. The others say “Not Listed”.') },
+        { name: check('Then invest'), text: check('One button leads on to the listed companies.') },
+      ],
+      screens: [
+        { file: 'brands', alt: 'Brands I Love: a card with Asian Paints, the question “Do you love this Brand?” and the buttons Nope and Yeah.' },
+        { file: 'companies', alt: 'Loved brands with the companies behind them, in two groups: listed and not listed.' },
+      ],
+    },
     empty: {
       label: 'The small things',
       headline: check('Empty screens *that help.*'),

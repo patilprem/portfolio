@@ -8,7 +8,7 @@ import { copy, name } from '../../content/copy';
 import Base from '../../layouts/Base.astro';
 import '../../styles/concept.css';
 
-const { title, intro, note, brief, home, find, invest, keep, empty, next } = copy.millionsPage;
+const { title, intro, note, brief, home, find, invest, keep, hacks, brands, empty, next } = copy.millionsPage;
 const files = import.meta.glob<{ default: ImageMetadata }>('../../sections/millions/*.webp', { eager: true });
 const picture = (file: string) => files[`../../sections/millions/${file}.webp`]!.default;
 ---
@@ -125,6 +125,62 @@ const picture = (file: string) => files[`../../sections/millions/${file}.webp`]!
           <p class="lead"><Copy item={keep.text} /></p>
         </div>
         <Screens steps={keep.steps} />
+      </section>
+
+      <section class="noted tint">
+        <Photo class="phone taller" src={picture('hacks')} alt={hacks.alt} widths={[330, 560, 720, 900]} quality={75} sizes="(max-width: 899px) 68vw, 24vw" loading="lazy" />
+        <div>
+          <div class="head">
+            <p class="label">{hacks.label}</p>
+            <h2><Copy item={hacks.headline} /></h2>
+            <p class="lead"><Copy item={hacks.text} /></p>
+          </div>
+          <dl class="facts">
+            {
+              hacks.items.map(({ name, text }) => (
+                <div>
+                  <dt>
+                    <Copy item={name} />
+                  </dt>
+                  <dd>
+                    <Copy item={text} />
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </section>
+
+      <section class="noted peach">
+        <div class="two">
+          {
+            brands.screens.map(({ file, alt }) => (
+              <Photo class="phone" src={picture(file)} {alt} widths={[330, 560, 720, 900]} quality={75} sizes="(max-width: 899px) 43vw, 20vw" loading="lazy" />
+            ))
+          }
+        </div>
+        <div>
+          <div class="head">
+            <p class="label">{brands.label}</p>
+            <h2><Copy item={brands.headline} /></h2>
+            <p class="lead"><Copy item={brands.text} /></p>
+          </div>
+          <dl class="facts">
+            {
+              brands.items.map(({ name, text }) => (
+                <div>
+                  <dt>
+                    <Copy item={name} />
+                  </dt>
+                  <dd>
+                    <Copy item={text} />
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
       </section>
 
       <section class="noted">
