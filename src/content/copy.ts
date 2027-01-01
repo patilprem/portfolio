@@ -501,7 +501,7 @@ export const copy = {
     intro: confirmed('I’m Prem, from Mumbai. I take inspiration from everything I observe: an unusual street sign, a pattern in nature, a fort on a hill.'),
     chapters: [
       {
-        files: ['parcel'],
+        files: [{ file: 'parcel' }],
         headline: confirmed('The business failed.\n*The design stayed.*'),
         text: [
           confirmed('On paper, I’m an engineer. As a designer, I’m self-taught. I started a dropshipping business and did all the design for it myself: the logo, the ad creatives, everything.'),
@@ -509,12 +509,18 @@ export const copy = {
         ],
       },
       {
-        files: ['pasta'],
+        files: [{ file: 'pasta' }],
         headline: confirmed('I love to eat.\n*And to cook.*'),
         text: [confirmed('I’m a foodie. Biryani and pasta are what I make, and what I’m known for.')],
       },
       {
-        files: ['cricket', 'volleyball', 'cultures', 'suitcase'],
+        files: [
+          { file: 'cricket' },
+          // Prem's own travel photos, 1 January 2027
+          { file: 'street', alt: 'Yellow buildings with white arches, a clock tower and red lanterns against a blue sky.' },
+          { file: 'pavilion', alt: 'Red wooden pavilions with pointed roofs on both sides of green water, joined by a bridge.' },
+          { file: 'tank', alt: 'An old stone water tank with steps and arches, with trees around it.' },
+        ],
         headline: confirmed('I play,\n*and I travel.*'),
         text: [
           confirmed('My games are cricket and volleyball, both outdoors. I also like to travel, because I like to see how different cultures live.'),
@@ -522,7 +528,7 @@ export const copy = {
         ],
       },
       {
-        files: ['brahmatal'],
+        files: [{ file: 'brahmatal' }],
         headline: confirmed('And I go\n*trekking.*'),
         text: [
           confirmed('I’ve done one long trek so far, to Brahmatal. The others were in Maharashtra, and most of those lead to forts.'),
