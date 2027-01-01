@@ -13,6 +13,7 @@ const unseen = new Set([
   copy.started.hint,
   copy.cosmicPage.film.video.label,
   copy.savePage.film.video.label, // Without scripts the browser's own controls play the video
+  ...copy.aboutPage.chapters.flatMap(({ video }) => (video ? [video.label] : [])),
   ...copy.contact.words,
   ...copy.started.prints.flatMap(({ title, alt }) => [title, alt]),
   ...Object.values(copy.work.beyond.images),

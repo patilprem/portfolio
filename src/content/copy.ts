@@ -528,7 +528,9 @@ export const copy = {
         ],
       },
       {
-        files: [{ file: 'brahmatal' }],
+        // Prem's own video of the Brahmatal trek, 1 January 2027
+        files: [],
+        video: { file: 'trek', label: check('Watch the trek'), width: 720, height: 1280 },
         headline: confirmed('And I go\n*trekking.*'),
         text: [
           confirmed('I’ve done one long trek so far, to Brahmatal. The others were in Maharashtra, and most of those lead to forts.'),
