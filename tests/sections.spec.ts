@@ -102,36 +102,44 @@ test('scrolling draws the work line, and settles the photos on the page about Pr
   await expect(photo).toHaveCSS('transform', /matrix\(1, 0, 0, 1|none/);
 });
 
-test('a route leads through the page about Prem, and draws itself on the way', async ({ page }) => {
-  await page.goto('/about/');
-  const paths = page.locator('.me .route path:visible');
-  await expect(paths).toHaveCount(5);
-  expect(await paths.first().evaluate((path) => getComputedStyle(path).getPropertyValue('animation-timeline'))).toBe('view()');
-  await page.getByRole('heading', { name: 'Good with details.' }).scrollIntoViewIfNeeded();
-  await expect(paths.nth(2)).toHaveCSS('clip-path', 'inset(-10%)');
-});
-
-for (const width of [360, 900, 1440])
-  test(`each route on the page about Prem reaches what it leads to at ${width}px`, async ({ page }) => {
+for (const width of [360, 412, 900, 1440, 1920])
+  test(`a route leads through the page about Prem, from and to the right places, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/about/');
-    const gaps = await page.$$eval('.me .route', (routes) =>
+    await page.evaluate(() => document.fonts.ready);
+    const ends = await page.$$eval('.me .route', (routes) =>
       routes.map((route) => {
+        const path = [...route.querySelectorAll('path')].find((each) => getComputedStyle(each).display !== 'none')!;
+        const at = (length: number) => path.getPointAtLength(length).matrixTransform(path.getScreenCTM()!);
         const box = (element: Element, part: string) => (element.querySelector(part) ?? element).getBoundingClientRect();
-        const { top, bottom } = route.getBoundingClientRect();
+        const phone = innerWidth < 900;
         const before = route.previousElementSibling!;
         const after = route.nextElementSibling!;
-        const from = innerWidth < 900 ? box(before, '.words') : box(before, '.picture');
-        const to = after.matches('.end') ? box(after, 'h2') : box(after, '.picture');
-        return [top - from.bottom, to.top - bottom];
+        const from = box(before, phone ? '.words' : '.video, .picture');
+        const to = box(after, after.matches('.end') ? 'h2' : '.video, .picture');
+        const start = at(0);
+        const end = at(path.getTotalLength());
+        const middle = (place: DOMRect) => place.left + place.width / 2;
+        const four = (section: Element) => !!section.querySelector('.four');
+        return {
+          above: start.y - from.bottom,
+          below: to.top - end.y,
+          // Four small photos have a gap in the middle, which the route must not point at
+          start: phone && before.matches('section') ? start.x - from.left - 4 : four(before) ? 0 : start.x - middle(from),
+          end: four(after) ? 0 : after.matches('.end') && phone ? 0 : end.x - middle(to),
+          whole: getComputedStyle(path).clipPath === 'none',
+        };
       }),
     );
-    expect(gaps).toHaveLength(5);
-    for (const [from, to] of gaps) {
-      expect(from).toBeGreaterThan(-1);
-      expect(from).toBeLessThan(30);
-      expect(to).toBeGreaterThan(-1);
-      expect(to).toBeLessThan(12);
+    expect(ends).toHaveLength(5);
+    for (const { above, below, start, end, whole } of ends) {
+      expect(above).toBeGreaterThan(-1);
+      expect(above).toBeLessThan(30);
+      expect(below).toBeGreaterThan(-1);
+      expect(below).toBeLessThan(12);
+      expect(Math.abs(start)).toBeLessThan(3);
+      expect(Math.abs(end)).toBeLessThan(3);
+      expect(whole).toBe(true);
     }
   });
 
