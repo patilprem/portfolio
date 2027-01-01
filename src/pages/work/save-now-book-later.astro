@@ -1,0 +1,139 @@
+---
+/** Save Now, Book Later: how Prem went from a survey to four screens. */
+import Copy from '../../components/Copy.astro';
+import Photo from '../../components/Photo.astro';
+import Screens from '../../components/Screens.astro';
+import Video from '../../components/Video.astro';
+import { copy, name } from '../../content/copy';
+import Base from '../../layouts/Base.astro';
+import done from '../../sections/concepts/save-done.webp';
+import progress from '../../sections/concepts/save-progress.webp';
+import start from '../../sections/concepts/save-start.webp';
+import '../../styles/concept.css';
+
+const { title, intro, note, ask, define, flow, screens, film, learned, next } = copy.savePage;
+---
+
+<Base title={`Save Now, Book Later, a concept by ${name}`} description={intro.text}>
+  <main id="content" tabindex="-1">
+    <article class="idea save">
+      <header class="cover">
+        <div>
+          <h1><Copy item={title} /></h1>
+          <p class="lead"><Copy item={intro} /></p>
+          <p><Copy item={note} /></p>
+        </div>
+        <div class="fan">
+          <Photo src={start} alt="" widths={[200, 300, 400, 560, 720]} sizes="(max-width: 899px) 40vw, 17vw" quality={70} loading="eager" />
+          <Photo src={progress} alt="" widths={[200, 300, 400, 560, 720]} sizes="(max-width: 899px) 40vw, 17vw" quality={70} loading="eager" />
+          <Photo src={done} alt="" widths={[200, 300, 400, 560, 720]} sizes="(max-width: 899px) 40vw, 17vw" quality={70} loading="eager" />
+        </div>
+      </header>
+
+      <section>
+        <div class="head">
+          <p class="label">{ask.label}</p>
+          <h2><Copy item={ask.headline} /></h2>
+          <p class="lead"><Copy item={ask.text} /></p>
+        </div>
+        <figure>
+          <figcaption><Copy item={ask.question} /></figcaption>
+          <ul class="bars">
+            {
+              ask.answers.map(({ text, count }) => (
+                <li>
+                  <span>
+                    <Copy item={text} />
+                  </span>
+                  <span class="bar" style={`--share: ${count / ask.of}`}>
+                    <b>{count}</b>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+          <p><Copy item={ask.foot} /></p>
+        </figure>
+        <ul class="also">
+          {
+            ask.also.map(({ number, text }) => (
+              <li>
+                <b>
+                  <Copy item={number} />
+                </b>
+                <span>
+                  <Copy item={text} />
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="tint">
+        <div class="head">
+          <p class="label">{define.label}</p>
+          <h2><Copy item={define.headline} /></h2>
+          <p class="lead"><Copy item={define.text} /></p>
+        </div>
+        <ul class="notes">
+          {
+            define.needs.map(({ need, ideas }) => (
+              <li>
+                <h3>
+                  <Copy item={need} />
+                </h3>
+                <ul>
+                  {ideas.map((idea) => (
+                    <li>
+                      <Copy item={idea} />
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section>
+        <div class="head">
+          <p class="label">{flow.label}</p>
+          <h2><Copy item={flow.headline} /></h2>
+        </div>
+        <ol class="flow">
+          {flow.steps.map((step) => <li><Copy item={step} /></li>)}
+          <li class="ends">{flow.ends.map((end) => <span><Copy item={end} /></span>)}</li>
+        </ol>
+      </section>
+
+      <section class="sky">
+        <div class="head">
+          <p class="label">{screens.label}</p>
+          <h2><Copy item={screens.headline} /></h2>
+        </div>
+        <Screens steps={screens.steps} />
+      </section>
+
+      <section class="noted film">
+        <Video {...film.video} />
+        <div>
+          <div class="head">
+            <p class="label">{film.label}</p>
+            <h2><Copy item={film.headline} /></h2>
+            <p class="lead"><Copy item={film.text} /></p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="head">
+          <p class="label">{learned.label}</p>
+          <h2><Copy item={learned.headline} /></h2>
+          <div class="lead">{learned.text.map((item) => <p><Copy item={item} /></p>)}</div>
+        </div>
+        <a class="button" href="/work/cosmic/"><Copy item={next} /> <span aria-hidden="true">→</span></a>
+      </section>
+    </article>
+  </main>
+</Base>

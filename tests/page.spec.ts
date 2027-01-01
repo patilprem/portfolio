@@ -11,6 +11,8 @@ function* walk(node: unknown): Generator<Copy> {
 const unseen = new Set([
   copy.hero.picture,
   copy.started.hint,
+  copy.cosmicPage.film.video.label,
+  copy.savePage.film.video.label, // Without scripts the browser's own controls play the video
   ...copy.contact.words,
   ...copy.started.prints.flatMap(({ title, alt }) => [title, alt]),
   ...Object.values(copy.work.beyond.images),
@@ -20,8 +22,8 @@ const unseen = new Set([
   copy.dhanPage.hq.site,
   copy.dhanPage.hq.app,
 ]);
-const { aboutPage, dhanPage, ...home } = copy;
-const pages = { '/': [...walk(home)], '/about/': [...walk(aboutPage), ...walk(copy.contact)], '/work/dhan/': [...walk(dhanPage), ...walk(copy.contact)] };
+const { aboutPage, dhanPage, savePage, cosmicPage, ...home } = copy;
+const pages = { '/': [...walk(home)], '/about/': [...walk(aboutPage), ...walk(copy.contact)], '/work/dhan/': [...walk(dhanPage), ...walk(copy.contact)], '/work/save-now-book-later/': [...walk(savePage), ...walk(copy.contact)], '/work/cosmic/': [...walk(cosmicPage), ...walk(copy.contact)] };
 
 for (const path of Object.keys(pages))
   for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {

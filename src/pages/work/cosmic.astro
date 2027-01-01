@@ -1,0 +1,169 @@
+---
+/** Cosmic: how Prem used a space theme for the onboarding of a finance app. */
+import Copy from '../../components/Copy.astro';
+import Photo from '../../components/Photo.astro';
+import Screens from '../../components/Screens.astro';
+import Video from '../../components/Video.astro';
+import { copy, name } from '../../content/copy';
+import Base from '../../layouts/Base.astro';
+import allow from '../../sections/concepts/cosmic-allow.webp';
+import invest from '../../sections/concepts/cosmic-invest.webp';
+import logo from '../../sections/concepts/cosmic-logo.webp';
+import moon from '../../sections/concepts/cosmic-moon.webp';
+import pay from '../../sections/concepts/cosmic-pay.webp';
+import you from '../../sections/concepts/cosmic-you.webp';
+import '../../styles/concept.css';
+
+const { title, intro, note, brief, who, theme, voice, trust, fuel, film, rules, next } = copy.cosmicPage;
+---
+
+<Base title={`Cosmic, a concept by ${name}`} description={intro.text}>
+  <main id="content" tabindex="-1">
+    <article class="idea space">
+      <header class="cover">
+        <div>
+          <h1><Copy item={title} /></h1>
+          <p class="lead"><Copy item={intro} /></p>
+          <p><Copy item={note} /></p>
+        </div>
+        <div class="fan">
+          <Photo src={you} alt="" widths={[200, 300, 400, 560, 720]} sizes="(max-width: 899px) 40vw, 17vw" quality={70} loading="eager" />
+          <Photo src={pay} alt="" widths={[200, 300, 400, 560, 720]} sizes="(max-width: 899px) 40vw, 17vw" quality={70} loading="eager" />
+          <Photo src={invest} alt="" widths={[200, 300, 400, 560, 720]} sizes="(max-width: 899px) 40vw, 17vw" quality={70} loading="eager" />
+        </div>
+      </header>
+
+      <section>
+        <div class="head">
+          <p class="label">{brief.label}</p>
+          <h2><Copy item={brief.headline} /></h2>
+          <p class="lead"><Copy item={brief.text} /></p>
+        </div>
+        <dl class="facts">
+          {
+            brief.items.map(({ name, text }) => (
+              <div>
+                <dt>
+                  <Copy item={name} />
+                </dt>
+                <dd>
+                  <Copy item={text} />
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="tint">
+        <div class="head">
+          <p class="label">{who.label}</p>
+          <h2><Copy item={who.headline} /></h2>
+          <p class="lead"><Copy item={who.text} /></p>
+        </div>
+        <dl class="facts three">
+          {
+            who.traits.map(({ name, text }) => (
+              <div>
+                <dt>
+                  <Copy item={name} />
+                </dt>
+                <dd>
+                  <Copy item={text} />
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="lilac">
+        <div class="head">
+          <p class="label">{theme.label}</p>
+          <h2><Copy item={theme.headline} /></h2>
+          <p class="lead"><Copy item={theme.text} /></p>
+          <div class="brand">
+            <Photo src={logo} alt={theme.logo} widths={[190, 380, 570]} sizes="190px" quality={85} blurred={false} loading="lazy" />
+            <Photo src={moon} alt="" widths={[88, 176, 264]} sizes="88px" quality={80} blurred={false} loading="lazy" />
+          </div>
+        </div>
+      </section>
+
+      <section class="sky">
+        <div class="head">
+          <p class="label">{voice.label}</p>
+          <h2><Copy item={voice.headline} /></h2>
+          <p class="lead"><Copy item={voice.text} /></p>
+        </div>
+        <Screens steps={voice.steps} />
+      </section>
+
+      <section class="noted">
+        <Photo class="phone" src={allow} alt={trust.alt} widths={[330, 560, 720, 860]} sizes="(max-width: 899px) 68vw, 24vw" quality={75} loading="lazy" />
+        <div>
+          <div class="head">
+            <p class="label">{trust.label}</p>
+            <h2><Copy item={trust.headline} /></h2>
+            <p class="lead"><Copy item={trust.text} /></p>
+          </div>
+          <dl class="facts">
+            {
+              trust.items.map(({ name, text }) => (
+                <div>
+                  <dt>
+                    <Copy item={name} />
+                  </dt>
+                  <dd>
+                    <Copy item={text} />
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </section>
+
+      <section class="butter">
+        <div class="head">
+          <p class="label">{fuel.label}</p>
+          <h2><Copy item={fuel.headline} /></h2>
+          <p class="lead"><Copy item={fuel.text} /></p>
+        </div>
+        <Screens steps={fuel.steps} />
+      </section>
+
+      <section class="noted film">
+        <Video {...film.video} />
+        <div>
+          <div class="head">
+            <p class="label">{film.label}</p>
+            <h2><Copy item={film.headline} /></h2>
+            <p class="lead"><Copy item={film.text} /></p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="head">
+          <p class="label">{rules.label}</p>
+          <h2><Copy item={rules.headline} /></h2>
+        </div>
+        <dl class="facts three">
+          {
+            rules.items.map(({ name, text }) => (
+              <div>
+                <dt>
+                  <Copy item={name} />
+                </dt>
+                <dd>
+                  <Copy item={text} />
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <a class="button" href="/work/save-now-book-later/"><Copy item={next} /> <span aria-hidden="true">→</span></a>
+      </section>
+    </article>
+  </main>
+</Base>

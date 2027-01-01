@@ -175,6 +175,185 @@ export const copy = {
     },
     back: confirmed('See all my work'),
   },
+  // Two of Prem's own concept projects, for their design thinking. Facts come only from Prem's two public Notion pages. Prem still has to check the words.
+  concepts: {
+    headline: confirmed('Concept *work.*'),
+    lead: confirmed('Two product ideas, and how I thought them through.'),
+    more: confirmed('See how I got there'),
+    projects: [
+      {
+        name: confirmed('Save Now, Book Later'),
+        file: 'save',
+        page: 'save-now-book-later',
+        line: confirmed('Saving up for a holiday in the MakeMyTrip app.'),
+        note: confirmed('Not affiliated with MakeMyTrip.'),
+        screens: [
+          { file: 'progress', alt: 'Savings for a trip from Mumbai to Bali, 25.56% complete, with the next instalment below.' },
+          { file: 'done', alt: 'A trophy and the word Congratulations, for reaching the savings goal.' },
+        ],
+      },
+      {
+        name: confirmed('Cosmic'),
+        file: 'cosmic',
+        page: 'cosmic',
+        line: confirmed('Finance app onboarding that feels like a launch.'),
+        note: undefined,
+        screens: [
+          { file: 'pay', alt: 'An intro screen about payments, with an astronaut and a payment machine.' },
+          { file: 'you', alt: 'A step called Fueling your spaceship. Three astronauts stand for student, salaried and self-employed.' },
+        ],
+      },
+    ],
+  },
+  // /work/save-now-book-later/. The counts are the ones in Prem's survey charts, with 27 answers each.
+  savePage: {
+    title: confirmed('Save now.\n*Book later.*'),
+    intro: confirmed('What if you could save for a holiday in the same app where you book it?'),
+    note: confirmed('A concept for the MakeMyTrip app. Not affiliated with MakeMyTrip.'),
+    ask: {
+      label: '1. Understand',
+      headline: confirmed('First, I asked *27 people.*'),
+      text: confirmed('I ran a survey, then interviewed three people. Most like to plan a holiday well ahead. Paying for it is the hard part.'),
+      question: confirmed('What has made it hard to save for a holiday?'),
+      of: 27,
+      answers: [
+        { text: confirmed('Not enough money to spare'), count: 18 },
+        { text: confirmed('Difficulty budgeting'), count: 15 },
+        { text: confirmed('Other financial goals'), count: 11 },
+        { text: confirmed('Lack of discipline'), count: 6 },
+      ],
+      foot: confirmed('27 people answered, and could pick more than one.'),
+      also: [
+        { number: confirmed('13 of 27'), text: confirmed('keep holiday money in a separate savings account.') },
+        { number: confirmed('14 of 27'), text: confirmed('book their holidays on an online travel platform.') },
+      ],
+    },
+    define: {
+      label: '2. Define',
+      headline: confirmed('People have the dream, *not the plan.*'),
+      text: confirmed('There is no clear way to save for a holiday, budgeting is hard, and little keeps people going. So I wrote down four needs, and matched ideas to each.'),
+      needs: [
+        { need: confirmed('Make saving simple'), ideas: [confirmed('A savings goal'), confirmed('A plan made for the trip'), confirmed('Instalment reminders'), confirmed('A breakdown of every payment')] },
+        { need: confirmed('Keep me motivated'), ideas: [confirmed('A progress bar'), confirmed('Pictures of the destination'), confirmed('Rewards and badges'), confirmed('Sharing with friends')] },
+        { need: confirmed('Keep my money safe'), ideas: [confirmed('The partner bank’s logo'), confirmed('Answers to common questions'), confirmed('Withdraw anytime, no lock-in')] },
+        { need: confirmed('Help me set a budget'), ideas: [confirmed('AI that estimates what the trip will cost')] },
+      ],
+    },
+    flow: {
+      label: '3. Map the flow',
+      headline: confirmed('From a wish *to a booking.*'),
+      steps: [confirmed('Open the app and choose to save for a vacation'), confirmed('Enter the destination and dates'), confirmed('Get a savings plan'), confirmed('Set the goal'), confirmed('Save regularly'), confirmed('Reach the goal')],
+      ends: [confirmed('Book the trip'), confirmed('Or withdraw the money')],
+    },
+    screens: {
+      label: '4. Design',
+      headline: confirmed('Four screens *that matter most.*'),
+      steps: [
+        { file: 'save-start', title: confirmed('Know how it works'), text: confirmed('Three short steps, so it’s easy to get started.'), alt: 'The first screen of Save for a Holiday, with three steps and a Start saving now button.' },
+        { file: 'save-plan', title: confirmed('Make the plan yours'), text: confirmed('Change the budget or the time, and see what to save each month.'), alt: 'A plan for Mumbai to Bali. Sliders set a budget of 96,000 rupees and 6 months, and the plan shows 14,880 rupees a month.' },
+        { file: 'save-progress', title: confirmed('See it get closer'), text: confirmed('The destination, a progress bar and the next instalment, all in one place.'), alt: 'Savings for the trip to Bali, 25.56% complete, with earnings, contributions and the next instalment.' },
+        { file: 'save-done', title: confirmed('Celebrate it'), text: confirmed('Reaching the goal feels like a win, and it’s easy to share with friends.'), alt: 'A trophy and the word Congratulations, with the destination, the amount saved and a link to share it.' },
+      ],
+    },
+    // Prem's own recording of the prototype, sent on 1 January 2027, without the browser tabs at the top
+    film: {
+      label: '5. See it move',
+      headline: confirmed('From a plan *to a trip.*'),
+      text: confirmed('The prototype, from setting a goal to reaching it.'),
+      video: { file: 'save-now-book-later', label: confirmed('Watch the prototype'), width: 592, height: 1208 },
+    },
+    learned: {
+      label: 'What I learned',
+      headline: confirmed('Seeing the goal *can change how people save.*'),
+      text: [
+        confirmed('A picture of the goal and small rewards on the way can shape how people think about their savings.'),
+        confirmed('Next, I’d add automatic payments, so that saving takes no effort at all.'),
+      ],
+    },
+    next: confirmed('Next: Cosmic'),
+  },
+  // /work/cosmic/. Without the insurance screen (a rifle).
+  cosmicPage: {
+    title: confirmed('Getting ready\n*for launch.*'),
+    intro: confirmed('How do you make signing up for a finance app easy, and a bit of a game?'),
+    note: confirmed('A concept for a finance app called Cosmic.'),
+    brief: {
+      label: 'The problem',
+      headline: confirmed('A sign-up *people enjoy.*'),
+      text: confirmed('Signing up for a finance app takes many steps. I designed the whole onboarding, from the first screen to the last answer.'),
+      items: [
+        { name: confirmed('Make it smooth'), text: confirmed('One step should lead to the next without effort.') },
+        { name: confirmed('Make it a game'), text: confirmed('Play should hold people’s attention until they are done.') },
+      ],
+    },
+    who: {
+      label: '1. Understand',
+      headline: confirmed('For people in *their first jobs.*'),
+      text: confirmed('They are 23 to 27, and grew up while technology and society changed fast. This is what I designed for.'),
+      traits: [
+        { name: confirmed('Digital from the start'), text: confirmed('They grew up with smartphones, social media and instant answers.') },
+        { name: confirmed('Quick to try new things'), text: confirmed('They are among the first on new platforms.') },
+        { name: confirmed('Individual'), text: confirmed('They look for things that feel made for them.') },
+        { name: confirmed('Short on attention'), text: confirmed('They prefer small pieces that are easy to take in.') },
+        { name: confirmed('Careful with data'), text: confirmed('They want privacy, and to know how their data is used.') },
+      ],
+    },
+    theme: {
+      label: '2. Find the idea',
+      headline: confirmed('Why *space?*'),
+      text: confirmed('Space appeals to young people, and stands for exploration, curiosity and new technology. So I named the brand Cosmic.'),
+      logo: 'The Cosmic logo: a C made of three arcs, from blue to green.',
+    },
+    voice: {
+      label: '3. Set the tone',
+      headline: confirmed('Even the words *are in orbit.*'),
+      text: confirmed('The first screens say what the app does. Each has one benefit, one astronaut and one line that stays in the theme.'),
+      steps: [
+        { file: 'cosmic-pay', title: confirmed('Payments'), text: confirmed('“At the speed of light.”'), alt: 'An intro screen about payments, with an astronaut and a payment machine.' },
+        { file: 'cosmic-invest', title: confirmed('Investing'), text: confirmed('“Launch your savings into orbit.”'), alt: 'An intro screen about investing, with an astronaut beside a plant growing from a bag of money.' },
+        { file: 'cosmic-loans', title: confirmed('Loans'), text: confirmed('“Low-gravity loans for your earthly needs.”'), alt: 'An intro screen about loans, with an astronaut taking money from a large safe.' },
+      ],
+    },
+    trust: {
+      label: '4. Earn trust',
+      headline: confirmed('Ask, *and say why.*'),
+      text: confirmed('A finance app needs a lot of access. One screen asks for all of it, and gives a reason for each. That keeps people in control, and builds trust early.'),
+      alt: 'Few permissions to serve you better: SMS, contacts, camera and notifications, each with its reason. Below them: Your information is safe with us.',
+      items: [
+        { name: confirmed('SMS'), text: confirmed('To verify the account and keep others out.') },
+        { name: confirmed('Contacts'), text: confirmed('To send money to people, or invite them.') },
+        { name: confirmed('Camera'), text: confirmed('To scan documents when verifying who you are.') },
+        { name: confirmed('Notifications'), text: confirmed('To hear about payments and account activity in time.') },
+      ],
+    },
+    fuel: {
+      label: '5. Make it a game',
+      headline: confirmed('Fueling *your spaceship.*'),
+      text: confirmed('That is what the sign-up is called. Every answer moves the bar at the top, so people see how much is left.'),
+      steps: [
+        { file: 'cosmic-code', title: confirmed('Confirm your number'), text: confirmed('Plain words say what to do, and a timer says when to ask for a new code.'), alt: 'Fueling your spaceship: a six-digit code, with a timer for a new one. The bar at the top has just started.' },
+        { file: 'cosmic-you', title: confirmed('Pick your astronaut'), text: confirmed('Student, salaried or self-employed: one tap instead of a form.'), alt: 'Fueling your spaceship: three astronauts stand for student, salaried and self-employed.' },
+        { file: 'cosmic-income', title: confirmed('Choose a range'), text: confirmed('Money questions come later, once the basics are done, and nobody has to type an amount.'), alt: 'Fueling your spaceship: a question about monthly income, with five answers to choose from.' },
+        { file: 'cosmic-launch', title: confirmed('Lift off'), text: confirmed('The last screen says “Launch sequence complete”. The rocket is ready, and so is the app.'), alt: 'Launch sequence complete: an astronaut stands beside a rocket with a green tick.' },
+      ],
+    },
+    film: {
+      label: '6. See it move',
+      headline: confirmed('The whole journey, *start to launch.*'),
+      text: confirmed('The prototype, from the first screen to the last. It has no sound.'),
+      video: { file: 'cosmic', label: confirmed('Watch the onboarding'), width: 528, height: 1004 },
+    },
+    rules: {
+      label: 'What guided me',
+      headline: confirmed('Three rules *for every screen.*'),
+      items: [
+        { name: confirmed('Start with the essentials'), text: confirmed('More detail comes only when it’s needed.') },
+        { name: confirmed('Stay in character'), text: confirmed('The tone, the style and the pictures belong to one world.') },
+        { name: confirmed('Let people take part'), text: confirmed('Interactive steps make signing up more enjoyable.') },
+      ],
+    },
+    next: confirmed('Next: Save Now, Book Later'),
+  },
   playground: {
     headline: confirmed('Made out of\n*curiosity.*'),
     lead: confirmed(
@@ -218,7 +397,7 @@ export const copy = {
   },
   about: {
     headline: confirmed("What I do when\nI'm not pushing\n*pixels.*"),
-    // From Prem's answers of 30 December 2026. The pictures are drawn by art/pixels.py until Prem sends photos.
+    // From Prem's answers of 30 December 2026. The pictures are halftone prints, as Prem asked, drawn by art/prints.mjs.
     lead: confirmed('The part my résumé leaves out.'),
     life: [
       { file: 'forts', name: confirmed('Treks') },

@@ -1,7 +1,7 @@
 ---
 /** The person behind the pixels, in short. The page at /about/ tells the rest, as Prem asked. */
 import Copy from '../components/Copy.astro';
-import Pixels from '../components/Pixels.astro';
+import Print from '../components/Print.astro';
 import { copy } from '../content/copy';
 
 const { about } = copy;
@@ -16,7 +16,7 @@ const { about } = copy;
     {
       about.life.map(({ file, name }) => (
         <li>
-          <Pixels file={file} />
+          <Print file={file} />
           <Copy item={name} />
         </li>
       ))
@@ -51,7 +51,7 @@ const { about } = copy;
     font-size: 0.9375rem;
     font-weight: 500;
   }
-  .about .pixels {
+  .about .halftone {
     margin-bottom: 8px;
   }
   .about .quiet-link {

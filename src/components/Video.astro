@@ -1,0 +1,81 @@
+---
+/** One of Prem's recordings, played on the page itself. Nothing of it loads until someone presses play. Without scripts, the browser's own controls play it. */
+import Copy from './Copy.astro';
+import type { Copy as Words } from '../content/copy';
+
+interface Props {
+  /** The name of the .mp4 and its first picture, a .webp, in public/video */
+  file: string;
+  label: Words;
+  width: number;
+  height: number;
+}
+const { file, label, width, height } = Astro.props;
+---
+
+<div class="video">
+  <video src={`/video/${file}.mp4`} poster={`/video/${file}.webp`} width={width} height={height} style={`aspect-ratio: ${width} / ${height}`} preload="none" controls playsinline aria-label={label.text}></video>
+  <button type="button" hidden><span aria-hidden="true">▶&#xFE0E;</span> <Copy item={label} /></button>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll('.video')) {
+    const video = box.querySelector('video')!;
+    const button = box.querySelector('button')!;
+    button.hidden = false;
+    video.controls = false;
+    const start = () => {
+      button.hidden = true;
+      video.controls = true;
+    };
+    video.addEventListener('play', start, { once: true });
+    button.addEventListener('click', () => {
+      start();
+      video.focus();
+      // If the browser refuses, its controls are there to try again
+      video.play().catch(() => {});
+    });
+  }
+</script>
+
+<style is:global>
+  .video {
+    position: relative;
+    display: grid;
+    background: #000;
+  }
+  .video video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .video button {
+    position: absolute;
+    display: flex;
+    gap: 0.6em;
+    align-items: center;
+    place-self: center;
+    min-height: 56px;
+    padding: 0 26px;
+    border: 0;
+    background: var(--cobalt);
+    color: var(--white);
+    font: 500 1.0625rem Geist, sans-serif;
+    cursor: pointer;
+  }
+  .video button[hidden] {
+    display: none;
+  }
+  /* A press anywhere on the picture starts it */
+  .video button::before {
+    position: absolute;
+    inset: -100vw;
+    content: '';
+  }
+  .video:has(button:not([hidden])) {
+    overflow: clip;
+  }
+  .video button:hover {
+    background: #2340d8;
+  }
+</style>
