@@ -96,7 +96,7 @@ test('scrolling draws the work line, and settles the photos on the page about Pr
   expect(await timelines('.experience li', '::before')).toBe('view()');
   await page.goto('/about/');
   expect(await timelines('.me section .photo img')).toBe('view()');
-  await expect(page.locator('.me .photo img')).toHaveCount(9);
+  await expect(page.locator('.me .photo img')).toHaveCount(8);
   const photo = page.locator('.me section .photo img').first();
   await photo.evaluate((image) => image.scrollIntoView({ block: 'start', behavior: 'instant' }));
   await expect(photo).toHaveCSS('transform', /matrix\(1, 0, 0, 1|none/);
@@ -131,8 +131,9 @@ test('the concepts are labelled as such, and leads to its page', async ({ page }
 for (const [path, name] of [
   ['/work/save-now-book-later/', 'Watch the prototype'],
   ['/work/cosmic/', 'Watch the onboarding'],
+  ['/about/', 'Watch the trek'],
 ] as const)
-  test(`the prototype video plays on ${path}, and loads only then`, async ({ page }) => {
+  test(`the video plays on ${path}, and loads only then`, async ({ page }) => {
     const files: string[] = [];
     page.on('request', (request) => request.url().endsWith('.mp4') && files.push(request.url()));
     await page.goto(path);
