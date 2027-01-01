@@ -472,12 +472,6 @@
 .idea .peach {
   background: var(--peach);
 }
-.idea .tall {
-  border-radius: 13% / 5.3%;
-}
-.idea .taller {
-  border-radius: 13% / 4.9%;
-}
 .idea .two {
   display: grid;
   grid-template-columns: 1fr 1fr;

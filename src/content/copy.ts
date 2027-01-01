@@ -154,19 +154,19 @@ export const copy = {
       text: check('After the first investment, the app shows what has been done and what comes next.'),
       steps: [
         { file: 'sip', title: check('A flame for every SIP'), text: check('The line fills up with each payment, and the next one is already on it.'), alt: 'SIP details: a line with flames for the 8th, 9th and 10th SIP, and a history of payments.' },
-        { file: 'my-sips', title: check('This month at a glance'), text: check('One bar shows how much of the month’s SIPs is done. Each SIP has its next date beside it.'), alt: 'My SIPs for January 2027, with one active SIP and the line: Wow! 12 SIPs Invested.' },
+        { file: 'my-sips', title: check('This month at a glance'), text: check('One bar shows how much of the month’s SIPs is done. Each SIP has its next date beside it.'), alt: 'My SIPs for January 2027: 0 of 4 installments done, and four active SIPs with their amounts and next dates.' },
         { file: 'portfolio', title: check('Everything together'), text: check('What went in, what it is worth now and the difference are at the top.'), alt: 'The mutual fund portfolio, with the investment, the current value, the overall gain and two funds.' },
       ],
     },
     hacks: {
       label: 'Smart Hacks',
       headline: check('Big money questions, *in small steps.*'),
-      text: check('Smart Hacks is a set of eight small guides, to plan, invest and grow money. Each one starts from a question or a goal.'),
+      text: check('Smart Hacks is a set of small guides, to plan, invest and grow money. Each one starts from a question or a goal.'),
       items: [
         { name: check('Money Multiplier'), text: check('Estimates how long an investment takes to double.') },
         { name: check('Get to 1 Crore'), text: check('Shows how long it takes, from what someone saves every month.') },
       ],
-      alt: 'Smart Hacks: a superhero with a rupee sign, the line “Power Up Your Money Game” and a list of eight hacks with icons.',
+      alt: 'Smart Hacks: a superhero with a rupee sign, the line “Power Up Your Money Game” and a list of hacks with icons.',
     },
     brands: {
       label: 'One hack, up close',
