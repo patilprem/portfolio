@@ -16,14 +16,17 @@ const { title, intro, picture, chapters, end } = copy.aboutPage;
 const files = import.meta.glob<{ default: ImageMetadata }>('../sections/photos/*.webp', { eager: true });
 const photo = (file: string) => files[`../sections/photos/${file}.webp`]!.default;
 
-/** A route in one bend, between two places across the page (in percent). */
+/** A route in one bend, between two places across the column of words and pictures (in percent). */
 const route = (from: number, to: number) => `M${from} 0C${from} 60 ${to} 40 ${to} 100`;
-// Wide screens: from the photo at the top to each chapter's picture, then to the last heading
-const stops = [50, 26, 74, 26, 74, 50];
-// Phones: the words stand below the pictures, so each route leaves from where the words begin
-const routes = stops.slice(1).map((to, index) => ({
-  wide: route(stops[index]!, to),
-  narrow: route(index ? 12 : 50, index === stops.length - 2 ? 40 : to),
+// Wide screens: the middle of the photo at the top, of each chapter's picture, and of the last heading.
+// The third chapter has four small photos, so there the route meets one of them, not the gap between them.
+const stops = [50, 23, 77, 35, 77, 50];
+// Phones: the words stand below the pictures, so each route leaves from where the lines of text begin,
+// and arrives at the middle of the next picture (or of the heading, at the end)
+const arrivals = [50, 50, 75, 50, 44];
+const routes = arrivals.map((to, index) => ({
+  wide: route(stops[index]!, stops[index + 1]!),
+  narrow: index ? route(1.2, to) : 'M50 0C15 35 85 65 50 100',
 }));
 ---
 
@@ -180,7 +183,8 @@ const routes = stops.slice(1).map((to, index) => ({
     position: relative;
     z-index: 1;
     display: block;
-    width: 100%;
+    width: calc(100% - 2 * var(--side));
+    margin-inline: auto;
     height: clamp(110px, 15vw, 220px);
     overflow: visible;
   }
@@ -284,35 +288,20 @@ const routes = stops.slice(1).map((to, index) => ({
   }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
-      .me .route path {
-        animation: walk linear both;
-      }
       /* Each photo settles into its frame as it comes into view */
       .me section .photo img {
         animation: settle linear both;
       }
+      /* A rule of its own. In the same rule, the build joins it into `animation`, which browsers then ignore. */
       .me section .photo > picture > img {
         animation-timeline: view();
         animation-range: entry 0% cover 55%;
-      }
-      /* Rules of their own. In the same rule, the build joins them into `animation`, which browsers then ignore. */
-      .me .route > path {
-        animation-timeline: view();
-        animation-range: cover 15% cover 55%;
       }
     }
   }
   @keyframes settle {
     from {
       transform: scale(1.18);
-    }
-  }
-  @keyframes walk {
-    from {
-      clip-path: inset(-10% -10% 110% -10%);
-    }
-    to {
-      clip-path: inset(-10%);
     }
   }
 </style>
