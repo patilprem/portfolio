@@ -113,8 +113,37 @@ test('a route leads through the page about Prem, and draws itself on the way', a
 
 test('the graphic design work leads straight to the product work', async ({ page }) => {
   await page.goto('/');
-  expect(await page.$$eval('main > section', (all) => all.map(({ id }) => id))).toEqual(['', 'journey', 'work', 'playground', 'about', 'experience', 'tools']);
+  expect(await page.$$eval('main > section', (all) => all.map(({ id }) => id))).toEqual(['', 'journey', 'work', 'playground', 'concepts', 'about', 'experience', 'tools']);
 });
+
+test('the concepts are labelled as such, and leads to its page', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.locator('#concepts article');
+  await expect(cards).toHaveCount(2);
+  await expect(page.locator('#concepts h2')).toHaveText('Concept work.');
+  await expect(cards.first()).toContainText('Not affiliated with MakeMyTrip.');
+  await cards.first().getByRole('link').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Save now. Book later.');
+  await page.getByRole('link', { name: 'Next: Cosmic' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Getting ready for launch.');
+});
+
+for (const [path, name] of [
+  ['/work/save-now-book-later/', 'Watch the prototype'],
+  ['/work/cosmic/', 'Watch the onboarding'],
+] as const)
+  test(`the prototype video plays on ${path}, and loads only then`, async ({ page }) => {
+    const files: string[] = [];
+    page.on('request', (request) => request.url().endsWith('.mp4') && files.push(request.url()));
+    await page.goto(path);
+    const play = page.getByRole('button', { name: name });
+    await play.scrollIntoViewIfNeeded();
+    expect(files).toEqual([]);
+    await play.click();
+    await expect(play).toBeHidden();
+    await expect.poll(() => files.length).toBeGreaterThan(0);
+    await expect(page.locator('.video video')).toHaveAttribute('controls', '');
+  });
 
 test('Dhan leads to its case study, and Millions says its own is coming', async ({ page }) => {
   await page.goto('/');
