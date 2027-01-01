@@ -104,12 +104,36 @@ test('scrolling draws the work line, and settles the photos on the page about Pr
 
 test('a route leads through the page about Prem, and draws itself on the way', async ({ page }) => {
   await page.goto('/about/');
-  const paths = page.locator('.me .route path');
+  const paths = page.locator('.me .route path:visible');
   await expect(paths).toHaveCount(5);
   expect(await paths.first().evaluate((path) => getComputedStyle(path).getPropertyValue('animation-timeline'))).toBe('view()');
   await page.getByRole('heading', { name: 'Good with details.' }).scrollIntoViewIfNeeded();
   await expect(paths.nth(2)).toHaveCSS('clip-path', 'inset(-10%)');
 });
+
+for (const width of [360, 900, 1440])
+  test(`each route on the page about Prem reaches what it leads to at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/about/');
+    const gaps = await page.$$eval('.me .route', (routes) =>
+      routes.map((route) => {
+        const box = (element: Element, part: string) => (element.querySelector(part) ?? element).getBoundingClientRect();
+        const { top, bottom } = route.getBoundingClientRect();
+        const before = route.previousElementSibling!;
+        const after = route.nextElementSibling!;
+        const from = innerWidth < 900 ? box(before, '.words') : box(before, '.picture');
+        const to = after.matches('.end') ? box(after, 'h2') : box(after, '.picture');
+        return [top - from.bottom, to.top - bottom];
+      }),
+    );
+    expect(gaps).toHaveLength(5);
+    for (const [from, to] of gaps) {
+      expect(from).toBeGreaterThan(-1);
+      expect(from).toBeLessThan(30);
+      expect(to).toBeGreaterThan(-1);
+      expect(to).toBeLessThan(12);
+    }
+  });
 
 test('the graphic design work leads straight to the product work', async ({ page }) => {
   await page.goto('/');
