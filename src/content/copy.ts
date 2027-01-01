@@ -57,8 +57,7 @@ export const copy = {
   work: {
     headline: confirmed("Products I've\nhelped build."),
     lead: confirmed('Looking good was only the beginning.'),
-    // Each project is an introduction to its case study. When the page at /work/<id>/ exists, set `ready` to true, and the button becomes a link.
-    soon: confirmed('Case study coming soon'),
+    // Each project is an introduction to its case study at /work/<id>/.
     labels: { role: 'Role', made: 'Worked on' },
     projects: [
       {
@@ -68,7 +67,7 @@ export const copy = {
         headline: confirmed('Making investing feel less intimidating.'),
         lead: confirmed('Building an investing experience for a new generation of investors.'),
         made: [confirmed('The whole app, idea to launch')],
-        study: { ready: false, button: confirmed('Explore case study') },
+        study: confirmed('Explore case study'),
       },
       {
         id: 'dhan',
@@ -81,7 +80,7 @@ export const copy = {
           confirmed('Some flows in the app'),
           confirmed('The DhanHQ website'),
         ],
-        study: { ready: true, button: confirmed('Explore case study') },
+        study: confirmed('Explore case study'),
       },
     ],
     // Prem cleared these for the public site on 24 December 2026. App screens are not cleared.
@@ -97,6 +96,80 @@ export const copy = {
         stickers: confirmed('Sheets of trading stickers around a Dhan welcome kit, one saying Trader Onboard.'),
       },
     },
+  },
+  // The case study at /work/millions/. Each line says only what its screen shows. Prem has not given results, research or reasons, so the page has none.
+  millionsPage: {
+    title: check('Making a first\ninvestment\n*feel simple.*'),
+    intro: check('How I designed Millions, an investment app, from the first idea to launch.'),
+    note: check('Amounts and account details on the screens are samples.'),
+    brief: {
+      label: 'The problem',
+      headline: check('Investing can feel *intimidating.*'),
+      text: check('Millions is for early and new-age investors. I wanted the app to make the start feel easy.'),
+      items: [
+        { name: check('My role'), text: check('I designed the whole app, from idea to launch.') },
+        { name: check('The team'), text: check('I worked with the CEO, the product manager and engineers, and led 6 product designers.') },
+        { name: check('What it does'), text: check('Mutual funds, stocks, US stocks and IPOs in one app.') },
+        { name: check('Launched'), text: check('June 2026') },
+      ],
+    },
+    home: {
+      label: '1. Start',
+      headline: check('One clear *place to begin.*'),
+      text: check('The home screen offers five ways in. Each has a picture, a short line and one button.'),
+      items: [
+        { name: check('Start small'), text: check('The first card is saving ₹101 every day.') },
+        { name: check('Dark and light'), text: check('Both themes keep the same order and the same orange. Drag the line to compare them.') },
+      ],
+      compare: 'Compare the dark theme with the light theme',
+      dark: { name: 'Dark', alt: check('The Millions home screen in the dark theme: five cards to start with, from saving ₹101 every day to investing in IPOs.') },
+      light: { name: 'Light', alt: check('The same home screen in the light theme.') },
+    },
+    find: {
+      label: '2. Choose',
+      headline: check('Find a fund, *then understand it.*'),
+      text: check('Three screens take someone from browsing to one fund.'),
+      steps: [
+        { file: 'millions', title: check('Browse by idea'), text: check('Funds are grouped by what people look for, such as high returns or index funds. Every group has its own icon.'), alt: 'The mutual funds home: trending funds, a fund to continue with, and groups with icons.' },
+        { file: 'explore', title: check('Narrow it down'), text: check('One filter leaves 27 index funds. Each row has only the name, the type and the 3-year return, and a rating if there is one.'), alt: 'Explore Funds, filtered to 27 index funds and sorted by 3-year returns.' },
+        { file: 'fund', title: check('See how it did'), text: check('The return, the rating and the chart come first. Below them are two choices: one-time or SIP.'), alt: 'A fund page with its 3-year return, a rating, a chart and two buttons, One-time and SIP.' },
+      ],
+    },
+    invest: {
+      label: '3. Invest',
+      headline: check('How much? *How often?*'),
+      text: check('A SIP invests the same amount again and again. The amount, how often and the day are all on one screen.'),
+      items: [
+        { name: check('The amount leads'), text: check('It is the largest thing on the screen, with the number keys ready.') },
+        { name: check('The rest is a tap'), text: check('Monthly, weekly or daily, then the day.') },
+        { name: check('Payment is in view'), text: check('The linked bank account is on the same screen.') },
+        { name: check('A clear ending'), text: check('A green tick, the name of the fund and the amount say that it worked.') },
+      ],
+      screens: [
+        { file: 'amount', alt: 'Starting a monthly SIP of ₹1,000, with number keys and the button Invest Now.' },
+        { file: 'success', alt: 'Buy Order Successful, with a green tick, the name of the fund and the amount invested.' },
+      ],
+    },
+    keep: {
+      label: '4. Keep going',
+      headline: check('A habit *you can see.*'),
+      text: check('After the first investment, the app shows what has been done and what comes next.'),
+      steps: [
+        { file: 'sip', title: check('A flame for every SIP'), text: check('The line fills up with each payment, and the next one is already on it.'), alt: 'SIP details: a line with flames for the 8th, 9th and 10th SIP, and a history of payments.' },
+        { file: 'my-sips', title: check('This month at a glance'), text: check('One bar shows how much of the month’s SIPs is done. Each SIP has its next date beside it.'), alt: 'My SIPs for January 2027, with one active SIP and the line: Wow! 12 SIPs Invested.' },
+        { file: 'portfolio', title: check('Everything together'), text: check('What went in, what it is worth now and the difference are at the top.'), alt: 'The mutual fund portfolio, with the investment, the current value, the overall gain and two funds.' },
+      ],
+    },
+    empty: {
+      label: 'The small things',
+      headline: check('Empty screens *that help.*'),
+      text: check('Before the first investment there is nothing to show. So each empty screen has a drawing, one line and a button to begin.'),
+      screens: [
+        { file: 'empty-portfolio', alt: 'An empty portfolio: a drawing of a folder, the line “Invest now, millions await” and the button Add MF.' },
+        { file: 'empty-sips', alt: 'An empty list of SIPs: a drawing of a calendar and coins, and the button Set SIPs.' },
+      ],
+    },
+    next: check('Next: Dhan'),
   },
   // The case studies at /work/dhan/. The facts come only from Prem's own write-ups and screens. Prem put the page live on 31 December 2026, and cleared the paid watchlist and the growth in trades that day.
   // Of Options Trader, Prem designed the Strategy Builder only, so its other pages stay out.

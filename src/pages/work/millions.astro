@@ -1,0 +1,158 @@
+---
+/** Millions: one story, from the home screen to an investment that keeps going. The screens are Prem's, with sample amounts and account details. */
+import type { ImageMetadata } from 'astro';
+import Compare from '../../components/Compare.astro';
+import Copy from '../../components/Copy.astro';
+import Photo from '../../components/Photo.astro';
+import Screens from '../../components/Screens.astro';
+import { copy, name } from '../../content/copy';
+import Base from '../../layouts/Base.astro';
+import '../../styles/concept.css';
+
+const { title, intro, note, brief, home, find, invest, keep, empty, next } = copy.millionsPage;
+const files = import.meta.glob<{ default: ImageMetadata }>('../../sections/millions/*.webp', { eager: true });
+const picture = (file: string) => files[`../../sections/millions/${file}.webp`]!.default;
+---
+
+<Base title={`Millions, a case study by ${name}`} description={intro.text}>
+  <main id="content" tabindex="-1">
+    <article class="idea millions">
+      <header class="cover">
+        <div>
+          <h1><Copy item={title} /></h1>
+          <p class="lead"><Copy item={intro} /></p>
+          <p><Copy item={note} /></p>
+        </div>
+        <div class="fan">
+          {
+            ['fund', 'home-dark', 'sip'].map((file) => (
+              <Photo src={picture(file)} alt="" widths={[200, 300, 400, 560, 720]} sizes="(max-width: 899px) 40vw, 17vw" quality={70} loading="eager" />
+            ))
+          }
+        </div>
+      </header>
+
+      <section>
+        <div class="head">
+          <p class="label">{brief.label}</p>
+          <h2><Copy item={brief.headline} /></h2>
+          <p class="lead"><Copy item={brief.text} /></p>
+        </div>
+        <dl class="facts">
+          {
+            brief.items.map(({ name, text }) => (
+              <div>
+                <dt>
+                  <Copy item={name} />
+                </dt>
+                <dd>
+                  <Copy item={text} />
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="noted tint">
+        <Compare
+          before={{ src: picture('home-dark'), ...home.dark }}
+          after={{ src: picture('home-light'), ...home.light }}
+          label={home.compare}
+          ratio="900 / 2208"
+          widths={[330, 560, 720, 900]}
+          quality={75}
+          sizes="(max-width: 899px) 72vw, 25vw"
+        />
+        <div>
+          <div class="head">
+            <p class="label">{home.label}</p>
+            <h2><Copy item={home.headline} /></h2>
+            <p class="lead"><Copy item={home.text} /></p>
+          </div>
+          <dl class="facts">
+            {
+              home.items.map(({ name, text }) => (
+                <div>
+                  <dt>
+                    <Copy item={name} />
+                  </dt>
+                  <dd>
+                    <Copy item={text} />
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </section>
+
+      <section class="sky">
+        <div class="head">
+          <p class="label">{find.label}</p>
+          <h2><Copy item={find.headline} /></h2>
+          <p class="lead"><Copy item={find.text} /></p>
+        </div>
+        <Screens steps={find.steps} />
+      </section>
+
+      <section class="noted peach">
+        <div class="two">
+          {
+            invest.screens.map(({ file, alt }) => (
+              <Photo class="phone" src={picture(file)} {alt} widths={[330, 560, 720, 900]} quality={75} sizes="(max-width: 899px) 43vw, 20vw" loading="lazy" />
+            ))
+          }
+        </div>
+        <div>
+          <div class="head">
+            <p class="label">{invest.label}</p>
+            <h2><Copy item={invest.headline} /></h2>
+            <p class="lead"><Copy item={invest.text} /></p>
+          </div>
+          <dl class="facts">
+            {
+              invest.items.map(({ name, text }) => (
+                <div>
+                  <dt>
+                    <Copy item={name} />
+                  </dt>
+                  <dd>
+                    <Copy item={text} />
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </section>
+
+      <section class="sky">
+        <div class="head">
+          <p class="label">{keep.label}</p>
+          <h2><Copy item={keep.headline} /></h2>
+          <p class="lead"><Copy item={keep.text} /></p>
+        </div>
+        <Screens steps={keep.steps} />
+      </section>
+
+      <section class="noted">
+        <div class="two">
+          {
+            empty.screens.map(({ file, alt }) => (
+              <Photo class="phone" src={picture(file)} {alt} widths={[330, 560, 720, 900]} quality={75} sizes="(max-width: 899px) 43vw, 20vw" loading="lazy" />
+            ))
+          }
+        </div>
+        <div>
+          <div class="head">
+            <p class="label">{empty.label}</p>
+            <h2><Copy item={empty.headline} /></h2>
+            <p class="lead"><Copy item={empty.text} /></p>
+          </div>
+          <a class="button" href="/work/dhan/"><Copy item={next} /> <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+    </article>
+  </main>
+</Base>

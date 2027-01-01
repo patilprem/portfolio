@@ -16,14 +16,16 @@ const unseen = new Set([
   ...copy.contact.words,
   ...copy.started.prints.flatMap(({ title, alt }) => [title, alt]),
   ...Object.values(copy.work.beyond.images),
-  ...copy.work.projects.map(({ study }) => study.button),
+  ...copy.work.projects.map(({ study }) => study),
   ...copy.dhanPage.alerts.steps.map(({ alt }) => alt),
   ...[copy.dhanPage.alerts.twice, copy.dhanPage.options.builder].flatMap(({ before, after }) => [before.alt, after.alt]),
+  copy.millionsPage.home.dark.alt,
+  copy.millionsPage.home.light.alt,
   copy.dhanPage.hq.site,
   copy.dhanPage.hq.app,
 ]);
-const { aboutPage, dhanPage, savePage, cosmicPage, ...home } = copy;
-const pages = { '/': [...walk(home)], '/about/': [...walk(aboutPage), ...walk(copy.contact)], '/work/dhan/': [...walk(dhanPage), ...walk(copy.contact)], '/work/save-now-book-later/': [...walk(savePage), ...walk(copy.contact)], '/work/cosmic/': [...walk(cosmicPage), ...walk(copy.contact)] };
+const { aboutPage, millionsPage, dhanPage, savePage, cosmicPage, ...home } = copy;
+const pages = { '/': [...walk(home)], '/about/': [...walk(aboutPage), ...walk(copy.contact)], '/work/millions/': [...walk(millionsPage), ...walk(copy.contact)], '/work/dhan/': [...walk(dhanPage), ...walk(copy.contact)], '/work/save-now-book-later/': [...walk(savePage), ...walk(copy.contact)], '/work/cosmic/': [...walk(cosmicPage), ...walk(copy.contact)] };
 
 for (const path of Object.keys(pages))
   for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {

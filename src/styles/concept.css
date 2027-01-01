@@ -1,4 +1,4 @@
-/* The pages of the two concepts, Save Now, Book Later and Cosmic */
+/* The pages of the two concepts, Save Now, Book Later and Cosmic, and of Millions */
 .idea {
   --ground: #c9e9f8;
   --tint: #eef7fc;
@@ -127,7 +127,7 @@
 .idea:not(.space) .film .video button {
   bottom: 14%;
 }
-.idea .noted > div:not(.video) {
+.idea .noted > div:not(.video, .two) {
   display: grid;
   gap: clamp(36px, 4vw, 64px);
 }
@@ -441,5 +441,73 @@
 @keyframes grow {
   from {
     transform: scaleX(0);
+  }
+}
+
+/* Millions, in the dark and the orange of its own app */
+.idea.millions {
+  --ground: #1e1b1a;
+  --tint: #fdf0e7;
+  --peach: #ffc9a8;
+}
+.idea.millions .cover,
+.idea.millions .sky {
+  color: var(--white);
+}
+.idea.millions .cover em,
+.idea.millions .sky em {
+  color: #ff9a62;
+}
+.idea.millions .sky :focus-visible {
+  outline-color: var(--peach);
+}
+.idea.millions .fan img,
+.idea.millions .screens img {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+/* The title keeps its three lines */
+.idea.millions h1 {
+  font-size: clamp(3rem, 5.7vw, 7rem);
+}
+.idea .compare {
+  gap: 12px;
+}
+.idea .compare figcaption {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.idea .peach {
+  background: var(--peach);
+}
+.idea .compare {
+  width: min(72vw, 360px);
+}
+.idea .compare .both {
+  border: clamp(3px, 0.4vw, 6px) solid #000;
+  border-radius: 13% / 5.3%;
+}
+.idea .two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(10px, 1.6vw, 28px);
+  align-items: start;
+}
+.idea .two .phone {
+  width: 100%;
+}
+@media (min-width: 900px) {
+  .idea .noted .compare {
+    width: 25vw;
+    max-width: 400px;
+  }
+  .idea .noted .two {
+    width: 42vw;
+  }
+  .idea .noted:has(.two) {
+    gap: 6vw;
+  }
+  .idea .noted .two + div .facts {
+    gap: 24px 3vw;
   }
 }
