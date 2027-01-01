@@ -84,10 +84,13 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
 </Base>
 
 <style is:global>
+  /* Above the sky, which begins right below the words */
   .me .start {
+    position: relative;
+    z-index: 2;
     display: grid;
     gap: 20px 7%;
-    padding: clamp(20px, 4vw, 64px) var(--side) clamp(32px, 4vw, 64px);
+    padding: clamp(20px, 4vw, 64px) var(--side) 12px;
   }
   .me h1 {
     max-width: 11ch;
@@ -118,7 +121,18 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
   }
   /* Keeps Prem and the peak in view */
   .me .far img {
-    object-position: 60% 70%;
+    object-position: 60% 0;
+  }
+  /* The page turns into the sky, and ends above Prem's head */
+  .me .far {
+    position: relative;
+  }
+  .me .far::before {
+    position: absolute;
+    inset: -1px 0 75%;
+    z-index: 1;
+    background: linear-gradient(#f8f7f4, #f8f7f4f0 18%, #f8f7f4bd 40%, #f8f7f461 65%, #f8f7f41a 86%, #f8f7f400);
+    content: '';
   }
   .me .near {
     position: relative;
@@ -190,7 +204,7 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
       align-items: end;
     }
     .me .far {
-      aspect-ratio: 192 / 80;
+      aspect-ratio: 192 / 96;
     }
     .me .near {
       aspect-ratio: 192 / 120;
