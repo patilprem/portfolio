@@ -515,8 +515,8 @@ export const copy = {
       },
       {
         files: [
-          { file: 'cricket' },
           // Prem's own travel photos, 1 January 2027
+          { file: 'house', alt: 'A stone house in the hills, with a veranda on bright blue posts.' },
           { file: 'street', alt: 'Yellow buildings with white arches, a clock tower and red lanterns against a blue sky.' },
           { file: 'pavilion', alt: 'Red wooden pavilions with pointed roofs on both sides of green water, joined by a bridge.' },
           { file: 'tank', alt: 'An old stone water tank with steps and arches, with trees around it.' },
