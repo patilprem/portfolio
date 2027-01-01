@@ -127,7 +127,7 @@
 .idea:not(.space) .film .video button {
   bottom: 14%;
 }
-.idea .noted > div:not(.video, .two) {
+.idea .noted > div:not(.video) {
   display: grid;
   gap: clamp(36px, 4vw, 64px);
 }
@@ -472,23 +472,71 @@
 .idea .peach {
   background: var(--peach);
 }
-.idea .two {
+/* The five questions: a list to follow, then one part each */
+.idea .questions a {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(10px, 1.6vw, 28px);
-  align-items: start;
+  grid-template-columns: 1.6em 1fr auto;
+  align-items: baseline;
+  padding: 0.5em 0;
+  border-top: 1px solid rgb(23 23 23 / 0.2);
+  color: inherit;
+  font-size: clamp(1.5rem, 1.1rem + 1.7vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-decoration: none;
 }
-.idea .two .phone {
-  width: 100%;
+.idea .questions a > span:first-child,
+.idea .questions a > span:last-child {
+  font-size: 1.125rem;
+  letter-spacing: 0;
+}
+.idea .questions a > span:last-child {
+  transition: transform 0.25s;
+}
+.idea .questions a:hover > span:last-child {
+  transform: translateY(6px);
+}
+.idea .asked {
+  display: grid;
+  gap: 28px 7vw;
+}
+.idea .asked h2 > span:first-child {
+  display: block;
+  margin-bottom: 0.5em;
+  font-size: 1.5rem;
+  letter-spacing: 0;
+}
+.idea .asked > div {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  max-width: 34em;
+}
+.idea .asked h3 {
+  font-size: 1rem;
+  letter-spacing: 0;
 }
 @media (min-width: 900px) {
-  .idea .noted .two {
-    width: 42vw;
+  .idea .asked {
+    grid-template-columns: 1fr 1fr;
   }
-  .idea .noted:has(.two) {
+  .idea .asked h2 {
+    grid-row: 1 / span 2;
+  }
+  /* Two screens stand beside their question */
+  .idea .pair {
+    grid-template-columns: 1fr auto;
+    align-items: center;
     gap: 6vw;
   }
-  .idea .noted .two + div .facts {
-    gap: 24px 3vw;
+  .idea .pair .asked {
+    grid-template-columns: 1fr;
+  }
+  .idea .pair .asked h2 {
+    grid-row: auto;
+  }
+  .idea.millions .pair .screens {
+    grid-auto-columns: 22vw;
   }
 }

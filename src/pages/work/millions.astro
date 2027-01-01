@@ -1,5 +1,5 @@
 ---
-/** Millions: one story, from the home screen to an investment that keeps going. The screens are Prem's, with sample amounts and account details. */
+/** Millions: one story. Five questions of someone who has never invested, each with the problem, Prem's answer and the screens. The screens are Prem's, with sample amounts and account details. */
 import type { ImageMetadata } from 'astro';
 import Copy from '../../components/Copy.astro';
 import Photo from '../../components/Photo.astro';
@@ -8,7 +8,7 @@ import { copy, name } from '../../content/copy';
 import Base from '../../layouts/Base.astro';
 import '../../styles/concept.css';
 
-const { title, intro, note, brief, home, find, invest, keep, hacks, brands, empty, next } = copy.millionsPage;
+const { title, intro, note, brief, parts, chapters, end, next } = copy.millionsPage;
 const files = import.meta.glob<{ default: ImageMetadata }>('../../sections/millions/*.webp', { eager: true });
 const picture = (file: string) => files[`../../sections/millions/${file}.webp`]!.default;
 ---
@@ -37,7 +37,20 @@ const picture = (file: string) => files[`../../sections/millions/${file}.webp`]!
           <h2><Copy item={brief.headline} /></h2>
           <p class="lead"><Copy item={brief.text} /></p>
         </div>
-        <dl class="facts">
+        <ol class="questions">
+          {
+            chapters.map(({ id, question }, index) => (
+              <li>
+                <a href={`#${id}`}>
+                  <span>{index + 1}</span>
+                  <Copy item={question} />
+                  <span aria-hidden="true">↓</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        <dl class="facts three">
           {
             brief.items.map(({ name, text }) => (
               <div>
@@ -53,152 +66,53 @@ const picture = (file: string) => files[`../../sections/millions/${file}.webp`]!
         </dl>
       </section>
 
-      <section class="noted tint">
-        <Photo class="phone" src={picture('home-dark')} alt={home.alt} widths={[330, 560, 720, 900]} quality={75} sizes="(max-width: 899px) 68vw, 24vw" loading="lazy" />
-        <div>
-          <div class="head">
-            <p class="label">{home.label}</p>
-            <h2><Copy item={home.headline} /></h2>
-            <p class="lead"><Copy item={home.text} /></p>
-          </div>
-          <dl class="facts">
-            {
-              home.items.map(({ name, text }) => (
-                <div>
-                  <dt>
-                    <Copy item={name} />
-                  </dt>
-                  <dd>
-                    <Copy item={text} />
-                  </dd>
-                </div>
-              ))
-            }
-          </dl>
-        </div>
-      </section>
+      {
+        chapters.map(({ id, ground, question, problem, answer, steps }, index) => (
+          <section id={id} class:list={[ground, { pair: steps.length === 2 }]}>
+            <div class="asked">
+              <h2>
+                <span>{index + 1}</span>
+                <Copy item={question} />
+              </h2>
+              <div>
+                <h3>{parts.problem}</h3>
+                <p>
+                  <Copy item={problem} />
+                </p>
+              </div>
+              <div>
+                <h3>{parts.answer}</h3>
+                <p class="lead">
+                  <Copy item={answer} />
+                </p>
+              </div>
+            </div>
+            <Screens steps={steps} />
+          </section>
+        ))
+      }
 
-      <section class="sky">
+      <section>
         <div class="head">
-          <p class="label">{find.label}</p>
-          <h2><Copy item={find.headline} /></h2>
-          <p class="lead"><Copy item={find.text} /></p>
+          <p class="label">{end.label}</p>
+          <h2><Copy item={end.headline} /></h2>
+          <p class="lead"><Copy item={end.text} /></p>
         </div>
-        <Screens steps={find.steps} />
-      </section>
-
-      <section class="noted peach">
-        <div class="two">
+        <dl class="facts three">
           {
-            invest.screens.map(({ file, alt }) => (
-              <Photo class="phone" src={picture(file)} {alt} widths={[330, 560, 720, 900]} quality={75} sizes="(max-width: 899px) 43vw, 20vw" loading="lazy" />
+            end.items.map(({ name, text }) => (
+              <div>
+                <dt>
+                  <Copy item={name} />
+                </dt>
+                <dd>
+                  <Copy item={text} />
+                </dd>
+              </div>
             ))
           }
-        </div>
-        <div>
-          <div class="head">
-            <p class="label">{invest.label}</p>
-            <h2><Copy item={invest.headline} /></h2>
-            <p class="lead"><Copy item={invest.text} /></p>
-          </div>
-          <dl class="facts">
-            {
-              invest.items.map(({ name, text }) => (
-                <div>
-                  <dt>
-                    <Copy item={name} />
-                  </dt>
-                  <dd>
-                    <Copy item={text} />
-                  </dd>
-                </div>
-              ))
-            }
-          </dl>
-        </div>
-      </section>
-
-      <section class="sky">
-        <div class="head">
-          <p class="label">{keep.label}</p>
-          <h2><Copy item={keep.headline} /></h2>
-          <p class="lead"><Copy item={keep.text} /></p>
-        </div>
-        <Screens steps={keep.steps} />
-      </section>
-
-      <section class="noted tint">
-        <Photo class="phone" src={picture('hacks')} alt={hacks.alt} widths={[330, 560, 720, 900]} quality={75} sizes="(max-width: 899px) 68vw, 24vw" loading="lazy" />
-        <div>
-          <div class="head">
-            <p class="label">{hacks.label}</p>
-            <h2><Copy item={hacks.headline} /></h2>
-            <p class="lead"><Copy item={hacks.text} /></p>
-          </div>
-          <dl class="facts">
-            {
-              hacks.items.map(({ name, text }) => (
-                <div>
-                  <dt>
-                    <Copy item={name} />
-                  </dt>
-                  <dd>
-                    <Copy item={text} />
-                  </dd>
-                </div>
-              ))
-            }
-          </dl>
-        </div>
-      </section>
-
-      <section class="noted peach">
-        <div class="two">
-          {
-            brands.screens.map(({ file, alt }) => (
-              <Photo class="phone" src={picture(file)} {alt} widths={[330, 560, 720, 900]} quality={75} sizes="(max-width: 899px) 43vw, 20vw" loading="lazy" />
-            ))
-          }
-        </div>
-        <div>
-          <div class="head">
-            <p class="label">{brands.label}</p>
-            <h2><Copy item={brands.headline} /></h2>
-            <p class="lead"><Copy item={brands.text} /></p>
-          </div>
-          <dl class="facts">
-            {
-              brands.items.map(({ name, text }) => (
-                <div>
-                  <dt>
-                    <Copy item={name} />
-                  </dt>
-                  <dd>
-                    <Copy item={text} />
-                  </dd>
-                </div>
-              ))
-            }
-          </dl>
-        </div>
-      </section>
-
-      <section class="noted">
-        <div class="two">
-          {
-            empty.screens.map(({ file, alt }) => (
-              <Photo class="phone" src={picture(file)} {alt} widths={[330, 560, 720, 900]} quality={75} sizes="(max-width: 899px) 43vw, 20vw" loading="lazy" />
-            ))
-          }
-        </div>
-        <div>
-          <div class="head">
-            <p class="label">{empty.label}</p>
-            <h2><Copy item={empty.headline} /></h2>
-            <p class="lead"><Copy item={empty.text} /></p>
-          </div>
-          <a class="button" href="/work/dhan/"><Copy item={next} /> <span aria-hidden="true">→</span></a>
-        </div>
+        </dl>
+        <a class="button" href="/work/dhan/"><Copy item={next} /> <span aria-hidden="true">→</span></a>
       </section>
     </article>
   </main>
