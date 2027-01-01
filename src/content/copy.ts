@@ -499,6 +499,8 @@ export const copy = {
   aboutPage: {
     title: confirmed('I notice how things are *designed.*'),
     intro: confirmed('I’m Prem, from Mumbai. I take inspiration from everything I observe: an unusual street sign, a pattern in nature, a fort on a hill.'),
+    // Prem's own photo, 1 January 2027
+    picture: 'Leaning on a railing at a viewpoint, with a green valley and a rocky peak behind.',
     chapters: [
       {
         files: [{ file: 'parcel' }],
