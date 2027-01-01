@@ -119,11 +119,9 @@ export const copy = {
       text: check('The home screen offers five ways in. Each has a picture, a short line and one button.'),
       items: [
         { name: check('Start small'), text: check('The first card is saving ₹101 every day.') },
-        { name: check('Dark and light'), text: check('Both themes keep the same order and the same orange. Drag the line to compare them.') },
+        { name: check('Room to grow'), text: check('Mutual funds, stocks, US stocks and IPOs follow, one card each.') },
       ],
-      compare: 'Compare the dark theme with the light theme',
-      dark: { name: 'Dark', alt: check('The Millions home screen in the dark theme: five cards to start with, from saving ₹101 every day to investing in IPOs.') },
-      light: { name: 'Light', alt: check('The same home screen in the light theme.') },
+      alt: 'The Millions home screen: five cards to start with, from saving ₹101 every day to investing in IPOs.',
     },
     find: {
       label: '2. Choose',

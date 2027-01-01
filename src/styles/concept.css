@@ -469,22 +469,10 @@
 .idea.millions h1 {
   font-size: clamp(3rem, 5.7vw, 7rem);
 }
-.idea .compare {
-  gap: 12px;
-}
-.idea .compare figcaption {
-  margin: 0;
-  font-size: 1rem;
-  letter-spacing: 0;
-}
 .idea .peach {
   background: var(--peach);
 }
-.idea .compare {
-  width: min(72vw, 360px);
-}
-.idea .compare .both {
-  border: clamp(3px, 0.4vw, 6px) solid #000;
+.idea .tall {
   border-radius: 13% / 5.3%;
 }
 .idea .two {
@@ -497,10 +485,6 @@
   width: 100%;
 }
 @media (min-width: 900px) {
-  .idea .noted .compare {
-    width: 25vw;
-    max-width: 400px;
-  }
   .idea .noted .two {
     width: 42vw;
   }
