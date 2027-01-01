@@ -11,7 +11,7 @@ import Base from '../layouts/Base.astro';
 
 const { title, intro, chapters, end } = copy.aboutPage;
 
-// Sample photos until Prem sends their own: see SOURCES.md there. They only set the mood, so they have no alt text yet.
+// Prem's own photos, and samples until Prem sends the rest: see SOURCES.md there. Samples only set the mood, so they have no alt text.
 const files = import.meta.glob<{ default: ImageMetadata }>('../sections/photos/*.webp', { eager: true });
 const photo = (file: string) => files[`../sections/photos/${file}.webp`]!.default;
 
@@ -39,11 +39,11 @@ const routes = stops.slice(1).map((to, index) => route(stops[index]!, to));
             </svg>
             <section>
               <div class:list={['picture', { four: files.length > 1 }]}>
-                {files.map((name) => (
+                {files.map(({ file, alt = '' }: { file: string; alt?: string }) => (
                   <span class="photo">
                     <Photo
-                      src={photo(name)}
-                      alt=""
+                      src={photo(file)}
+                      alt={alt}
                       widths={files.length > 1 ? [240, 480, 720, 1000] : [400, 800, 1200, 1600]}
                       sizes={files.length > 1 ? '(max-width: 899px) 46vw, 22vw' : '(max-width: 899px) 92vw, 44vw'}
                       loading="lazy"
